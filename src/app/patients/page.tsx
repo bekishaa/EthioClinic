@@ -178,4 +178,4 @@ function PatientRegistrationPage() {
 }
 
 
-export default withAuth(PatientRegistrationPage, ["Super Admin", "Receptionist", "Doctor"]);
+export default withAuth(PatientRegistrationPage, ["Receptionist", "Doctor"]);

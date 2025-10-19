@@ -24,6 +24,12 @@ import {
   Shield,
   Database,
   BarChart3,
+  Building,
+  KeyRound,
+  CloudCog,
+  UserCheck,
+  FileText,
+  ToggleOff,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -34,9 +40,10 @@ const navLinks: {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Clinic' | 'Management' | 'Dashboard' | 'System';
+  group: 'Dashboard' | 'Clinic' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
 }[] = [
+  // General Links
   {
     href: '/',
     icon: <LayoutDashboard />,
@@ -86,39 +93,77 @@ const navLinks: {
     group: 'Management',
     roles: ['Super Admin', 'Stock Manager'],
   },
+  
+  // Super Admin: Core Responsibilities
   {
     href: '/users',
     icon: <UserCog />,
-    label: 'Users',
-    group: 'Management',
+    label: 'Manage Users & Roles',
+    group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
     href: '/system-settings',
     icon: <Settings />,
-    label: 'System Settings',
-    group: 'System',
+    label: 'Configure System',
+    group: 'Core Responsibilities',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <Building />,
+    label: 'Manage Branches',
+    group: 'Core Responsibilities',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <KeyRound />,
+    label: 'Set Permissions',
+    group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
     href: '#',
     icon: <Shield />,
-    label: 'Activity Logs',
-    group: 'System',
+    label: 'Monitor Activity Logs',
+    group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
     href: '#',
-    icon: <Database />,
-    label: 'Data Management',
-    group: 'System',
+    icon: <CloudCog />,
+    label: 'Data & Backup',
+    group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
     href: '#',
     icon: <BarChart3 />,
-    label: 'Operational Reports',
-    group: 'System',
+    label: 'View All Reports',
+    group: 'Core Responsibilities',
+    roles: ['Super Admin'],
+  },
+  // Super Admin: Advanced Access
+  {
+    href: '#',
+    icon: <UserCheck />,
+    label: 'Impersonate Roles',
+    group: 'Advanced Access',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <FileText />,
+    label: 'Data Export',
+    group: 'Advanced Access',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <ToggleOff />,
+    label: 'Offline Mode Control',
+    group: 'Advanced Access',
     roles: ['Super Admin'],
   },
 ];
@@ -131,18 +176,15 @@ export function AppSidebar() {
 
   const hasAccess = (roles: UserRole[]) => roles.includes(currentUser.role);
 
-  const dashboardLinks = navLinks.filter(
-    (link) => link.group === 'Dashboard' && hasAccess(link.roles)
+  const getLinks = (group: typeof navLinks[0]['group']) => navLinks.filter(
+    (link) => link.group === group && hasAccess(link.roles)
   );
-  const clinicLinks = navLinks.filter(
-    (link) => link.group === 'Clinic' && hasAccess(link.roles)
-  );
-  const managementLinks = navLinks.filter(
-    (link) => link.group === 'Management' && hasAccess(link.roles)
-  );
-  const systemLinks = navLinks.filter(
-    (link) => link.group === 'System' && hasAccess(link.roles)
-  );
+
+  const dashboardLinks = getLinks('Dashboard');
+  const clinicLinks = getLinks('Clinic');
+  const managementLinks = getLinks('Management');
+  const coreResponsibilitiesLinks = getLinks('Core Responsibilities');
+  const advancedAccessLinks = getLinks('Advanced Access');
 
   return (
     <Sidebar>
@@ -203,11 +245,28 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroup>
         )}
-        {systemLinks.length > 0 && (
+        {coreResponsibilitiesLinks.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel>System</SidebarGroupLabel>
+            <SidebarGroupLabel>Core Responsibilities</SidebarGroupLabel>
             <SidebarMenu>
-              {systemLinks.map((link) => (
+              {coreResponsibilitiesLinks.map((link) => (
+                <SidebarMenuItem key={link.label}>
+                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                    <Link href={link.href}>
+                      {link.icon}
+                      {link.label}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {advancedAccessLinks.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Advanced Access</SidebarGroupLabel>
+            <SidebarMenu>
+              {advancedAccessLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname === link.href}>
                     <Link href={link.href}>

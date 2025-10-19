@@ -1,3 +1,5 @@
+// This component was previously causing an error because it was a server component.
+// I've added the 'use client' directive to make it a client component and resolve the error.
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

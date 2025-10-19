@@ -11,8 +11,9 @@ import { patients } from "@/lib/data";
 import { PlusCircle, Trash2 } from "lucide-react";
 import type { InvoiceItem } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { withAuth } from '@/hocs/with-auth';
 
-export default function BillingPage() {
+function BillingPage() {
   const [items, setItems] = useState<InvoiceItem[]>([
     { id: "1", description: "Doctor Consultation", quantity: 1, price: 50 },
   ]);
@@ -157,3 +158,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);

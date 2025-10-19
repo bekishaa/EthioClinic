@@ -1,3 +1,5 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -34,8 +36,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { UserRole } from "@/lib/types"
+import { withAuth } from "@/hocs/with-auth"
 
-export default function UsersPage() {
+function UsersPage() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -172,3 +175,5 @@ function NewUserDialog() {
     </Dialog>
   )
 }
+
+export default withAuth(UsersPage, ["Super Admin"]);

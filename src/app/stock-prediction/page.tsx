@@ -15,6 +15,7 @@ import type { PredictLowStockOutput } from '@/ai/flows/low-stock-prediction';
 import { BrainCircuit, Loader2, Lightbulb, TrendingUp, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { withAuth } from '@/hocs/with-auth';
 
 const formSchema = z.object({
   supplyName: z.string().min(2, { message: "Supply name must be at least 2 characters." }),
@@ -26,7 +27,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export default function StockPredictionPage() {
+function StockPredictionPage() {
   const [prediction, setPrediction] = useState<PredictLowStockOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -205,3 +206,5 @@ export default function StockPredictionPage() {
     </div>
   );
 }
+
+export default withAuth(StockPredictionPage, ["Super Admin", "Stock Manager"]);

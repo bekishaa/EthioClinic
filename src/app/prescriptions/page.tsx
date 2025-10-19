@@ -13,10 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import type { Medicine } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
+import { withAuth } from '@/hocs/with-auth';
 
 type PrescribedMedicine = Medicine & { dosage: string; frequency: string };
 
-export default function PrescriptionsPage() {
+function PrescriptionsPage() {
   const [prescribed, setPrescribed] = useState<PrescribedMedicine[]>([]);
 
   const handleAddMedicine = (medicine: Medicine) => {
@@ -152,3 +154,5 @@ function MedicineCombobox({ onSelect }: { onSelect: (medicine: Medicine) => void
     </Popover>
   )
 }
+
+export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor", "Stock Manager"]);

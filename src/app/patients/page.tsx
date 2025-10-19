@@ -31,8 +31,9 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
+import { withAuth } from "@/hocs/with-auth"
 
-export default function PatientRegistrationPage() {
+function PatientRegistrationPage() {
   const [date, setDate] = React.useState<Date>()
 
   return (
@@ -146,3 +147,6 @@ export default function PatientRegistrationPage() {
     </div>
   )
 }
+
+
+export default withAuth(PatientRegistrationPage, ["Super Admin", "Receptionist", "Doctor"]);

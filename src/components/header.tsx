@@ -1,8 +1,11 @@
+"use client";
+
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Languages } from "lucide-react"
 import { UserNav } from "@/components/user-nav"
+import { UserSwitcher } from "./user-switcher";
 
 export function Header() {
   return (
@@ -10,7 +13,7 @@ export function Header() {
       <div className="flex-1">
         <div className="flex items-center gap-2">
             <SidebarTrigger className="md:hidden" />
-            {/* Can add breadcrumbs or page title here */}
+            <UserSwitcher />
         </div>
       </div>
       <div className="flex items-center gap-4">

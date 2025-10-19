@@ -30,8 +30,9 @@ import { appointments, doctors, patients } from "@/lib/data"
 import { Calendar as CalendarIcon, PlusCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
+import { withAuth } from "@/hocs/with-auth"
 
-export default function AppointmentsPage() {
+function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
 
   return (
@@ -172,3 +173,5 @@ function NewAppointmentDialog() {
     </Dialog>
   )
 }
+
+export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);

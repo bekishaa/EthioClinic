@@ -94,7 +94,7 @@ const navLinks: {
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/system-settings',
     icon: <Settings />,
     label: 'System Settings',
     group: 'System',

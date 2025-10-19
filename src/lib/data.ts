@@ -1,5 +1,12 @@
 import type { User, Patient, Doctor, Appointment, Medicine } from "@/lib/types";
 
+const today = new Date();
+const createAppointmentTime = (hour: number, minute: number) => {
+  const date = new Date(today);
+  date.setHours(hour, minute, 0, 0);
+  return date;
+};
+
 export const users: User[] = [
   { id: "1", name: "Dr. Almaz ", email: "almaz@clinic.com", role: "Doctor", department: "Cardiology", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d" },
   { id: "2", name: "Abebe Kassahun", email: "abebe@clinic.com", role: "Receptionist", department: "Front Desk", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704e" },
@@ -22,10 +29,10 @@ export let doctors: Doctor[] = [
 ];
 
 export let appointments: Appointment[] = [
-  { id: "1", time: "09:00 AM", patient: patients[0], doctor: doctors[0], status: "Scheduled" },
-  { id: "2", time: "09:30 AM", patient: patients[1], doctor: doctors[1], status: "Scheduled" },
-  { id: "3", time: "10:00 AM", patient: patients[2], doctor: doctors[0], status: "In Consultation" },
-  { id: "4", time: "10:30 AM", patient: patients[3], doctor: doctors[2], status: "Completed" },
+  { id: "1", time: createAppointmentTime(9, 0), patient: patients[0], doctor: doctors[0], status: "Scheduled" },
+  { id: "2", time: createAppointmentTime(9, 30), patient: patients[1], doctor: doctors[1], status: "Scheduled" },
+  { id: "3", time: createAppointmentTime(10, 0), patient: patients[2], doctor: doctors[0], status: "In Consultation" },
+  { id: "4", time: createAppointmentTime(10, 30), patient: patients[3], doctor: doctors[2], status: "Completed" },
 ];
 
 export const medicines: Medicine[] = [

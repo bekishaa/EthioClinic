@@ -80,9 +80,9 @@ function AppointmentsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {appointments.map((appointment) => (
+                  {filteredAppointments.map((appointment) => (
                     <TableRow key={appointment.id}>
-                      <TableCell>{format(new Date(`1970-01-01T${appointment.time}`), "p")}</TableCell>
+                      <TableCell>{format(appointment.time, "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
                       <TableCell>{appointment.status}</TableCell>
@@ -99,7 +99,7 @@ function AppointmentsPage() {
 }
 
 function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (appointment: Appointment) => void }) {
-  const [date, setDate] = React.useState<Date>()
+  const [appointmentDate, setAppointmentDate] = React.useState<Date>()
   const { toast } = useToast();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
@@ -108,7 +108,7 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
 
-    if (!data.patientId || !data.doctorId || !date || !data.time) {
+    if (!data.patientId || !data.doctorId || !appointmentDate || !data.time) {
        toast({
         variant: "destructive",
         title: "Booking Failed",
@@ -130,24 +130,26 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
     }
     
     const [hours, minutes] = (data.time as string).split(':');
-    date.setHours(parseInt(hours));
-    date.setMinutes(parseInt(minutes));
+    const finalAppointmentDate = new Date(appointmentDate);
+    finalAppointmentDate.setHours(parseInt(hours));
+    finalAppointmentDate.setMinutes(parseInt(minutes));
+
 
     const newAppointment = addAppointment({
       patient: selectedPatient,
       doctor: selectedDoctor,
-      time: data.time as string,
+      time: finalAppointmentDate,
     });
     
     onAppointmentAdded(newAppointment);
 
     toast({
       title: "Appointment Booked",
-      description: `Appointment for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(date, "PPP")} at ${format(date, "p")}.`,
+      description: `Appointment for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(finalAppointmentDate, "PPP")} at ${format(finalAppointmentDate, "p")}.`,
     });
 
     event.currentTarget.reset();
-    setDate(undefined);
+    setAppointmentDate(undefined);
     closeRef.current?.click();
   };
 
@@ -204,18 +206,18 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
                     variant={"outline"}
                     className={cn(
                       "col-span-3 justify-start text-left font-normal",
-                      !date && "text-muted-foreground"
+                      !appointmentDate && "text-muted-foreground"
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                    {appointmentDate ? format(appointmentDate, "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
-                    selected={date}
-                    onSelect={setDate}
+                    selected={appointmentDate}
+                    onSelect={setAppointmentDate}
                     initialFocus
                   />
                 </PopoverContent>

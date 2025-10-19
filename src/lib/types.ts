@@ -23,7 +23,7 @@ export type Doctor = {
 
 export type Appointment = {
   id: string;
-  time: string;
+  time: Date;
   patient: Patient;
   doctor: Doctor;
   status: "Scheduled" | "In Consultation" | "Completed" | "Cancelled";

@@ -8,20 +8,20 @@ export const users: User[] = [
   { id: "5", name: "Admin User", email: "admin@clinic.com", role: "Super Admin", department: "System", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704b" },
 ];
 
-export const patients: Patient[] = [
+export let patients: Patient[] = [
     { id: "1", name: "Abebe Kebede", patientId: "P001" },
     { id: "2", name: "Bruk Lemma", patientId: "P002" },
     { id: "3", name: "Chaltu Girma", patientId: "P003" },
     { id: "4", name: "Dawit Hailu", patientId: "P004" },
 ];
 
-export const doctors: Doctor[] = [
+export let doctors: Doctor[] = [
     { id: "1", name: "Dr. Almaz" },
     { id: "2", name: "Dr. Fikre" },
     { id: "3", name: "Dr. Hana" },
 ];
 
-export const appointments: Appointment[] = [
+export let appointments: Appointment[] = [
   { id: "1", time: "09:00 AM", patient: patients[0], doctor: doctors[0], status: "Scheduled" },
   { id: "2", time: "09:30 AM", patient: patients[1], doctor: doctors[1], status: "Scheduled" },
   { id: "3", time: "10:00 AM", patient: patients[2], doctor: doctors[0], status: "In Consultation" },
@@ -35,3 +35,38 @@ export const medicines: Medicine[] = [
     { id: "4", name: "Metformin 850mg", stock: 50 },
     { id: "5", name: "Lisinopril 10mg", stock: 95 },
 ];
+
+// Functions to add new data
+export const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {
+  const newId = (patients.length + 1).toString();
+  const newPatient: Patient = {
+    ...patient,
+    id: newId,
+    patientId: `P${(patients.length + 1).toString().padStart(3, '0')}`,
+  };
+  patients = [...patients, newPatient];
+  return newPatient;
+};
+
+export const addUser = (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => {
+  const newId = (users.length + 1).toString();
+  const newUser: User = {
+    ...user,
+    id: newId,
+    avatarUrl: `https://i.pravatar.cc/150?u=${newId}`,
+    status: "Active",
+  };
+  users.push(newUser);
+  return newUser;
+};
+
+export const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
+    const newId = (appointments.length + 1).toString();
+    const newAppointment: Appointment = {
+        ...appointment,
+        id: newId,
+        status: 'Scheduled',
+    };
+    appointments = [...appointments, newAppointment];
+    return newAppointment;
+};

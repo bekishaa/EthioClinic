@@ -22,24 +22,34 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { appointments, doctors, patients } from "@/lib/data"
+import { appointments as initialAppointments, doctors, patients, addAppointment } from "@/lib/data"
 import { Calendar as CalendarIcon, PlusCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { withAuth } from "@/hocs/with-auth"
+import type { Patient, Doctor, Appointment } from "@/lib/types"
+import { useToast } from "@/hooks/use-toast"
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
+  const [appointments, setAppointments] = React.useState(initialAppointments);
+
+  const handleAppointmentAdded = (newAppointment: Appointment) => {
+    setAppointments(prev => [...prev, newAppointment]);
+  }
+
+  const filteredAppointments = appointments.filter(app => date && format(date, "yyyy-MM-dd") === format(new Date(app.time), "yyyy-MM-dd"));
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold font-headline">Appointments</h1>
-        <NewAppointmentDialog />
+        <NewAppointmentDialog onAppointmentAdded={handleAppointmentAdded} />
       </div>
       <div className="grid gap-8 md:grid-cols-3">
         <div className="md:col-span-1">
@@ -72,7 +82,7 @@ function AppointmentsPage() {
                 <TableBody>
                   {appointments.map((appointment) => (
                     <TableRow key={appointment.id}>
-                      <TableCell>{appointment.time}</TableCell>
+                      <TableCell>{format(new Date(`1970-01-01T${appointment.time}`), "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
                       <TableCell>{appointment.status}</TableCell>
@@ -88,8 +98,59 @@ function AppointmentsPage() {
   )
 }
 
-function NewAppointmentDialog() {
+function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (appointment: Appointment) => void }) {
   const [date, setDate] = React.useState<Date>()
+  const { toast } = useToast();
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    if (!data.patientId || !data.doctorId || !date || !data.time) {
+       toast({
+        variant: "destructive",
+        title: "Booking Failed",
+        description: "Please fill all fields to book an appointment.",
+      });
+      return;
+    }
+    
+    const selectedPatient = patients.find(p => p.id === data.patientId);
+    const selectedDoctor = doctors.find(d => d.id === data.doctorId);
+
+    if (!selectedPatient || !selectedDoctor) {
+         toast({
+            variant: "destructive",
+            title: "Booking Failed",
+            description: "Invalid patient or doctor selected.",
+        });
+        return;
+    }
+    
+    const [hours, minutes] = (data.time as string).split(':');
+    date.setHours(parseInt(hours));
+    date.setMinutes(parseInt(minutes));
+
+    const newAppointment = addAppointment({
+      patient: selectedPatient,
+      doctor: selectedDoctor,
+      time: data.time as string,
+    });
+    
+    onAppointmentAdded(newAppointment);
+
+    toast({
+      title: "Appointment Booked",
+      description: `Appointment for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(date, "PPP")} at ${format(date, "p")}.`,
+    });
+
+    event.currentTarget.reset();
+    setDate(undefined);
+    closeRef.current?.click();
+  };
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -99,76 +160,82 @@ function NewAppointmentDialog() {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>New Appointment</DialogTitle>
-          <DialogDescription>
-            Book a new appointment for a patient.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="patient" className="text-right">
-              Patient
-            </Label>
-            <Select>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Select a patient" />
-              </SelectTrigger>
-              <SelectContent>
-                {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>New Appointment</DialogTitle>
+            <DialogDescription>
+              Book a new appointment for a patient.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="patient" className="text-right">
+                Patient
+              </Label>
+              <Select name="patientId">
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a patient" />
+                </SelectTrigger>
+                <SelectContent>
+                  {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="doctor" className="text-right">
+                Doctor
+              </Label>
+              <Select name="doctorId">
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a doctor" />
+                </SelectTrigger>
+                <SelectContent>
+                  {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="date" className="text-right">
+                Date
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className={cn(
+                      "col-span-3 justify-start text-left font-normal",
+                      !date && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="time" className="text-right">
+                Time
+              </Label>
+              <Input id="time" name="time" type="time" defaultValue="10:00" className="col-span-3" />
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="doctor" className="text-right">
-              Doctor
-            </Label>
-            <Select>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Select a doctor" />
-              </SelectTrigger>
-              <SelectContent>
-                {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="date" className="text-right">
-              Date
-            </Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={"outline"}
-                  className={cn(
-                    "col-span-3 justify-start text-left font-normal",
-                    !date && "text-muted-foreground"
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={setDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-             <Label htmlFor="time" className="text-right">
-              Time
-            </Label>
-            <Input id="time" type="time" defaultValue="10:00" className="col-span-3" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="submit">Book Appointment</Button>
-        </DialogFooter>
+          <DialogFooter>
+             <DialogClose asChild>
+                <Button type="button" variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Book Appointment</Button>
+          </DialogFooter>
+          <DialogClose ref={closeRef} className="hidden" />
+        </form>
       </DialogContent>
     </Dialog>
   )

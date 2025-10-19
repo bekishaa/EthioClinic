@@ -29,12 +29,41 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { withAuth } from "@/hocs/with-auth"
+import { useToast } from "@/hooks/use-toast"
+import { addPatient } from "@/lib/data"
+import type { Patient } from "@/lib/types"
 
 function PatientRegistrationPage() {
   const [date, setDate] = React.useState<Date>()
+  const { toast } = useToast();
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'>;
+    
+    // Simple validation
+    if (!newPatientData.name) {
+       toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: "Full Name is a required field.",
+      });
+      return;
+    }
+    
+    const newPatient = addPatient({ name: newPatientData.name });
+    
+    toast({
+      title: "Patient Registered",
+      description: `${newPatient.name} has been successfully registered with ID ${newPatient.patientId}.`,
+    });
+    
+    event.currentTarget.reset();
+    setDate(undefined);
+  };
 
   return (
     <div className="space-y-8">
@@ -47,7 +76,7 @@ function PatientRegistrationPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="space-y-8">
+          <form className="space-y-8" onSubmit={handleSubmit}>
             <div className="flex items-center space-x-6">
                 <div className="shrink-0">
                     <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center">
@@ -56,7 +85,7 @@ function PatientRegistrationPage() {
                 </div>
                 <div className="flex-1 space-y-1">
                     <Label htmlFor="picture">Patient Photo</Label>
-                    <Input id="picture" type="file" />
+                    <Input id="picture" name="picture" type="file" />
                     <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
                 </div>
             </div>
@@ -66,7 +95,7 @@ function PatientRegistrationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" placeholder="e.g. Abebe Kebede" />
+                    <Input id="fullName" name="name" placeholder="e.g. Abebe Kebede" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="dob">Date of Birth</Label>
@@ -98,7 +127,7 @@ function PatientRegistrationPage() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="gender">Gender</Label>
-                    <Select>
+                    <Select name="gender">
                         <SelectTrigger id="gender">
                         <SelectValue placeholder="Select gender" />
                         </SelectTrigger>
@@ -111,15 +140,15 @@ function PatientRegistrationPage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" placeholder="+251 91 123 4567" />
+                    <Input id="phone" name="phone" placeholder="+251 91 123 4567" />
                 </div>
                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="address">Address</Label>
-                    <Textarea id="address" placeholder="Patient's current address" />
+                    <Textarea id="address" name="address" placeholder="Patient's current address" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="idType">ID Type</Label>
-                     <Select>
+                     <Select name="idType">
                         <SelectTrigger id="idType">
                         <SelectValue placeholder="Select ID type" />
                         </SelectTrigger>
@@ -132,11 +161,11 @@ function PatientRegistrationPage() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="idNumber">ID Number</Label>
-                    <Input id="idNumber" placeholder="Enter ID number" />
+                    <Input id="idNumber" name="idNumber" placeholder="Enter ID number" />
                 </div>
             </div>
             <div className="flex justify-end pt-4">
-                <Button size="lg">
+                <Button type="submit" size="lg">
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Register Patient
                 </Button>

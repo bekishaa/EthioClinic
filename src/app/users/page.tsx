@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { users } from "@/lib/data"
+import { users as initialUsers, addUser } from "@/lib/data"
 import { MoreHorizontal, PlusCircle, UserCog } from "lucide-react"
 import Image from "next/image"
 
@@ -31,19 +31,28 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { UserRole } from "@/lib/types"
 import { withAuth } from "@/hocs/with-auth"
+import React from "react"
+import { useToast } from "@/hooks/use-toast"
 
 function UsersPage() {
+  const [users, setUsers] = React.useState(initialUsers);
+
+  const handleUserAdded = (newUser: any) => {
+    setUsers(prevUsers => [...prevUsers, newUser]);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold font-headline">User Management</h1>
-        <NewUserDialog />
+        <NewUserDialog onUserAdded={handleUserAdded}/>
       </div>
       <Card>
         <CardHeader>
@@ -117,8 +126,42 @@ function UsersPage() {
   )
 }
 
-function NewUserDialog() {
+function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
   const roles: UserRole[] = ["Super Admin", "Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
+  const { toast } = useToast();
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    if (!data.name || !data.email || !data.role) {
+      toast({
+        variant: "destructive",
+        title: "Creation Failed",
+        description: "Please fill in all required fields.",
+      });
+      return;
+    }
+
+    const newUser = addUser({
+      name: data.name as string,
+      email: data.email as string,
+      role: data.role as UserRole,
+      department: data.department as string,
+    });
+    
+    onUserAdded(newUser);
+
+    toast({
+      title: "User Created",
+      description: `User ${newUser.name} has been created with the role ${newUser.role}.`,
+    });
+
+    event.currentTarget.reset();
+    closeRef.current?.click();
+  };
 
   return (
     <Dialog>
@@ -129,48 +172,54 @@ function NewUserDialog() {
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add New User</DialogTitle>
-          <DialogDescription>
-            Create a new user account and assign a role.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Name
-            </Label>
-            <Input id="name" className="col-span-3" placeholder="Full name" />
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>Add New User</DialogTitle>
+            <DialogDescription>
+              Create a new user account and assign a role.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="text-right">
+                Name
+              </Label>
+              <Input id="name" name="name" className="col-span-3" placeholder="Full name" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="email" className="text-right">
+                Email
+              </Label>
+              <Input id="email" name="email" type="email" className="col-span-3" placeholder="user@clinic.com" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="role" className="text-right">
+                Role
+              </Label>
+              <Select name="role">
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {roles.map(role => <SelectItem key={role} value={role}>{role}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="department" className="text-right">
+                Department
+              </Label>
+              <Input id="department" name="department" className="col-span-3" placeholder="e.g. Cardiology" />
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="email" className="text-right">
-              Email
-            </Label>
-            <Input id="email" type="email" className="col-span-3" placeholder="user@clinic.com" />
-          </div>
-           <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="role" className="text-right">
-              Role
-            </Label>
-            <Select>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                {roles.map(role => <SelectItem key={role} value={role.toLowerCase().replace(' ', '_')}>{role}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="department" className="text-right">
-              Department
-            </Label>
-            <Input id="department" className="col-span-3" placeholder="e.g. Cardiology" />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="submit">Create User</Button>
-        </DialogFooter>
+          <DialogFooter>
+            <DialogClose asChild>
+                <Button type="button" variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Create User</Button>
+          </DialogFooter>
+           <DialogClose ref={closeRef} className="hidden" />
+        </form>
       </DialogContent>
     </Dialog>
   )

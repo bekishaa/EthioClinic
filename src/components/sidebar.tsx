@@ -20,6 +20,10 @@ import {
   FlaskConical,
   BrainCircuit,
   UserCog,
+  Settings,
+  Shield,
+  Database,
+  BarChart3,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -30,7 +34,7 @@ const navLinks: {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Clinic' | 'Management' | 'Dashboard';
+  group: 'Clinic' | 'Management' | 'Dashboard' | 'System';
   roles: UserRole[];
 }[] = [
   {
@@ -45,7 +49,7 @@ const navLinks: {
     icon: <Users />,
     label: 'Patients',
     group: 'Clinic',
-    roles: ['Super Admin', 'Receptionist', 'Doctor'],
+    roles: ['Receptionist', 'Doctor'],
   },
   {
     href: '/appointments',
@@ -89,6 +93,34 @@ const navLinks: {
     group: 'Management',
     roles: ['Super Admin'],
   },
+  {
+    href: '#',
+    icon: <Settings />,
+    label: 'System Settings',
+    group: 'System',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <Shield />,
+    label: 'Activity Logs',
+    group: 'System',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <Database />,
+    label: 'Data Management',
+    group: 'System',
+    roles: ['Super Admin'],
+  },
+  {
+    href: '#',
+    icon: <BarChart3 />,
+    label: 'Operational Reports',
+    group: 'System',
+    roles: ['Super Admin'],
+  },
 ];
 
 export function AppSidebar() {
@@ -107,6 +139,9 @@ export function AppSidebar() {
   );
   const managementLinks = navLinks.filter(
     (link) => link.group === 'Management' && hasAccess(link.roles)
+  );
+  const systemLinks = navLinks.filter(
+    (link) => link.group === 'System' && hasAccess(link.roles)
   );
 
   return (
@@ -156,6 +191,23 @@ export function AppSidebar() {
             <SidebarGroupLabel>Management</SidebarGroupLabel>
             <SidebarMenu>
               {managementLinks.map((link) => (
+                <SidebarMenuItem key={link.label}>
+                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                    <Link href={link.href}>
+                      {link.icon}
+                      {link.label}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+        {systemLinks.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>System</SidebarGroupLabel>
+            <SidebarMenu>
+              {systemLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname === link.href}>
                     <Link href={link.href}>

@@ -1,0 +1,37 @@
+import type { User, Patient, Doctor, Appointment, Medicine } from "@/lib/types";
+
+export const users: User[] = [
+  { id: "1", name: "Dr. Almaz ", email: "almaz@clinic.com", role: "Doctor", department: "Cardiology", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d" },
+  { id: "2", name: "Abebe Kassahun", email: "abebe@clinic.com", role: "Receptionist", department: "Front Desk", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704e" },
+  { id: "3", name: "Sara Tadesse", email: "sara@clinic.com", role: "Lab Tech", department: "Laboratory", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704f" },
+  { id: "4", name: "Yonas Berhanu", email: "yonas@clinic.com", role: "Stock Manager", department: "Pharmacy", status: "Suspended", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704a" },
+  { id: "5", name: "Admin User", email: "admin@clinic.com", role: "Super Admin", department: "System", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704b" },
+];
+
+export const patients: Patient[] = [
+    { id: "1", name: "Abebe Kebede", patientId: "P001" },
+    { id: "2", name: "Bruk Lemma", patientId: "P002" },
+    { id: "3", name: "Chaltu Girma", patientId: "P003" },
+    { id: "4", name: "Dawit Hailu", patientId: "P004" },
+];
+
+export const doctors: Doctor[] = [
+    { id: "1", name: "Dr. Almaz" },
+    { id: "2", name: "Dr. Fikre" },
+    { id: "3", name: "Dr. Hana" },
+];
+
+export const appointments: Appointment[] = [
+  { id: "1", time: "09:00 AM", patient: patients[0], doctor: doctors[0], status: "Scheduled" },
+  { id: "2", time: "09:30 AM", patient: patients[1], doctor: doctors[1], status: "Scheduled" },
+  { id: "3", time: "10:00 AM", patient: patients[2], doctor: doctors[0], status: "In Consultation" },
+  { id: "4", time: "10:30 AM", patient: patients[3], doctor: doctors[2], status: "Completed" },
+];
+
+export const medicines: Medicine[] = [
+    { id: "1", name: "Amoxicillin 500mg", stock: 120 },
+    { id: "2", name: "Paracetamol 500mg", stock: 300 },
+    { id: "3", name: "Ibuprofen 200mg", stock: 80 },
+    { id: "4", name: "Metformin 850mg", stock: 50 },
+    { id: "5", name: "Lisinopril 10mg", stock: 95 },
+];

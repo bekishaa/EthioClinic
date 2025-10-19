@@ -1,0 +1,43 @@
+export type UserRole = "Super Admin" | "Doctor" | "Receptionist" | "Lab Tech" | "Stock Manager";
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department: string;
+  status: "Active" | "Suspended";
+  avatarUrl: string;
+};
+
+export type Patient = {
+  id: string;
+  name: string;
+  patientId: string;
+};
+
+export type Doctor = {
+  id: string;
+  name: string;
+};
+
+export type Appointment = {
+  id: string;
+  time: string;
+  patient: Patient;
+  doctor: Doctor;
+  status: "Scheduled" | "In Consultation" | "Completed" | "Cancelled";
+};
+
+export type Medicine = {
+  id: string;
+  name: string;
+  stock: number;
+};
+
+export type InvoiceItem = {
+  id: string;
+  description: string;
+  quantity: number;
+  price: number;
+};

@@ -1,0 +1,148 @@
+"use client"
+
+import * as React from "react"
+import { format } from "date-fns"
+import { Calendar as CalendarIcon, PlusCircle, User, Users } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import Image from "next/image"
+import { Separator } from "@/components/ui/separator"
+
+export default function PatientRegistrationPage() {
+  const [date, setDate] = React.useState<Date>()
+
+  return (
+    <div className="space-y-8">
+       <h1 className="text-3xl font-bold font-headline">Patient Management</h1>
+       <Card>
+        <CardHeader>
+          <CardTitle>New Patient Registration</CardTitle>
+          <CardDescription>
+            Enter the details to register a new patient in the system.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-8">
+            <div className="flex items-center space-x-6">
+                <div className="shrink-0">
+                    <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center">
+                      <User className="w-12 h-12 text-muted-foreground" />
+                    </div>
+                </div>
+                <div className="flex-1 space-y-1">
+                    <Label htmlFor="picture">Patient Photo</Label>
+                    <Input id="picture" type="file" />
+                    <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
+                </div>
+            </div>
+            
+            <Separator />
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input id="fullName" placeholder="e.g. Abebe Kebede" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="dob">Date of Birth</Label>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <Button
+                            variant={"outline"}
+                            className={cn(
+                            "w-full justify-start text-left font-normal",
+                            !date && "text-muted-foreground"
+                            )}
+                        >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {date ? format(date, "PPP") : <span>Pick a date</span>}
+                        </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                        <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={setDate}
+                            initialFocus
+                            captionLayout="dropdown-buttons"
+                            fromYear={1930}
+                            toYear={new Date().getFullYear()}
+                        />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select>
+                        <SelectTrigger id="gender">
+                        <SelectValue placeholder="Select gender" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input id="phone" placeholder="+251 91 123 4567" />
+                </div>
+                 <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="address">Address</Label>
+                    <Textarea id="address" placeholder="Patient's current address" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="idType">ID Type</Label>
+                     <Select>
+                        <SelectTrigger id="idType">
+                        <SelectValue placeholder="Select ID type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        <SelectItem value="national_id">National ID</SelectItem>
+                        <SelectItem value="passport">Passport</SelectItem>
+                        <SelectItem value="driving_license">Driving License</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="idNumber">ID Number</Label>
+                    <Input id="idNumber" placeholder="Enter ID number" />
+                </div>
+            </div>
+            <div className="flex justify-end pt-4">
+                <Button size="lg">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Register Patient
+                </Button>
+            </div>
+          </form>
+        </CardContent>
+       </Card>
+    </div>
+  )
+}

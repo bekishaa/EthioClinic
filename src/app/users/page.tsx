@@ -44,10 +44,6 @@ import { useAuth } from "@/contexts/auth-context"
 function UsersPage() {
   const { users, addUser } = useAuth();
 
-  const handleUserAdded = (newUser: any) => {
-    // The state is now managed in the AuthContext
-  };
-
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">

@@ -16,7 +16,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [currentUser, setCurrentUser] = useState<User | null>(users.find(u => u.role === 'Super Admin') || users[0]);
+  const [currentUser, setCurrentUser] = useState<User | null>(users.find(u => u.role === 'Super Admin') || users[0] || null);
 
   const login = (userId: string) => {
     const user = users.find(u => u.id === userId);
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   
   const addUser = (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => {
-    const newId = (users.length + 1).toString();
+    const newId = `user-${Date.now()}`;
     const newUser: User = {
       ...user,
       id: newId,

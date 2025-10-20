@@ -23,6 +23,9 @@ import {
   PlusCircle,
   Printer,
   Upload,
+  Check,
+  ChevronsUpDown,
+  X,
 } from "lucide-react";
 import {
   Select,
@@ -41,19 +44,22 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { withAuth } from "@/hocs/with-auth";
 import type { LabTest, Patient, Doctor } from "@/lib/types";
 import { useAuth, useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
+import { labTestCategories, type LabTestItem } from "@/lib/lab-test-data";
 
 function LabTestsPage() {
   const { labTests, updateLabTestStatus } = useData();
   const { currentUser } = useAuth();
   const isDoctor = currentUser?.role === "Doctor";
+  const isLabTech = currentUser?.role === "Lab Tech";
 
   const handleStatusChange = (testId: string, newStatus: LabTest["status"]) => {
     updateLabTestStatus(testId, newStatus);
@@ -118,7 +124,7 @@ function LabTestsPage() {
                      <Select
                         value={test.status}
                         onValueChange={(value: LabTest["status"]) => handleStatusChange(test.id, value)}
-                        disabled={!isDoctor && currentUser?.role !== 'Lab Tech'}
+                        disabled={!isDoctor && !isLabTech}
                       >
                         <SelectTrigger className="w-[120px]">
                           <SelectValue>
@@ -134,7 +140,7 @@ function LabTestsPage() {
                       </Select>
                   </TableCell>
                   <TableCell className="text-right">
-                    {currentUser?.role === 'Lab Tech' && test.status === 'Processing' && (
+                    {isLabTech && test.status === 'Processing' && (
                         <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Completed")}>
                             <Upload className="mr-2 h-4 w-4" /> Upload Results
                         </Button>
@@ -161,52 +167,69 @@ function NewLabOrderDialog() {
   const { patients, doctors, addLabTest } = useData();
   const { currentUser } = useAuth();
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const [selectedPatientId, setSelectedPatientId] = React.useState<string>("");
+  const [selectedTests, setSelectedTests] = React.useState<LabTestItem[]>([]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const data = Object.fromEntries(formData.entries());
+  const handleAddTest = (test: LabTestItem) => {
+    if (!selectedTests.find(t => t.name === test.name)) {
+      setSelectedTests(prev => [...prev, test]);
+    }
+  };
 
-    const patient = patients.find(p => p.id === data.patientId);
+  const handleRemoveTest = (testName: string) => {
+    setSelectedTests(prev => prev.filter(t => t.name !== testName));
+  };
+  
+  const handleSubmit = () => {
+    const patient = patients.find(p => p.id === selectedPatientId);
     const doctor = doctors.find(d => d.id === currentUser?.id);
     
-    if (!patient || !doctor || !data.testName) {
+    if (!patient || !doctor || selectedTests.length === 0) {
       toast({
         variant: "destructive",
         title: "Order Failed",
-        description: "Please select a patient and enter a test name.",
+        description: "Please select a patient and at least one test.",
       });
       return;
     }
 
-    addLabTest({
-      patient,
-      doctor,
-      testName: data.testName as string,
+    selectedTests.forEach(test => {
+        addLabTest({
+            patient,
+            doctor,
+            testName: test.name,
+        });
     });
 
     toast({
-      title: "Lab Order Created",
-      description: `Order for ${data.testName} for patient ${patient.name} has been sent to the lab.`,
+      title: "Lab Order(s) Created",
+      description: `${selectedTests.length} test(s) for patient ${patient.name} have been sent to the lab.`,
     });
 
-    event.currentTarget.reset();
+    // Reset form state
+    setSelectedPatientId("");
+    setSelectedTests([]);
     closeRef.current?.click();
   };
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={(open) => {
+      // Reset state when dialog is closed
+      if (!open) {
+        setSelectedPatientId("");
+        setSelectedTests([]);
+      }
+    }}>
       <DialogTrigger asChild>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>New Lab Order</DialogTitle>
             <DialogDescription>
-              Create a new lab test order for a patient.
+              Create a new lab test order for a patient. Select one or more tests.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -214,7 +237,7 @@ function NewLabOrderDialog() {
               <Label htmlFor="patient" className="text-right">
                 Patient
               </Label>
-              <Select name="patientId">
+              <Select name="patientId" onValueChange={setSelectedPatientId} value={selectedPatientId}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a patient" />
                 </SelectTrigger>
@@ -224,22 +247,80 @@ function NewLabOrderDialog() {
               </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="testName" className="text-right">
-                Test Name
+              <Label htmlFor="testName" className="text-right pt-2 self-start">
+                Tests
               </Label>
-              <Input id="testName" name="testName" placeholder="e.g., Complete Blood Count" className="col-span-3" />
+               <div className="col-span-3 space-y-2">
+                <LabTestCombobox onSelect={handleAddTest} />
+                <div className="flex flex-wrap gap-2">
+                    {selectedTests.map(test => (
+                        <Badge key={test.name} variant="secondary" className="flex items-center gap-1">
+                            {test.name}
+                            <button onClick={() => handleRemoveTest(test.name)} className="rounded-full hover:bg-muted-foreground/20">
+                                <X className="h-3 w-3"/>
+                            </button>
+                        </Badge>
+                    ))}
+                </div>
+              </div>
             </div>
           </div>
           <DialogFooter>
             <DialogClose asChild ref={closeRef}>
               <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button type="submit">Send to Lab</Button>
+            <Button type="button" onClick={handleSubmit}>Send to Lab</Button>
           </DialogFooter>
-        </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+function LabTestCombobox({ onSelect }: { onSelect: (test: LabTestItem) => void }) {
+  const [open, setOpen] = React.useState(false)
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between"
+        >
+          Search and add a test...
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+        <Command>
+          <CommandInput placeholder="Search test name..." />
+          <CommandList>
+            <CommandEmpty>No test found.</CommandEmpty>
+            {labTestCategories.map(category => (
+                 <CommandGroup key={category.title} heading={category.title}>
+                    {category.tests.map((test) => (
+                        <CommandItem
+                        key={test.name}
+                        value={test.name}
+                        onSelect={() => {
+                            onSelect(test);
+                            setOpen(false);
+                        }}
+                        >
+                        <Check
+                            className={cn("mr-2 h-4 w-4", "opacity-0" )}
+                        />
+                        {test.name}
+                        </CommandItem>
+                    ))}
+                 </CommandGroup>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 

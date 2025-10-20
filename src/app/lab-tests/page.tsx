@@ -23,9 +23,6 @@ import {
   PlusCircle,
   Printer,
   Upload,
-  Check,
-  ChevronsUpDown,
-  X,
 } from "lucide-react";
 import {
   Select,
@@ -50,10 +47,10 @@ import type { LabTest, Patient, Doctor } from "@/lib/types";
 import { useAuth, useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { cn } from "@/lib/utils";
 import { labTestCategories, type LabTestItem } from "@/lib/lab-test-data";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 function LabTestsPage() {
   const { labTests, updateLabTestStatus } = useData();
@@ -170,14 +167,12 @@ function NewLabOrderDialog() {
   const [selectedPatientId, setSelectedPatientId] = React.useState<string>("");
   const [selectedTests, setSelectedTests] = React.useState<LabTestItem[]>([]);
 
-  const handleAddTest = (test: LabTestItem) => {
-    if (!selectedTests.find(t => t.name === test.name)) {
+  const handleTestSelection = (test: LabTestItem, checked: boolean | string) => {
+    if (checked) {
       setSelectedTests(prev => [...prev, test]);
+    } else {
+      setSelectedTests(prev => prev.filter(t => t.name !== test.name));
     }
-  };
-
-  const handleRemoveTest = (testName: string) => {
-    setSelectedTests(prev => prev.filter(t => t.name !== testName));
   };
   
   const handleSubmit = () => {
@@ -212,6 +207,10 @@ function NewLabOrderDialog() {
     closeRef.current?.click();
   };
 
+  const isTestSelected = (test: LabTestItem) => {
+    return selectedTests.some(t => t.name === test.name);
+  };
+
   return (
     <Dialog onOpenChange={(open) => {
       // Reset state when dialog is closed
@@ -225,7 +224,7 @@ function NewLabOrderDialog() {
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>New Lab Order</DialogTitle>
             <DialogDescription>
@@ -246,22 +245,51 @@ function NewLabOrderDialog() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="testName" className="text-right pt-2 self-start">
+            <div className="grid grid-cols-4 items-start gap-4">
+              <Label htmlFor="testName" className="text-right pt-2">
                 Tests
               </Label>
-               <div className="col-span-3 space-y-2">
-                <LabTestCombobox onSelect={handleAddTest} />
-                <div className="flex flex-wrap gap-2">
-                    {selectedTests.map(test => (
-                        <Badge key={test.name} variant="secondary" className="flex items-center gap-1">
-                            {test.name}
-                            <button onClick={() => handleRemoveTest(test.name)} className="rounded-full hover:bg-muted-foreground/20">
-                                <X className="h-3 w-3"/>
-                            </button>
-                        </Badge>
-                    ))}
-                </div>
+              <div className="col-span-3">
+                <Card>
+                  <CardContent className="p-2">
+                    <ScrollArea className="h-64">
+                    <Accordion type="multiple" className="w-full">
+                      {labTestCategories.map(category => (
+                        <AccordionItem value={category.title} key={category.title}>
+                          <AccordionTrigger>{category.title}</AccordionTrigger>
+                          <AccordionContent>
+                            <div className="flex flex-col gap-2 p-2">
+                              {category.tests.map(test => (
+                                <div key={test.name} className="flex items-center space-x-2">
+                                  <Checkbox 
+                                    id={test.name} 
+                                    checked={isTestSelected(test)}
+                                    onCheckedChange={(checked) => handleTestSelection(test, checked)}
+                                  />
+                                  <label
+                                    htmlFor={test.name}
+                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                  >
+                                    {test.name}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+                 {selectedTests.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="font-semibold text-sm mb-2">Selected Tests ({selectedTests.length}):</h4>
+                    <ul className="list-disc list-inside text-sm text-muted-foreground">
+                      {selectedTests.map(t => <li key={t.name}>{t.name}</li>)}
+                    </ul>
+                  </div>
+                 )}
               </div>
             </div>
           </div>
@@ -269,59 +297,11 @@ function NewLabOrderDialog() {
             <DialogClose asChild ref={closeRef}>
               <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button type="button" onClick={handleSubmit}>Send to Lab</Button>
+            <Button type="button" onClick={handleSubmit}>Send {selectedTests.length > 0 && `(${selectedTests.length})`} to Lab</Button>
           </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-
-function LabTestCombobox({ onSelect }: { onSelect: (test: LabTestItem) => void }) {
-  const [open, setOpen] = React.useState(false)
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full justify-between"
-        >
-          Search and add a test...
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command>
-          <CommandInput placeholder="Search test name..." />
-          <CommandList>
-            <CommandEmpty>No test found.</CommandEmpty>
-            {labTestCategories.map(category => (
-                 <CommandGroup key={category.title} heading={category.title}>
-                    {category.tests.map((test) => (
-                        <CommandItem
-                        key={test.name}
-                        value={test.name}
-                        onSelect={() => {
-                            onSelect(test);
-                            setOpen(false);
-                        }}
-                        >
-                        <Check
-                            className={cn("mr-2 h-4 w-4", "opacity-0" )}
-                        />
-                        {test.name}
-                        </CommandItem>
-                    ))}
-                 </CommandGroup>
-            ))}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  )
-}
-
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);

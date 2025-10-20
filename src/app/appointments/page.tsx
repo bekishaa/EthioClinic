@@ -80,14 +80,18 @@ function AppointmentsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAppointments.map((appointment) => (
+                  {filteredAppointments.length > 0 ? filteredAppointments.map((appointment) => (
                     <TableRow key={appointment.id}>
                       <TableCell>{format(appointment.time, "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
                       <TableCell>{appointment.status}</TableCell>
                     </TableRow>
-                  ))}
+                  )) : (
+                    <TableRow>
+                        <TableCell colSpan={4} className="text-center">No appointments for this date.</TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>

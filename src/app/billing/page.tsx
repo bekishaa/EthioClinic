@@ -82,6 +82,7 @@ function BillingPage() {
                         value={item.quantity} 
                         onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value))}
                         className="w-20"
+                        min="1"
                       />
                     </TableCell>
                     <TableCell>
@@ -90,6 +91,7 @@ function BillingPage() {
                         value={item.price} 
                         onChange={(e) => handleItemChange(item.id, 'price', parseFloat(e.target.value))}
                         className="w-24"
+                        min="0"
                       />
                     </TableCell>
                     <TableCell className="font-medium">
@@ -110,6 +112,7 @@ function BillingPage() {
                       <PlusCircle className="mr-2 h-4 w-4" /> Add Item
                     </Button>
                   </TableCell>
+                  <TableCell/>
                 </TableRow>
               </TableFooter>
             </Table>

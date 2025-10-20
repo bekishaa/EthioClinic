@@ -45,16 +45,16 @@ function PatientRegistrationPage() {
     const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'>;
     
     // Simple validation
-    if (!newPatientData.name) {
+    if (!newPatientData.name || !newPatientData.phone) {
        toast({
         variant: "destructive",
         title: "Registration Failed",
-        description: "Full Name is a required field.",
+        description: "Full Name and Phone Number are required fields.",
       });
       return;
     }
     
-    const newPatient = addPatient({ name: newPatientData.name });
+    const newPatient = addPatient({ name: newPatientData.name, patientId: '' });
     
     toast({
       title: "Patient Registered",
@@ -95,7 +95,7 @@ function PatientRegistrationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" name="name" placeholder="e.g. Abebe Kebede" />
+                    <Input id="fullName" name="name" placeholder="e.g. Abebe Kebede" required />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="dob">Date of Birth</Label>
@@ -140,7 +140,7 @@ function PatientRegistrationPage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" name="phone" placeholder="+251 91 123 4567" />
+                    <Input id="phone" name="phone" placeholder="+251 91 123 4567" required />
                 </div>
                  <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="address">Address</Label>

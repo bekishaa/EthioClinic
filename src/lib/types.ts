@@ -61,6 +61,7 @@ export type LabTest = {
   sampleId: string;
   paymentStatus: 'Pending' | 'Paid';
   price: number;
+  result?: string; // Added to store lab results
 };
 
 export type PurchaseOrder = {

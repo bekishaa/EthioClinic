@@ -25,6 +25,7 @@ import {
   Upload,
   DollarSign,
   TestTube,
+  FileText,
 } from "lucide-react";
 import {
   Select,
@@ -54,9 +55,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRouter } from "next/navigation";
+import { Textarea } from "@/components/ui/textarea";
 
 function LabTestsPage() {
-  const { labTests, updateLabTestStatus } = useData();
+  const { labTests, updateLabTestStatus, updateLabTestResult } = useData();
   const { currentUser } = useAuth();
   const router = useRouter();
 
@@ -153,7 +155,7 @@ function LabTestsPage() {
                         <SelectContent>
                           {isLabTech && <SelectItem value="Pending">Pending</SelectItem>}
                           {isLabTech && <SelectItem value="Processing">Collect Sample</SelectItem>}
-                          {isLabTech && <SelectItem value="Completed">Completed</SelectItem>}
+                          {/* Completed is now handled via the result dialog */}
                           {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Pending">Pending</SelectItem>}
                           {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Cancelled">Cancelled</SelectItem>}
                         </SelectContent>
@@ -171,11 +173,12 @@ function LabTestsPage() {
                         </Button>
                     )}
                     {isLabTech && test.status === 'Processing' && (
-                        <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Completed")}>
-                            <Upload className="mr-2 h-4 w-4" /> Upload Results
-                        </Button>
+                        <UploadResultDialog testId={test.id} onResultSubmit={updateLabTestResult} />
                     )}
-                    {test.status === 'Completed' && (
+                    {test.status === 'Completed' && isDoctor && (
+                       <ViewResultDialog test={test} />
+                    )}
+                     {test.status === 'Completed' && (
                         <Button variant="ghost" size="sm">
                             <Printer className="mr-2 h-4 w-4" /> Print
                         </Button>
@@ -222,7 +225,6 @@ function NewLabOrderDialog() {
       return;
     }
     
-    // Find the full test details from the master list
     const allTests = labTestCategories.flatMap(c => c.tests);
 
     selectedTests.forEach(selectedTest => {
@@ -234,7 +236,7 @@ function NewLabOrderDialog() {
 
     toast({
       title: "Lab Order(s) Created",
-      description: `${selectedTests.length} test(s) for patient ${patient.name} have been ordered. Please proceed to billing.`,
+      description: `${selectedTests.length} test(s) for patient ${patient.name} have been ordered. Please direct the patient to the cashier for payment.`,
     });
 
     // Reset form state
@@ -340,6 +342,82 @@ function NewLabOrderDialog() {
             </DialogClose>
             <Button type="button" onClick={handleSubmit}>Send {selectedTests.length > 0 && `(${selectedTests.length})`} to Billing</Button>
           </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function UploadResultDialog({ testId, onResultSubmit }: { testId: string; onResultSubmit: (testId: string, result: string) => void; }) {
+  const [result, setResult] = React.useState("");
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+  const { toast } = useToast();
+
+  const handleSubmit = () => {
+    if (!result.trim()) {
+        toast({ variant: "destructive", title: "Submission Failed", description: "Result cannot be empty." });
+        return;
+    }
+    onResultSubmit(testId, result);
+    toast({ title: "Result Submitted", description: "The lab result has been submitted and sent to the doctor." });
+    closeRef.current?.click();
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Upload className="mr-2 h-4 w-4" /> Upload Results
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Upload Lab Result</DialogTitle>
+          <DialogDescription>Enter the findings for this lab test. The results will be sent to the ordering doctor.</DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          <Textarea 
+            placeholder="Enter lab results, findings, and notes here..." 
+            rows={10} 
+            value={result}
+            onChange={(e) => setResult(e.target.value)}
+          />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild ref={closeRef}>
+            <Button type="button" variant="ghost">Cancel</Button>
+          </DialogClose>
+          <Button onClick={handleSubmit}>Submit Result</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ViewResultDialog({ test }: { test: LabTest }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="mr-2">
+          <FileText className="mr-2 h-4 w-4" /> View Result
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Lab Result for {test.testName}</DialogTitle>
+          <DialogDescription>
+            Patient: {test.patient.name} ({test.patient.patientId}) | Ordered by: Dr. {test.doctor.name}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          <pre className="text-sm p-4 bg-muted rounded-md whitespace-pre-wrap font-sans">
+            {test.result || "No result has been entered for this test."}
+          </pre>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

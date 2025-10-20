@@ -35,23 +35,24 @@ interface DataContextType {
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
   updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;
-  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price'>, testDetails: LabTestItem) => LabTest;
+  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price' | 'result'>, testDetails: LabTestItem) => LabTest;
   updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
   markLabTestsAsPaid: (patientId: string) => void;
+  updateLabTestResult: (testId: string, result: string) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>(() => initialUsers);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  const [patients, setPatients] = useState<Patient[]>(initialPatients);
-  const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
-  const [medicines, setMedicines] = useState<Medicine[]>(initialMedicines);
-  const [labTests, setLabTests] = useState<LabTest[]>(initialLabTests);
-  const [doctors, setDoctors] = useState<Doctor[]>(initialDoctors);
-  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(initialPurchaseOrders);
+  const [patients, setPatients] = useState<Patient[]>(() => initialPatients);
+  const [appointments, setAppointments] = useState<Appointment[]>(() => initialAppointments);
+  const [medicines, setMedicines] = useState<Medicine[]>(() => initialMedicines);
+  const [labTests, setLabTests] = useState<LabTest[]>(() => initialLabTests);
+  const [doctors, setDoctors] = useState<Doctor[]>(() => initialDoctors);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => initialPurchaseOrders);
 
   useEffect(() => {
     if (!currentUser) {
@@ -118,7 +119,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, doctor: doctor } : app));
   };
   
-  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price'>, testDetails: LabTestItem) => {
+  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price' | 'result'>, testDetails: LabTestItem) => {
     const newId = `lab-${Date.now()}-${Math.random()}`;
     const newTest: LabTest = {
       ...test,
@@ -135,6 +136,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const updateLabTestStatus = (testId: string, status: LabTest['status']) => {
     setLabTests(prev => prev.map(test => test.id === testId ? { ...test, status: status } : test));
   };
+
+  const updateLabTestResult = (testId: string, result: string) => {
+    setLabTests(prev => prev.map(test => test.id === testId ? { ...test, result: result, status: 'Completed' } : test));
+  }
   
   const markLabTestsAsPaid = (patientId: string) => {
     setLabTests(prev => prev.map(test => 
@@ -159,7 +164,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     updateAppointmentDoctor,
     addLabTest,
     updateLabTestStatus,
-    markLabTestsAsPaid
+    markLabTestsAsPaid,
+    updateLabTestResult
   };
 
   return (

@@ -19,8 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { users as initialUsers, addUser } from "@/lib/data"
-import { MoreHorizontal, PlusCircle, UserCog } from "lucide-react"
+import { MoreHorizontal, PlusCircle } from "lucide-react"
 import Image from "next/image"
 
 import {
@@ -40,19 +39,20 @@ import { UserRole } from "@/lib/types"
 import { withAuth } from "@/hocs/with-auth"
 import React from "react"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/contexts/auth-context"
 
 function UsersPage() {
-  const [users, setUsers] = React.useState(initialUsers);
+  const { users, addUser } = useAuth();
 
   const handleUserAdded = (newUser: any) => {
-    setUsers(prevUsers => [...prevUsers, newUser]);
+    // The state is now managed in the AuthContext
   };
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold font-headline">User Management</h1>
-        <NewUserDialog onUserAdded={handleUserAdded}/>
+        <NewUserDialog onUserAdded={addUser}/>
       </div>
       <Card>
         <CardHeader>
@@ -145,15 +145,13 @@ function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
       return;
     }
 
-    const newUser = addUser({
+    const newUser = onUserAdded({
       name: data.name as string,
       email: data.email as string,
       role: data.role as UserRole,
       department: data.department as string,
     });
     
-    onUserAdded(newUser);
-
     toast({
       title: "User Created",
       description: `User ${newUser.name} has been created with the role ${newUser.role}.`,

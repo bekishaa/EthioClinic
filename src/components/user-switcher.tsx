@@ -18,12 +18,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useAuth } from "@/contexts/auth-context";
-import { users } from "@/lib/data";
 import { Badge } from "./ui/badge";
 
 export function UserSwitcher() {
   const [open, setOpen] = React.useState(false);
-  const { currentUser, login } = useAuth();
+  const { currentUser, login, users } = useAuth();
 
   if (!currentUser) return null;
 

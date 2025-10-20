@@ -1,4 +1,4 @@
-import type { User, Patient, Doctor, Appointment, Medicine } from "@/lib/types";
+import type { User, Patient, Doctor, Appointment, Medicine, UserRole } from "@/lib/types";
 
 const today = new Date();
 const createAppointmentTime = (hour: number, minute: number) => {
@@ -53,18 +53,6 @@ export const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {
   };
   patients = [...patients, newPatient];
   return newPatient;
-};
-
-export const addUser = (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => {
-  const newId = (users.length + 1).toString();
-  const newUser: User = {
-    ...user,
-    id: newId,
-    avatarUrl: `https://i.pravatar.cc/150?u=${newId}`,
-    status: "Active",
-  };
-  users.push(newUser);
-  return newUser;
 };
 
 export const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {

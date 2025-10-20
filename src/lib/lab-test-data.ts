@@ -81,7 +81,7 @@ export const labTestCategories: LabTestCategory[] = [
         title: "Urine & Stool Routine Tests",
         tests: [
             { name: "Urine Routine (Sugar, Protein, Pus Cells, RBC)", description: "Kidney or infection check" },
-            { name:gex "Stool Routine (Blood, Mucus, Parasite)", description: "Digestive system check" },
+            { name: "Stool Routine (Blood, Mucus, Parasite)", description: "Digestive system check" },
         ],
     },
 ];

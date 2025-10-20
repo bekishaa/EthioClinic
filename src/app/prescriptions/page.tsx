@@ -133,8 +133,11 @@ function MedicineCombobox({ onSelect }: { onSelect: (medicine: Medicine) => void
                   key={med.id}
                   value={med.name.toLowerCase()}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue)
-                    onSelect(med);
+                    const selectedMed = allMedicines.find(m => m.name.toLowerCase() === currentValue);
+                    if (selectedMed) {
+                      setValue(currentValue === value ? "" : currentValue)
+                      onSelect(selectedMed);
+                    }
                     setOpen(false)
                   }}
                 >
@@ -155,4 +158,4 @@ function MedicineCombobox({ onSelect }: { onSelect: (medicine: Medicine) => void
   )
 }
 
-export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor", "Stock Manager"]);
+export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor"]);

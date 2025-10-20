@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -30,13 +31,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { withAuth } from "@/hocs/with-auth";
-import type { LabTest } from "@/lib/types";
-import { useData } from "@/contexts/auth-context";
+import type { LabTest, Patient, Doctor } from "@/lib/types";
+import { useAuth, useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+
 
 function LabTestsPage() {
   const { labTests, updateLabTestStatus } = useData();
+  const { currentUser } = useAuth();
+  const isDoctor = currentUser?.role === "Doctor";
 
   const handleStatusChange = (testId: string, newStatus: LabTest["status"]) => {
     updateLabTestStatus(testId, newStatus);
@@ -65,16 +82,14 @@ function LabTestsPage() {
           <FlaskConical className="w-8 h-8 text-primary" />
           <h1 className="text-3xl font-bold font-headline">Lab Test Orders</h1>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
-        </Button>
+        {isDoctor && <NewLabOrderDialog />}
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Test Order Management</CardTitle>
           <CardDescription>
-            Process and manage lab orders from doctors.
+            {isDoctor ? "Review patient lab orders and results." : "Process and manage lab orders from doctors."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,6 +104,11 @@ function LabTestsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {labTests.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">No lab orders found.</TableCell>
+                </TableRow>
+              )}
               {labTests.map((test) => (
                 <TableRow key={test.id}>
                   <TableCell className="font-medium">{test.patient.name}</TableCell>
@@ -98,6 +118,7 @@ function LabTestsPage() {
                      <Select
                         value={test.status}
                         onValueChange={(value: LabTest["status"]) => handleStatusChange(test.id, value)}
+                        disabled={!isDoctor && currentUser?.role !== 'Lab Tech'}
                       >
                         <SelectTrigger className="w-[120px]">
                           <SelectValue>
@@ -113,12 +134,16 @@ function LabTestsPage() {
                       </Select>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" className="mr-2">
-                      <Upload className="mr-2 h-4 w-4" /> Upload Results
-                    </Button>
-                    <Button variant="ghost" size="sm">
-                      <Printer className="mr-2 h-4 w-4" /> Print
-                    </Button>
+                    {currentUser?.role === 'Lab Tech' && test.status === 'Processing' && (
+                        <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Completed")}>
+                            <Upload className="mr-2 h-4 w-4" /> Upload Results
+                        </Button>
+                    )}
+                    {test.status === 'Completed' && (
+                        <Button variant="ghost" size="sm">
+                            <Printer className="mr-2 h-4 w-4" /> Print
+                        </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -129,5 +154,93 @@ function LabTestsPage() {
     </div>
   );
 }
+
+
+function NewLabOrderDialog() {
+  const { toast } = useToast();
+  const { patients, doctors, addLabTest } = useData();
+  const { currentUser } = useAuth();
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    const patient = patients.find(p => p.id === data.patientId);
+    const doctor = doctors.find(d => d.id === currentUser?.id);
+    
+    if (!patient || !doctor || !data.testName) {
+      toast({
+        variant: "destructive",
+        title: "Order Failed",
+        description: "Please select a patient and enter a test name.",
+      });
+      return;
+    }
+
+    addLabTest({
+      patient,
+      doctor,
+      testName: data.testName as string,
+    });
+
+    toast({
+      title: "Lab Order Created",
+      description: `Order for ${data.testName} for patient ${patient.name} has been sent to the lab.`,
+    });
+
+    event.currentTarget.reset();
+    closeRef.current?.click();
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>New Lab Order</DialogTitle>
+            <DialogDescription>
+              Create a new lab test order for a patient.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="patient" className="text-right">
+                Patient
+              </Label>
+              <Select name="patientId">
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a patient" />
+                </SelectTrigger>
+                <SelectContent>
+                  {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="testName" className="text-right">
+                Test Name
+              </Label>
+              <Input id="testName" name="testName" placeholder="e.g., Complete Blood Count" className="col-span-3" />
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild ref={closeRef}>
+              <Button type="button" variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button type="submit">Send to Lab</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);

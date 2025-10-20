@@ -33,6 +33,7 @@ interface DataContextType {
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
+  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => LabTest;
   updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
 }
 
@@ -110,6 +111,18 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: status } : app));
   };
   
+  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => {
+    const newId = `lab-${Date.now()}`;
+    const newTest: LabTest = {
+      ...test,
+      id: newId,
+      status: "Pending",
+      sampleId: `SMPL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+    };
+    setLabTests(prev => [newTest, ...prev]);
+    return newTest;
+  };
+
   const updateLabTestStatus = (testId: string, status: LabTest['status']) => {
     setLabTests(prev => prev.map(test => test.id === testId ? { ...test, status: status } : test));
   };
@@ -126,6 +139,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     addPatient, 
     addAppointment,
     updateAppointmentStatus,
+    addLabTest,
     updateLabTestStatus
   };
 

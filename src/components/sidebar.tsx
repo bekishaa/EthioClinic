@@ -30,6 +30,9 @@ import {
   UserCheck,
   FileText,
   ToggleLeft,
+  Boxes,
+  ShoppingCart,
+  FileBarChart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -101,9 +104,30 @@ const navLinks: {
     roles: ['Super Admin', 'Lab Tech'],
   },
   {
+    href: '/stock',
+    icon: <Boxes />,
+    label: 'Stock Control',
+    group: 'Management',
+    roles: ['Super Admin', 'Stock Manager'],
+  },
+  {
+    href: '/stock/purchases',
+    icon: <ShoppingCart />,
+    label: 'Purchase Orders',
+    group: 'Management',
+    roles: ['Super Admin', 'Stock Manager'],
+  },
+  {
     href: '/stock-prediction',
     icon: <BrainCircuit />,
     label: 'Stock Prediction',
+    group: 'Management',
+    roles: ['Super Admin', 'Stock Manager'],
+  },
+   {
+    href: '/stock/reports',
+    icon: <FileBarChart />,
+    label: 'Stock Reports',
     group: 'Management',
     roles: ['Super Admin', 'Stock Manager'],
   },

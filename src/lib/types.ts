@@ -33,6 +33,9 @@ export type Medicine = {
   id: string;
   name: string;
   stock: number;
+  category: string;
+  supplier: string;
+  expiryDate: Date;
 };
 
 export type InvoiceItem = {
@@ -50,3 +53,12 @@ export type LabTest = {
   status: "Pending" | "Processing" | "Completed" | "Cancelled";
   sampleId: string;
 };
+
+export type PurchaseOrder = {
+    id: string;
+    supplier: string;
+    orderDate: Date;
+    expectedDelivery: Date;
+    status: "Pending" | "Shipped" | "Completed" | "Cancelled";
+    total: number;
+}

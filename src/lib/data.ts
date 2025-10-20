@@ -1,4 +1,4 @@
-import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabTest } from "@/lib/types";
+import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabTest, PurchaseOrder } from "@/lib/types";
 
 const today = new Date();
 const createAppointmentTime = (hour: number, minute: number) => {
@@ -11,7 +11,7 @@ export const users: User[] = [
   { id: "1", name: "Dr. Almaz ", email: "almaz@clinic.com", role: "Doctor", department: "Cardiology", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d" },
   { id: "2", name: "Abebe Kassahun", email: "abebe@clinic.com", role: "Receptionist", department: "Front Desk", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704e" },
   { id: "3", name: "Sara Tadesse", email: "sara@clinic.com", role: "Lab Tech", department: "Laboratory", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704f" },
-  { id: "4", name: "Yonas Berhanu", email: "yonas@clinic.com", role: "Stock Manager", department: "Pharmacy", status: "Suspended", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704a" },
+  { id: "4", name: "Yonas Berhanu", email: "yonas@clinic.com", role: "Stock Manager", department: "Pharmacy", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704a" },
   { id: "5", name: "Admin User", email: "admin@clinic.com", role: "Super Admin", department: "System", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704b" },
 ];
 
@@ -36,11 +36,11 @@ export let appointments: Appointment[] = [
 ];
 
 export const medicines: Medicine[] = [
-    { id: "1", name: "Amoxicillin 500mg", stock: 120 },
-    { id: "2", name: "Paracetamol 500mg", stock: 300 },
-    { id: "3", name: "Ibuprofen 200mg", stock: 80 },
-    { id: "4", name: "Metformin 850mg", stock: 50 },
-    { id: "5", name: "Lisinopril 10mg", stock: 95 },
+    { id: "1", name: "Amoxicillin 500mg", stock: 120, category: "Antibiotics", supplier: "PharmaPlus", expiryDate: new Date("2025-12-31") },
+    { id: "2", name: "Paracetamol 500mg", stock: 300, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2026-08-15") },
+    { id: "3", name: "Ibuprofen 200mg", stock: 80, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2024-11-30") },
+    { id: "4", name: "Metformin 850mg", stock: 50, category: "Diabetes", supplier: "Global Pharma", expiryDate: new Date("2025-06-01") },
+    { id: "5", name: "Lisinopril 10mg", stock: 95, category: "Cardiovascular", supplier: "PharmaPlus", expiryDate: new Date("2026-02-28") },
 ];
 
 export const labTests: LabTest[] = [
@@ -50,6 +50,11 @@ export const labTests: LabTest[] = [
     { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D" },
 ];
 
+export const purchaseOrders: PurchaseOrder[] = [
+    { id: "PO-001", supplier: "PharmaPlus", orderDate: new Date("2024-05-10"), expectedDelivery: new Date("2024-05-20"), status: "Completed", total: 1500 },
+    { id: "PO-002", supplier: "MediSupply", orderDate: new Date("2024-05-15"), expectedDelivery: new Date("2024-05-25"), status: "Shipped", total: 2800 },
+    { id: "PO-003", supplier: "Global Pharma", orderDate: new Date("2024-05-20"), expectedDelivery: new Date("2024-06-05"), status: "Pending", total: 850 },
+];
 
 // Functions to add new data
 export const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {

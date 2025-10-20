@@ -95,10 +95,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
     const newId = `appt-${Date.now()}`;
+    // For walk-ins, the status starts as 'Waiting', for scheduled it's 'Scheduled'
+    const initialStatus = appointment.type === 'Walk-in' ? 'Waiting' : 'Scheduled';
     const newAppointment: Appointment = {
         ...appointment,
         id: newId,
-        status: 'Scheduled',
+        status: initialStatus,
     };
     setAppointments(prev => [...prev, newAppointment].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()));
     return newAppointment;

@@ -31,10 +31,13 @@ function BillingPage() {
       const patientExists = patients.some(p => p.id === patientId);
       if (patientExists) {
         setSelectedPatientId(patientId);
-        setItems([{ id: "1", description: "Registration Fee", quantity: 1, price: 15 }]);
+        // Pre-fill with registration fee for a new patient registration flow
+        if (items.length === 0) {
+          setItems([{ id: "1", description: "Registration Fee", quantity: 1, price: 15 }]);
+        }
       }
     }
-  }, [searchParams, patients]);
+  }, [searchParams, patients, items.length]);
 
   const handleAddItem = () => {
     setItems([...items, { id: Date.now().toString(), description: "", quantity: 1, price: 0 }]);
@@ -70,12 +73,12 @@ function BillingPage() {
     if (isRegistration) {
        addAppointment({
         patient: patient,
-        doctor: doctors[0], // Assign to a default/on-call doctor
-        time: new Date(), // Represents a walk-in
+        doctor: doctors[0], // Assign to a default/on-call doctor initially
+        time: new Date(), 
         type: 'Walk-in'
       });
       toast({
-        title: "Payment Successful & Queued",
+        title: "Payment Successful & Patient Queued",
         description: `${patient.name} has paid the registration fee and has been added to the queue.`,
       });
       router.push('/appointments');
@@ -211,7 +214,7 @@ function BillingPage() {
 
         </CardContent>
         <CardFooter className="flex justify-end">
-          <Button size="lg" onClick={handleProcessPayment}>Process Payment & Issue Receipt</Button>
+          <Button size="lg" onClick={handleProcessPayment} disabled={items.length === 0 || !selectedPatientId}>Process Payment & Issue Receipt</Button>
         </CardFooter>
       </Card>
     </div>

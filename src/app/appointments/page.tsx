@@ -95,7 +95,7 @@ function AppointmentsPage() {
                 <TableBody>
                   {filteredAppointments.length > 0 ? filteredAppointments.map((appointment) => (
                     <TableRow key={appointment.id}>
-                      <TableCell>{format(new Date(appointment.time), "p")}</TableCell>
+                      <TableCell>{appointment.type === 'Walk-in' ? 'Walk-in' : format(new Date(appointment.time), "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
                       <TableCell>
@@ -110,7 +110,7 @@ function AppointmentsPage() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Scheduled">Scheduled</SelectItem>
-                              <SelectItem value="Waiting">Waiting</SelectItem>
+                              <SelectItem value="Waiting">Waiting for Doctor</SelectItem>
                               <SelectItem value="In Consultation">In Consultation</SelectItem>
                               <SelectItem value="Completed">Completed</SelectItem>
                               <SelectItem value="Cancelled">Cancelled</SelectItem>
@@ -175,6 +175,7 @@ function NewAppointmentDialog() {
       patient: selectedPatient,
       doctor: selectedDoctor,
       time: finalAppointmentDate,
+      type: 'Scheduled',
     });
 
     toast({

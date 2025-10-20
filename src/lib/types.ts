@@ -32,7 +32,7 @@ export type Appointment = {
   patient: Patient;
   doctor: Doctor;
   status: "Scheduled" | "In Consultation" | "Completed" | "Cancelled" | "Waiting";
-  type?: 'Scheduled' | 'Walk-in'
+  type: 'Scheduled' | 'Walk-in'
 };
 
 export type Medicine = {

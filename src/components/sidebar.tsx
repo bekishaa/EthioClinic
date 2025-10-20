@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -33,6 +34,9 @@ import {
   Boxes,
   ShoppingCart,
   FileBarChart,
+  ClipboardPlus,
+  Send,
+  FileHeart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -43,7 +47,7 @@ const navLinks: {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Dashboard' | 'Clinic' | 'Management' | 'Laboratory' | 'Core Responsibilities' | 'Advanced Access';
+  group: 'Dashboard' | 'Clinic' | "Doctor's Workbench" | 'Management' | 'Laboratory' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
 }[] = [
   // General Links
@@ -54,26 +58,64 @@ const navLinks: {
     group: 'Dashboard',
     roles: ['Super Admin', 'Doctor', 'Receptionist', 'Lab Tech', 'Stock Manager'],
   },
+  // Doctor's Workbench
+  {
+    href: '/appointments',
+    icon: <Calendar />,
+    label: 'Appointments & Patients',
+    group: "Doctor's Workbench",
+    roles: ['Doctor'],
+  },
+  {
+    href: '/clinical-documentation',
+    icon: <ClipboardPlus />,
+    label: 'Clinical Documentation',
+    group: "Doctor's Workbench",
+    roles: ['Doctor', 'Super Admin'],
+  },
+  {
+    href: '/prescriptions',
+    icon: <ScrollText />,
+    label: 'Prescription Management',
+    group: "Doctor's Workbench",
+    roles: ['Doctor'],
+  },
+  {
+    href: '/lab-tests',
+    icon: <FlaskConical />,
+    label: 'Lab & Imaging Orders',
+    group: "Doctor's Workbench",
+    roles: ['Doctor'],
+  },
+  {
+    href: '/referrals',
+    icon: <Send />,
+    label: 'Follow-Up & Referrals',
+    group: "Doctor's Workbench",
+    roles: ['Doctor', 'Super Admin'],
+  },
+  {
+    href: '/doctor-reports',
+    icon: <FileHeart />,
+    label: 'Doctor Reports',
+    group: "Doctor's Workbench",
+    roles: ['Doctor', 'Super Admin'],
+  },
+
+  // Clinic - For Receptionist
   {
     href: '/patients',
     icon: <Users />,
     label: 'Patients',
     group: 'Clinic',
-    roles: ['Receptionist', 'Doctor'],
+    roles: ['Receptionist'],
   },
   {
     href: '/appointments',
     icon: <Calendar />,
     label: 'Appointments',
     group: 'Clinic',
-    roles: ['Super Admin', 'Receptionist', 'Doctor'],
-  },
-  {
-    href: '/prescriptions',
-    icon: <ScrollText />,
-    label: 'Prescriptions',
-    group: 'Clinic',
-    roles: ['Super Admin', 'Doctor', 'Stock Manager'],
+    roles: ['Super Admin', 'Receptionist'],
   },
   {
     href: '/billing',
@@ -82,12 +124,14 @@ const navLinks: {
     group: 'Clinic',
     roles: ['Super Admin', 'Receptionist'],
   },
+
+  // Laboratory
   {
     href: '/lab-tests',
     icon: <FlaskConical />,
     label: 'Lab Tests',
     group: 'Laboratory',
-    roles: ['Super Admin', 'Doctor', 'Lab Tech'],
+    roles: ['Super Admin', 'Lab Tech'],
   },
   {
     href: '/lab-management',
@@ -103,6 +147,8 @@ const navLinks: {
     group: 'Laboratory',
     roles: ['Super Admin', 'Lab Tech'],
   },
+
+  // Management
   {
     href: '/stock',
     icon: <Boxes />,
@@ -219,6 +265,7 @@ export function AppSidebar() {
   );
 
   const dashboardLinks = getLinks('Dashboard');
+  const doctorsWorkbenchLinks = getLinks("Doctor's Workbench");
   const clinicLinks = getLinks('Clinic');
   const laboratoryLinks = getLinks('Laboratory');
   const managementLinks = getLinks('Management');
@@ -250,13 +297,30 @@ export function AppSidebar() {
             ))}
           </SidebarMenu>
         )}
+        {doctorsWorkbenchLinks.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Doctor's Workbench</SidebarGroupLabel>
+            <SidebarMenu>
+              {doctorsWorkbenchLinks.map((link) => (
+                <SidebarMenuItem key={link.label}>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
+                    <Link href={link.href}>
+                      {link.icon}
+                      {link.label}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {clinicLinks.length > 0 && (
           <SidebarGroup>
             <SidebarGroupLabel>Clinic</SidebarGroupLabel>
             <SidebarMenu>
               {clinicLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
                     <Link href={link.href}>
                       {link.icon}
                       {link.label}
@@ -273,7 +337,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {laboratoryLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
                     <Link href={link.href}>
                       {link.icon}
                       {link.label}
@@ -290,7 +354,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {managementLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
                     <Link href={link.href}>
                       {link.icon}
                       {link.label}
@@ -339,3 +403,5 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+
+    

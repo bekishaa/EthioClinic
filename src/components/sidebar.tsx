@@ -64,7 +64,7 @@ const navLinks: {
     icon: <Calendar />,
     label: 'Appointments & Patients',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/clinical-documentation',
@@ -78,14 +78,14 @@ const navLinks: {
     icon: <ScrollText />,
     label: 'Prescription Management',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/lab-tests',
     icon: <FlaskConical />,
     label: 'Lab & Imaging Orders',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/referrals',
@@ -106,9 +106,9 @@ const navLinks: {
   {
     href: '/patients',
     icon: <Users />,
-    label: 'Patients',
+    label: 'Patient Registration',
     group: 'Clinic',
-    roles: ['Receptionist'],
+    roles: ['Super Admin', 'Receptionist'],
   },
   {
     href: '/appointments',
@@ -120,7 +120,7 @@ const navLinks: {
   {
     href: '/billing',
     icon: <DollarSign />,
-    label: 'Billing',
+    label: 'Billing & Payments',
     group: 'Clinic',
     roles: ['Super Admin', 'Receptionist'],
   },
@@ -403,5 +403,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-
-    

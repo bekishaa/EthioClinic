@@ -304,7 +304,7 @@ export function AppSidebar() {
             {dashboardLinks.map((link) => (
               <SidebarMenuItem key={link.href}>
                 <SidebarMenuButton asChild isActive={pathname === link.href}>
-                  <Link href={link.href}>
+                  <Link href={link.href} prefetch={false}>
                     {link.icon}
                     {link.label}
                   </Link>
@@ -320,7 +320,7 @@ export function AppSidebar() {
               {doctorsWorkbenchLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -337,7 +337,7 @@ export function AppSidebar() {
               {frontDeskLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -354,7 +354,7 @@ export function AppSidebar() {
               {laboratoryLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -371,7 +371,7 @@ export function AppSidebar() {
               {managementLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -388,7 +388,7 @@ export function AppSidebar() {
               {coreResponsibilitiesLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname === link.href}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -405,7 +405,7 @@ export function AppSidebar() {
               {advancedAccessLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname === link.href}>
-                    <Link href={link.href}>
+                    <Link href={link.href} prefetch={false}>
                       {link.icon}
                       {link.label}
                     </Link>
@@ -419,5 +419,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-
-    

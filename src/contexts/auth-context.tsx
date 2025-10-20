@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { User, UserRole } from '@/lib/types';
 import { users as initialUsers } from '@/lib/data';
 
@@ -16,7 +16,14 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [currentUser, setCurrentUser] = useState<User | null>(users.find(u => u.role === 'Super Admin') || users[0] || null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    // Set initial user on mount
+    const superAdmin = users.find(u => u.role === 'Super Admin');
+    setCurrentUser(superAdmin || users[0] || null);
+  }, [users]);
+
 
   const login = (userId: string) => {
     const user = users.find(u => u.id === userId);

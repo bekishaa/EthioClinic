@@ -80,7 +80,7 @@ const navLinks: {
     roles: ['Super Admin', 'Receptionist'],
   },
   {
-    href: '#',
+    href: '/lab-tests',
     icon: <FlaskConical />,
     label: 'Lab Tests',
     group: 'Clinic',

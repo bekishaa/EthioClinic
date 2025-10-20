@@ -41,3 +41,12 @@ export type InvoiceItem = {
   quantity: number;
   price: number;
 };
+
+export type LabTest = {
+  id: string;
+  patient: Patient;
+  doctor: Doctor;
+  testName: string;
+  status: "Pending" | "Processing" | "Completed" | "Cancelled";
+  sampleId: string;
+};

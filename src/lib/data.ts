@@ -1,4 +1,4 @@
-import type { User, Patient, Doctor, Appointment, Medicine, UserRole } from "@/lib/types";
+import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabTest } from "@/lib/types";
 
 const today = new Date();
 const createAppointmentTime = (hour: number, minute: number) => {
@@ -42,6 +42,14 @@ export const medicines: Medicine[] = [
     { id: "4", name: "Metformin 850mg", stock: 50 },
     { id: "5", name: "Lisinopril 10mg", stock: 95 },
 ];
+
+export const labTests: LabTest[] = [
+    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A" },
+    { id: "2", patient: patients[1], doctor: doctors[1], testName: "Urinalysis", status: "Processing", sampleId: "URS-0034B" },
+    { id: "3", patient: patients[2], doctor: doctors[0], testName: "Lipid Panel", status: "Pending", sampleId: "BLS-0013C" },
+    { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D" },
+];
+
 
 // Functions to add new data
 export const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {

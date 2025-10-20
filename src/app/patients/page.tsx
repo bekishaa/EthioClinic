@@ -1,8 +1,10 @@
+
 "use client"
 
 import * as React from "react"
 import { format } from "date-fns"
 import { Calendar as CalendarIcon, PlusCircle, User } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -39,13 +41,13 @@ function PatientRegistrationPage() {
   const [date, setDate] = React.useState<Date>()
   const { toast } = useToast();
   const { addPatient } = useData();
+  const router = useRouter();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'> & {dob?: string};
     
-    // Simple validation
     if (!newPatientData.name || !newPatientData.phone) {
        toast({
         variant: "destructive",
@@ -65,11 +67,12 @@ function PatientRegistrationPage() {
     
     toast({
       title: "Patient Registered",
-      description: `${newPatient.name} has been successfully registered with ID ${newPatient.patientId}.`,
+      description: `${newPatient.name} has been registered. Proceeding to billing.`,
     });
     
     event.currentTarget.reset();
     setDate(undefined);
+    router.push(`/billing?patientId=${newPatient.id}`);
   };
 
   return (
@@ -174,7 +177,7 @@ function PatientRegistrationPage() {
             <div className="flex justify-end pt-4">
                 <Button type="submit" size="lg">
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    Register Patient
+                    Register Patient & Proceed to Billing
                 </Button>
             </div>
           </form>

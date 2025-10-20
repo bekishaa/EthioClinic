@@ -100,7 +100,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         id: newId,
         status: 'Scheduled',
     };
-    setAppointments(prev => [...prev, newAppointment].sort((a, b) => a.time.getTime() - b.time.getTime()));
+    setAppointments(prev => [...prev, newAppointment].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()));
     return newAppointment;
   };
   

@@ -1,3 +1,4 @@
+
 export type UserRole = "Super Admin" | "Doctor" | "Receptionist" | "Lab Tech" | "Stock Manager";
 
 export type User = {
@@ -30,7 +31,8 @@ export type Appointment = {
   time: Date;
   patient: Patient;
   doctor: Doctor;
-  status: "Scheduled" | "In Consultation" | "Completed" | "Cancelled";
+  status: "Scheduled" | "In Consultation" | "Completed" | "Cancelled" | "Waiting";
+  type?: 'Scheduled' | 'Walk-in'
 };
 
 export type Medicine = {

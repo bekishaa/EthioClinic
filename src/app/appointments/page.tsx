@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -46,7 +47,8 @@ function AppointmentsPage() {
   const getStatusVariant = (status: Appointment['status']) => {
     switch (status) {
       case "Scheduled": return "outline";
-      case "In Consultation": return "secondary";
+      case "Waiting": return "secondary";
+      case "In Consultation": return "default";
       case "Completed": return "default";
       case "Cancelled": return "destructive";
       default: return "outline";
@@ -93,7 +95,7 @@ function AppointmentsPage() {
                 <TableBody>
                   {filteredAppointments.length > 0 ? filteredAppointments.map((appointment) => (
                     <TableRow key={appointment.id}>
-                      <TableCell>{format(appointment.time, "p")}</TableCell>
+                      <TableCell>{format(new Date(appointment.time), "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
                       <TableCell>
@@ -108,6 +110,7 @@ function AppointmentsPage() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Scheduled">Scheduled</SelectItem>
+                              <SelectItem value="Waiting">Waiting</SelectItem>
                               <SelectItem value="In Consultation">In Consultation</SelectItem>
                               <SelectItem value="Completed">Completed</SelectItem>
                               <SelectItem value="Cancelled">Cancelled</SelectItem>

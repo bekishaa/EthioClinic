@@ -1,22 +1,40 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
-import { patients } from "@/lib/data";
+import { useData } from "@/contexts/auth-context";
 import { PlusCircle, Trash2 } from "lucide-react";
 import type { InvoiceItem } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { withAuth } from '@/hocs/with-auth';
+import { useToast } from '@/hooks/use-toast';
 
 function BillingPage() {
-  const [items, setItems] = useState<InvoiceItem[]>([
-    { id: "1", description: "Doctor Consultation", quantity: 1, price: 50 },
-  ]);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { patients, doctors, addAppointment } = useData();
+  const { toast } = useToast();
+  
+  const [selectedPatientId, setSelectedPatientId] = useState<string>('');
+  const [items, setItems] = useState<InvoiceItem[]>([]);
+
+  useEffect(() => {
+    const patientId = searchParams.get('patientId');
+    if (patientId) {
+      const patientExists = patients.some(p => p.id === patientId);
+      if (patientExists) {
+        setSelectedPatientId(patientId);
+        setItems([{ id: "1", description: "Registration Fee", quantity: 1, price: 15 }]);
+      }
+    }
+  }, [searchParams, patients]);
 
   const handleAddItem = () => {
     setItems([...items, { id: Date.now().toString(), description: "", quantity: 1, price: 0 }]);
@@ -33,6 +51,44 @@ function BillingPage() {
   const subtotal = items.reduce((acc, item) => acc + item.quantity * item.price, 0);
   const tax = subtotal * 0.15; // 15% tax
   const total = subtotal + tax;
+  
+  const handleProcessPayment = () => {
+    if (!selectedPatientId) {
+      toast({
+        variant: "destructive",
+        title: "Payment Failed",
+        description: "Please select a patient first.",
+      });
+      return;
+    }
+
+    const patient = patients.find(p => p.id === selectedPatientId);
+    if (!patient) return;
+    
+    const isRegistration = items.some(item => item.description === 'Registration Fee');
+
+    if (isRegistration) {
+       addAppointment({
+        patient: patient,
+        doctor: doctors[0], // Assign to a default/on-call doctor
+        time: new Date(), // Represents a walk-in
+        type: 'Walk-in'
+      });
+      toast({
+        title: "Payment Successful & Queued",
+        description: `${patient.name} has paid the registration fee and has been added to the queue.`,
+      });
+      router.push('/appointments');
+    } else {
+        toast({
+        title: "Payment Successful",
+        description: `Invoice paid successfully for ${patient.name}.`,
+      });
+      // Reset form
+      setSelectedPatientId('');
+      setItems([]);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -45,7 +101,7 @@ function BillingPage() {
         <CardContent className="space-y-6">
           <div className="w-full max-w-sm">
             <Label htmlFor="patient">Patient</Label>
-            <Select>
+            <Select value={selectedPatientId} onValueChange={setSelectedPatientId}>
               <SelectTrigger>
                 <SelectValue placeholder="Select a patient" />
               </SelectTrigger>
@@ -155,7 +211,7 @@ function BillingPage() {
 
         </CardContent>
         <CardFooter className="flex justify-end">
-          <Button size="lg">Process Payment & Issue Receipt</Button>
+          <Button size="lg" onClick={handleProcessPayment}>Process Payment & Issue Receipt</Button>
         </CardFooter>
       </Card>
     </div>

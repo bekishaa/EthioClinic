@@ -37,6 +37,8 @@ import {
   ClipboardPlus,
   Send,
   FileHeart,
+  Banknote,
+  FileWarning
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -47,7 +49,7 @@ const navLinks: {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Dashboard' | 'Clinic' | "Doctor's Workbench" | 'Management' | 'Laboratory' | 'Core Responsibilities' | 'Advanced Access';
+  group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
 }[] = [
   // General Links
@@ -102,26 +104,40 @@ const navLinks: {
     roles: ['Doctor', 'Super Admin'],
   },
 
-  // Clinic - For Receptionist
+  // Front Desk - For Receptionist
   {
     href: '/patients',
     icon: <Users />,
     label: 'Patient Registration',
-    group: 'Clinic',
+    group: 'Front Desk',
     roles: ['Super Admin', 'Receptionist'],
   },
   {
     href: '/appointments',
     icon: <Calendar />,
-    label: 'Appointments',
-    group: 'Clinic',
+    label: 'Appointment Management',
+    group: 'Front Desk',
     roles: ['Super Admin', 'Receptionist'],
   },
   {
     href: '/billing',
     icon: <DollarSign />,
-    label: 'Billing & Payments',
-    group: 'Clinic',
+    label: 'Billing & Payment Processing',
+    group: 'Front Desk',
+    roles: ['Super Admin', 'Receptionist'],
+  },
+  {
+    href: '/queue-management',
+    icon: <Users />,
+    label: 'Patient Queue Handling',
+    group: 'Front Desk',
+    roles: ['Super Admin', 'Receptionist'],
+  },
+  {
+    href: '/receptionist-reports',
+    icon: <FileBarChart />,
+    label: 'Daily Reports',
+    group: 'Front Desk',
     roles: ['Super Admin', 'Receptionist'],
   },
 
@@ -266,7 +282,7 @@ export function AppSidebar() {
 
   const dashboardLinks = getLinks('Dashboard');
   const doctorsWorkbenchLinks = getLinks("Doctor's Workbench");
-  const clinicLinks = getLinks('Clinic');
+  const frontDeskLinks = getLinks('Front Desk');
   const laboratoryLinks = getLinks('Laboratory');
   const managementLinks = getLinks('Management');
   const coreResponsibilitiesLinks = getLinks('Core Responsibilities');
@@ -314,11 +330,11 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroup>
         )}
-        {clinicLinks.length > 0 && (
+        {frontDeskLinks.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel>Clinic</SidebarGroupLabel>
+            <SidebarGroupLabel>Front Desk</SidebarGroupLabel>
             <SidebarMenu>
-              {clinicLinks.map((link) => (
+              {frontDeskLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
                     <Link href={link.href}>
@@ -403,3 +419,5 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+
+    

@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input"
 import { withAuth } from "@/hocs/with-auth"
 import type { Patient, Doctor, Appointment } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
+import { Badge } from "@/components/ui/badge"
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
@@ -42,6 +43,21 @@ function AppointmentsPage() {
   const handleAppointmentAdded = (newAppointment: Appointment) => {
     setAppointments(prev => [...prev, newAppointment]);
   }
+
+  const handleStatusChange = (appointmentId: string, newStatus: Appointment['status']) => {
+    setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: newStatus } : app));
+  };
+
+  const getStatusVariant = (status: Appointment['status']) => {
+    switch (status) {
+      case "Scheduled": return "outline";
+      case "In Consultation": return "secondary";
+      case "Completed": return "default";
+      case "Cancelled": return "destructive";
+      default: return "outline";
+    }
+  };
+
 
   const filteredAppointments = appointments.filter(app => date && format(date, "yyyy-MM-dd") === format(new Date(app.time), "yyyy-MM-dd"));
 
@@ -85,7 +101,24 @@ function AppointmentsPage() {
                       <TableCell>{format(appointment.time, "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
                       <TableCell>{appointment.doctor.name}</TableCell>
-                      <TableCell>{appointment.status}</TableCell>
+                      <TableCell>
+                         <Select
+                            value={appointment.status}
+                            onValueChange={(value: Appointment["status"]) => handleStatusChange(appointment.id, value)}
+                          >
+                            <SelectTrigger className="w-[150px]">
+                              <SelectValue>
+                                <Badge variant={getStatusVariant(appointment.status)}>{appointment.status}</Badge>
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Scheduled">Scheduled</SelectItem>
+                              <SelectItem value="In Consultation">In Consultation</SelectItem>
+                              <SelectItem value="Completed">Completed</SelectItem>
+                              <SelectItem value="Cancelled">Cancelled</SelectItem>
+                            </SelectContent>
+                          </Select>
+                      </TableCell>
                     </TableRow>
                   )) : (
                     <TableRow>
@@ -248,3 +281,5 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);
+
+    

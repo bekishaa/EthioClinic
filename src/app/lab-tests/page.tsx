@@ -18,16 +18,10 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  FileText,
   FlaskConical,
-  LineChart,
   PlusCircle,
   Printer,
   Upload,
-  Clock,
-  Package,
-  Tag,
-  Ban,
 } from "lucide-react";
 import {
   Select,
@@ -73,7 +67,7 @@ function LabTestsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <FlaskConical className="w-8 h-8 text-primary" />
-          <h1 className="text-3xl font-bold font-headline">Lab Test Management</h1>
+          <h1 className="text-3xl font-bold font-headline">Lab Test Orders</h1>
         </div>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
@@ -136,34 +130,6 @@ function LabTestsPage() {
           </Table>
         </CardContent>
       </Card>
-      
-      <div className="grid md:grid-cols-2 gap-8">
-        <Card>
-          <CardHeader>
-              <CardTitle>Lab Data Management</CardTitle>
-              <CardDescription>Manage tests, pricing, and turnaround times.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-              <Button variant="outline"><Package className="mr-2" /> Add/Update Tests</Button>
-              <Button variant="outline"><Tag className="mr-2" /> Manage Price Lists</Button>
-              <Button variant="outline"><Clock className="mr-2" /> Set Turnaround Time</Button>
-              <Button variant="outline" className="text-destructive border-destructive/50 hover:bg-destructive/5 hover:text-destructive"><Ban className="mr-2" /> Track Rejected Tests</Button>
-          </CardContent>
-        </Card>
-
-         <Card>
-            <CardHeader>
-                <CardTitle>Reports</CardTitle>
-                <CardDescription>Generate and view lab-related reports.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                <Button variant="outline"><FileText className="mr-2" /> Test Logs</Button>
-                <Button variant="outline"><LineChart className="mr-2" /> Completed vs Pending</Button>
-                <Button variant="outline"><FlaskConical className="mr-2" /> Inventory Usage</Button>
-            </CardContent>
-        </Card>
-      </div>
-
     </div>
   );
 }

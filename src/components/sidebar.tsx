@@ -40,7 +40,7 @@ const navLinks: {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Dashboard' | 'Clinic' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
+  group: 'Dashboard' | 'Clinic' | 'Management' | 'Laboratory' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
 }[] = [
   // General Links
@@ -83,8 +83,22 @@ const navLinks: {
     href: '/lab-tests',
     icon: <FlaskConical />,
     label: 'Lab Tests',
-    group: 'Clinic',
+    group: 'Laboratory',
     roles: ['Super Admin', 'Doctor', 'Lab Tech'],
+  },
+  {
+    href: '/lab-management',
+    icon: <Database />,
+    label: 'Lab Data Management',
+    group: 'Laboratory',
+    roles: ['Super Admin', 'Lab Tech'],
+  },
+  {
+    href: '/lab-reports',
+    icon: <BarChart3 />,
+    label: 'Lab Reports',
+    group: 'Laboratory',
+    roles: ['Super Admin', 'Lab Tech'],
   },
   {
     href: '/stock-prediction',
@@ -182,6 +196,7 @@ export function AppSidebar() {
 
   const dashboardLinks = getLinks('Dashboard');
   const clinicLinks = getLinks('Clinic');
+  const laboratoryLinks = getLinks('Laboratory');
   const managementLinks = getLinks('Management');
   const coreResponsibilitiesLinks = getLinks('Core Responsibilities');
   const advancedAccessLinks = getLinks('Advanced Access');
@@ -216,6 +231,23 @@ export function AppSidebar() {
             <SidebarGroupLabel>Clinic</SidebarGroupLabel>
             <SidebarMenu>
               {clinicLinks.map((link) => (
+                <SidebarMenuItem key={link.label}>
+                  <SidebarMenuButton asChild isActive={pathname === link.href}>
+                    <Link href={link.href}>
+                      {link.icon}
+                      {link.label}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
+         {laboratoryLinks.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Laboratory</SidebarGroupLabel>
+            <SidebarMenu>
+              {laboratoryLinks.map((link) => (
                 <SidebarMenuItem key={link.label}>
                   <SidebarMenuButton asChild isActive={pathname === link.href}>
                     <Link href={link.href}>

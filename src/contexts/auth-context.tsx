@@ -19,9 +19,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // Set initial user on mount
-    const superAdmin = users.find(u => u.role === 'Super Admin');
+    // Set initial user on mount if not already set.
+    // This ensures there's a logged-in user when the app loads.
     if (!currentUser) {
+      const superAdmin = users.find(u => u.role === 'Super Admin');
       setCurrentUser(superAdmin || users[0] || null);
     }
   }, [users, currentUser]);
@@ -32,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) {
       setCurrentUser(user);
     } else {
-      console.error("User not found");
+      console.error("User not found for login:", userId);
     }
   };
 
@@ -52,8 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return newUser;
   };
 
+  const value = { currentUser, users, login, logout, addUser };
+
   return (
-    <AuthContext.Provider value={{ currentUser, users, login, logout, addUser }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

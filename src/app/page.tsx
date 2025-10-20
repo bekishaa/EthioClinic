@@ -13,6 +13,7 @@ import {
   Tooltip,
 } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import { UserSwitcher } from "@/components/user-switcher";
 
 const weeklyRevenue = [
   { day: "Mon", revenue: 1250 },
@@ -35,6 +36,9 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
+
+      <UserSwitcher />
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

@@ -1,81 +1,41 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, UserCircle } from "lucide-react";
+import { UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "./ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 export function UserSwitcher() {
-  const [open, setOpen] = React.useState(false);
   const { currentUser, login, users } = useAuth();
 
   if (!currentUser) return null;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-auto justify-between"
-        >
-          <UserCircle className="mr-2" />
-          <span className="hidden sm:inline">
-            Logged in as: <span className="font-bold">{currentUser.name}</span>
-          </span>
-          <span className="sm:hidden">
-             {currentUser.name}
-          </span>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0">
-        <Command>
-          <CommandInput placeholder="Switch user..." />
-          <CommandList>
-            <CommandEmpty>No user found.</CommandEmpty>
-            <CommandGroup>
-              {users.map((user) => (
-                <CommandItem
-                  key={user.id}
-                  value={user.name}
-                  onSelect={() => {
-                    login(user.id);
-                    setOpen(false);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      currentUser.id === user.id ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  <div className="flex justify-between items-center w-full">
-                    <span>{user.name}</span>
-                    <Badge variant="secondary">{user.role}</Badge>
-                  </div>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
+    <Card className="mt-4">
+        <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+                <UserCircle />
+                Switch User
+            </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+            <p className="text-sm text-muted-foreground">Currently logged in as: <span className="font-bold text-foreground">{currentUser.name} ({currentUser.role})</span></p>
+            <div className="flex flex-wrap gap-2">
+                {users.map((user) => (
+                    <Button
+                        key={user.id}
+                        variant={currentUser.id === user.id ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => login(user.id)}
+                        disabled={currentUser.id === user.id}
+                    >
+                    {user.name}
+                    </Button>
+                ))}
+            </div>
+        </CardContent>
+    </Card>
   );
 }

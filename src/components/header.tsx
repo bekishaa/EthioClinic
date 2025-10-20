@@ -13,7 +13,6 @@ export function Header() {
       <div className="flex-1">
         <div className="flex items-center gap-2">
             <SidebarTrigger className="md:hidden" />
-            <UserSwitcher />
         </div>
       </div>
       <div className="flex items-center gap-4">

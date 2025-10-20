@@ -1,7 +1,8 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { User, UserRole, Patient, Appointment, Medicine, LabTest } from '@/lib/types';
+import type { User, UserRole, Patient, Appointment, Medicine, LabTest, Doctor, PurchaseOrder } from '@/lib/types';
 import { 
   users as initialUsers, 
   patients as initialPatients, 
@@ -27,8 +28,8 @@ interface DataContextType {
   appointments: Appointment[];
   medicines: Medicine[];
   labTests: LabTest[];
-  doctors: typeof initialDoctors,
-  purchaseOrders: typeof initialPurchaseOrders,
+  doctors: Doctor[];
+  purchaseOrders: PurchaseOrder[];
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
@@ -45,6 +46,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [medicines, setMedicines] = useState<Medicine[]>(initialMedicines);
   const [labTests, setLabTests] = useState<LabTest[]>(initialLabTests);
+  const [doctors, setDoctors] = useState<Doctor[]>(initialDoctors);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(initialPurchaseOrders);
 
   useEffect(() => {
     if (!currentUser) {
@@ -116,8 +119,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     appointments, 
     medicines, 
     labTests,
-    doctors: initialDoctors,
-    purchaseOrders: initialPurchaseOrders,
+    doctors,
+    purchaseOrders,
     addPatient, 
     addAppointment,
     updateAppointmentStatus,

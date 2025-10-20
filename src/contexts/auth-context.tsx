@@ -12,6 +12,7 @@ import {
   doctors as initialDoctors,
   purchaseOrders as initialPurchaseOrders
 } from '@/lib/data';
+import { LabTestItem, labTestCategories } from '@/lib/lab-test-data';
 
 interface AuthContextType {
   currentUser: User | null;
@@ -34,8 +35,9 @@ interface DataContextType {
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
   updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;
-  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => LabTest;
+  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price'>, testDetails: LabTestItem) => LabTest;
   updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
+  markLabTestsAsPaid: (patientId: string) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -96,7 +98,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   };
 
   const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
-    const newId = `appt-${Date.now()}`;
+    const newId = `appt-${Date.now() + Math.random()}`;
     // For walk-ins, the status starts as 'Waiting', for scheduled it's 'Scheduled'
     const initialStatus = appointment.type === 'Walk-in' ? 'Waiting' : 'Scheduled';
     const newAppointment: Appointment = {
@@ -116,12 +118,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, doctor: doctor } : app));
   };
   
-  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => {
-    const newId = `lab-${Date.now()}`;
+  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price'>, testDetails: LabTestItem) => {
+    const newId = `lab-${Date.now()}-${Math.random()}`;
     const newTest: LabTest = {
       ...test,
       id: newId,
       status: "Pending",
+      paymentStatus: "Pending",
+      price: testDetails.price,
       sampleId: `SMPL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
     };
     setLabTests(prev => [newTest, ...prev]);
@@ -130,6 +134,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   const updateLabTestStatus = (testId: string, status: LabTest['status']) => {
     setLabTests(prev => prev.map(test => test.id === testId ? { ...test, status: status } : test));
+  };
+  
+  const markLabTestsAsPaid = (patientId: string) => {
+    setLabTests(prev => prev.map(test => 
+      (test.patient.id === patientId && test.paymentStatus === 'Pending') 
+      ? { ...test, paymentStatus: 'Paid' } 
+      : test
+    ));
   };
 
 
@@ -146,7 +158,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     updateAppointmentStatus,
     updateAppointmentDoctor,
     addLabTest,
-    updateLabTestStatus
+    updateLabTestStatus,
+    markLabTestsAsPaid
   };
 
   return (
@@ -174,5 +187,3 @@ export function useData() {
     }
     return context;
 }
-
-    

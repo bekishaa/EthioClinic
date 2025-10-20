@@ -67,12 +67,13 @@ function PatientRegistrationPage() {
     
     toast({
       title: "Patient Registered",
-      description: `${newPatient.name} has been registered. Proceeding to billing.`,
+      description: `${newPatient.name} has been registered. Proceeding to billing for registration fee.`,
     });
     
     event.currentTarget.reset();
     setDate(undefined);
-    router.push(`/billing?patientId=${newPatient.id}`);
+    // Redirect to billing, flagging that this is a new registration
+    router.push(`/billing?patientId=${newPatient.id}&newRegistration=true`);
   };
 
   return (

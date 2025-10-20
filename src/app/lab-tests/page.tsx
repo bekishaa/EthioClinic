@@ -23,6 +23,8 @@ import {
   PlusCircle,
   Printer,
   Upload,
+  DollarSign,
+  TestTube,
 } from "lucide-react";
 import {
   Select,
@@ -51,32 +53,42 @@ import { labTestCategories, type LabTestItem } from "@/lib/lab-test-data";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useRouter } from "next/navigation";
 
 function LabTestsPage() {
   const { labTests, updateLabTestStatus } = useData();
   const { currentUser } = useAuth();
+  const router = useRouter();
+
   const isDoctor = currentUser?.role === "Doctor";
   const isLabTech = currentUser?.role === "Lab Tech";
 
   const handleStatusChange = (testId: string, newStatus: LabTest["status"]) => {
     updateLabTestStatus(testId, newStatus);
   };
+  
+  const handlePaymentRedirect = (patientId: string) => {
+    router.push(`/billing?patientId=${patientId}`);
+  };
 
   const getStatusVariant = (status: LabTest["status"]) => {
     switch (status) {
-      case "Pending":
-        return "outline";
-      case "Processing":
-        return "secondary";
-      case "Completed":
-        return "default";
-      case "Cancelled":
-        return "destructive";
-      default:
-        return "outline";
+      case "Pending": return "outline";
+      case "Processing": return "secondary";
+      case "Completed": return "default";
+      case "Cancelled": return "destructive";
+      default: return "outline";
     }
   };
+  
+  const getPaymentStatusVariant = (status: LabTest["paymentStatus"]) => {
+    return status === 'Paid' ? 'default' : 'destructive';
+  }
 
+  // Lab techs only see paid and active tests
+  const filteredLabTests = isLabTech 
+    ? labTests.filter(test => test.paymentStatus === 'Paid' && (test.status === 'Pending' || test.status === 'Processing'))
+    : labTests;
 
   return (
     <div className="space-y-8">
@@ -92,7 +104,9 @@ function LabTestsPage() {
         <CardHeader>
           <CardTitle>Test Order Management</CardTitle>
           <CardDescription>
-            {isDoctor ? "Review patient lab orders and results." : "Process and manage lab orders from doctors."}
+            {isDoctor && "Review patient lab orders and results."}
+            {isLabTech && "Process paid lab orders from doctors."}
+            {!isDoctor && !isLabTech && "View all lab orders in the system."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -102,21 +116,29 @@ function LabTestsPage() {
                 <TableHead>Patient</TableHead>
                 <TableHead>Test Name</TableHead>
                 <TableHead>Sample ID</TableHead>
+                <TableHead>Payment</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {labTests.length === 0 && (
+              {filteredLabTests.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">No lab orders found.</TableCell>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                      {isLabTech ? "No paid lab orders waiting for processing." : "No lab orders found."}
+                    </TableCell>
                 </TableRow>
               )}
-              {labTests.map((test) => (
+              {filteredLabTests.map((test) => (
                 <TableRow key={test.id}>
                   <TableCell className="font-medium">{test.patient.name}</TableCell>
                   <TableCell>{test.testName}</TableCell>
                   <TableCell className="font-mono text-xs">{test.sampleId}</TableCell>
+                  <TableCell>
+                      <Badge variant={getPaymentStatusVariant(test.paymentStatus)}>
+                        {test.paymentStatus}
+                      </Badge>
+                  </TableCell>
                   <TableCell>
                      <Select
                         value={test.status}
@@ -129,14 +151,25 @@ function LabTestsPage() {
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Pending">Pending</SelectItem>
-                          <SelectItem value="Processing">Processing</SelectItem>
-                          <SelectItem value="Completed">Completed</SelectItem>
-                          <SelectItem value="Cancelled">Cancelled</SelectItem>
+                          {isLabTech && <SelectItem value="Pending">Pending</SelectItem>}
+                          {isLabTech && <SelectItem value="Processing">Collect Sample</SelectItem>}
+                          {isLabTech && <SelectItem value="Completed">Completed</SelectItem>}
+                          {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Pending">Pending</SelectItem>}
+                          {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Cancelled">Cancelled</SelectItem>}
                         </SelectContent>
                       </Select>
                   </TableCell>
                   <TableCell className="text-right">
+                    {test.paymentStatus === 'Pending' && !isLabTech && (
+                       <Button variant="outline" size="sm" onClick={() => handlePaymentRedirect(test.patient.id)}>
+                         <DollarSign className="mr-2 h-4 w-4" /> Go to Payment
+                       </Button>
+                    )}
+                    {isLabTech && test.status === 'Pending' && (
+                        <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Processing")}>
+                            <TestTube className="mr-2 h-4 w-4" /> Collect Sample
+                        </Button>
+                    )}
                     {isLabTech && test.status === 'Processing' && (
                         <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Completed")}>
                             <Upload className="mr-2 h-4 w-4" /> Upload Results
@@ -166,6 +199,7 @@ function NewLabOrderDialog() {
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const [selectedPatientId, setSelectedPatientId] = React.useState<string>("");
   const [selectedTests, setSelectedTests] = React.useState<LabTestItem[]>([]);
+  const router = useRouter();
 
   const handleTestSelection = (test: LabTestItem, checked: boolean | string) => {
     if (checked) {
@@ -187,24 +221,29 @@ function NewLabOrderDialog() {
       });
       return;
     }
+    
+    // Find the full test details from the master list
+    const allTests = labTestCategories.flatMap(c => c.tests);
 
-    selectedTests.forEach(test => {
-        addLabTest({
-            patient,
-            doctor,
-            testName: test.name,
-        });
+    selectedTests.forEach(selectedTest => {
+        const testDetails = allTests.find(t => t.name === selectedTest.name);
+        if (testDetails) {
+            addLabTest({ patient, doctor, testName: selectedTest.name }, testDetails);
+        }
     });
 
     toast({
       title: "Lab Order(s) Created",
-      description: `${selectedTests.length} test(s) for patient ${patient.name} have been sent to the lab.`,
+      description: `${selectedTests.length} test(s) for patient ${patient.name} have been ordered. Please proceed to billing.`,
     });
 
     // Reset form state
     setSelectedPatientId("");
     setSelectedTests([]);
     closeRef.current?.click();
+
+    // Redirect to billing for the patient
+    router.push(`/billing?patientId=${patient.id}`);
   };
 
   const isTestSelected = (test: LabTestItem) => {
@@ -213,7 +252,6 @@ function NewLabOrderDialog() {
 
   return (
     <Dialog onOpenChange={(open) => {
-      // Reset state when dialog is closed
       if (!open) {
         setSelectedPatientId("");
         setSelectedTests([]);
@@ -228,7 +266,7 @@ function NewLabOrderDialog() {
           <DialogHeader>
             <DialogTitle>New Lab Order</DialogTitle>
             <DialogDescription>
-              Create a new lab test order for a patient. Select one or more tests.
+              Create a new lab test order for a patient. The patient will be directed to the cashier for payment.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -260,18 +298,21 @@ function NewLabOrderDialog() {
                           <AccordionContent>
                             <div className="flex flex-col gap-2 p-2">
                               {category.tests.map(test => (
-                                <div key={test.name} className="flex items-center space-x-2">
-                                  <Checkbox 
-                                    id={test.name} 
-                                    checked={isTestSelected(test)}
-                                    onCheckedChange={(checked) => handleTestSelection(test, checked)}
-                                  />
-                                  <label
-                                    htmlFor={test.name}
-                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                  >
-                                    {test.name}
-                                  </label>
+                                <div key={test.name} className="flex items-center justify-between space-x-2">
+                                  <div className="flex items-center space-x-2">
+                                    <Checkbox 
+                                      id={test.name} 
+                                      checked={isTestSelected(test)}
+                                      onCheckedChange={(checked) => handleTestSelection(test, checked)}
+                                    />
+                                    <label
+                                      htmlFor={test.name}
+                                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    >
+                                      {test.name}
+                                    </label>
+                                  </div>
+                                  <span className="text-xs font-mono text-muted-foreground">${test.price.toFixed(2)}</span>
                                 </div>
                               ))}
                             </div>
@@ -297,7 +338,7 @@ function NewLabOrderDialog() {
             <DialogClose asChild ref={closeRef}>
               <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button type="button" onClick={handleSubmit}>Send {selectedTests.length > 0 && `(${selectedTests.length})`} to Lab</Button>
+            <Button type="button" onClick={handleSubmit}>Send {selectedTests.length > 0 && `(${selectedTests.length})`} to Billing</Button>
           </DialogFooter>
       </DialogContent>
     </Dialog>

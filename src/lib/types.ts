@@ -49,6 +49,7 @@ export type InvoiceItem = {
   description: string;
   quantity: number;
   price: number;
+  testId?: string; // Link to lab test
 };
 
 export type LabTest = {
@@ -58,6 +59,8 @@ export type LabTest = {
   testName: string;
   status: "Pending" | "Processing" | "Completed" | "Cancelled";
   sampleId: string;
+  paymentStatus: 'Pending' | 'Paid';
+  price: number;
 };
 
 export type PurchaseOrder = {

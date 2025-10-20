@@ -1,3 +1,4 @@
+
 import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabTest, PurchaseOrder } from "@/lib/types";
 
 const today = new Date();
@@ -29,10 +30,10 @@ export let doctors: Doctor[] = [
 ];
 
 export let appointments: Appointment[] = [
-  { id: "1", time: createAppointmentTime(9, 0), patient: patients[0], doctor: doctors[0], status: "Scheduled" },
-  { id: "2", time: createAppointmentTime(9, 30), patient: patients[1], doctor: doctors[1], status: "Scheduled" },
-  { id: "3", time: createAppointmentTime(10, 0), patient: patients[2], doctor: doctors[0], status: "In Consultation" },
-  { id: "4", time: createAppointmentTime(10, 30), patient: patients[3], doctor: doctors[2], status: "Completed" },
+  { id: "1", time: createAppointmentTime(9, 0), patient: patients[0], doctor: doctors[0], type: 'Scheduled', status: "Scheduled" },
+  { id: "2", time: createAppointmentTime(9, 30), patient: patients[1], doctor: doctors[1], type: 'Scheduled', status: "Scheduled" },
+  { id: "3", time: createAppointmentTime(10, 0), patient: patients[2], doctor: doctors[0], type: 'Scheduled', status: "In Consultation" },
+  { id: "4", time: createAppointmentTime(10, 30), patient: patients[3], doctor: doctors[2], type: 'Scheduled', status: "Completed" },
 ];
 
 export const medicines: Medicine[] = [
@@ -44,10 +45,10 @@ export const medicines: Medicine[] = [
 ];
 
 export const labTests: LabTest[] = [
-    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A" },
-    { id: "2", patient: patients[1], doctor: doctors[1], testName: "Urinalysis", status: "Processing", sampleId: "URS-0034B" },
-    { id: "3", patient: patients[2], doctor: doctors[0], testName: "Lipid Panel", status: "Pending", sampleId: "BLS-0013C" },
-    { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D" },
+    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A", paymentStatus: 'Paid', price: 150 },
+    { id: "2", patient: patients[1], doctor: doctors[1], testName: "Urinalysis", status: "Processing", sampleId: "URS-0034B", paymentStatus: 'Paid', price: 100 },
+    { id: "3", patient: patients[2], doctor: doctors[0], testName: "Lipid Panel", status: "Pending", sampleId: "BLS-0013C", paymentStatus: 'Paid', price: 250 },
+    { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D", paymentStatus: 'Pending', price: 300 },
 ];
 
 export const purchaseOrders: PurchaseOrder[] = [

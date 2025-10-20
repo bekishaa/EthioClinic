@@ -29,7 +29,7 @@ import {
   CloudCog,
   UserCheck,
   FileText,
-  ToggleOff,
+  ToggleLeft,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -161,7 +161,7 @@ const navLinks: {
   },
   {
     href: '#',
-    icon: <ToggleOff />,
+    icon: <ToggleLeft />,
     label: 'Offline Mode Control',
     group: 'Advanced Access',
     roles: ['Super Admin'],

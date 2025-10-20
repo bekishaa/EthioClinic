@@ -23,7 +23,7 @@ const REGISTRATION_FEE = 15;
 function BillingPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { patients, doctors, addAppointment, labTests, markLabTestsAsPaid } = useData();
+  const { patients, doctors, addAppointment, labTests, markLabTestsAsPaid, appointments } = useData();
   const { toast } = useToast();
   
   const [selectedPatientId, setSelectedPatientId] = useState<string>('');
@@ -284,3 +284,4 @@ function BillingPage() {
 }
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);
+

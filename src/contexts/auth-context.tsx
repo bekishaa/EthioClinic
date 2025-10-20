@@ -33,6 +33,7 @@ interface DataContextType {
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
+  updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;
   addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => LabTest;
   updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
 }
@@ -110,6 +111,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const updateAppointmentStatus = (appointmentId: string, status: Appointment['status']) => {
     setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: status } : app));
   };
+
+  const updateAppointmentDoctor = (appointmentId: string, doctor: Doctor) => {
+    setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, doctor: doctor } : app));
+  };
   
   const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId'>) => {
     const newId = `lab-${Date.now()}`;
@@ -139,6 +144,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     addPatient, 
     addAppointment,
     updateAppointmentStatus,
+    updateAppointmentDoctor,
     addLabTest,
     updateLabTestStatus
   };
@@ -168,3 +174,5 @@ export function useData() {
     }
     return context;
 }
+
+    

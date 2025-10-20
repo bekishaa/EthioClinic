@@ -38,11 +38,19 @@ import { Badge } from "@/components/ui/badge"
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
-  const { appointments, updateAppointmentStatus } = useData();
+  const { appointments, updateAppointmentStatus, doctors, updateAppointmentDoctor } = useData();
 
   const handleStatusChange = (appointmentId: string, newStatus: Appointment['status']) => {
     updateAppointmentStatus(appointmentId, newStatus);
   };
+  
+  const handleDoctorChange = (appointmentId: string, newDoctorId: string) => {
+    const doctor = doctors.find(d => d.id === newDoctorId);
+    if(doctor) {
+        updateAppointmentDoctor(appointmentId, doctor);
+    }
+  };
+
 
   const getStatusVariant = (status: Appointment['status']) => {
     switch (status) {
@@ -97,7 +105,19 @@ function AppointmentsPage() {
                     <TableRow key={appointment.id}>
                       <TableCell>{appointment.type === 'Walk-in' ? 'Walk-in' : format(new Date(appointment.time), "p")}</TableCell>
                       <TableCell className="font-medium">{appointment.patient.name}</TableCell>
-                      <TableCell>{appointment.doctor.name}</TableCell>
+                      <TableCell>
+                         <Select
+                            value={appointment.doctor.id}
+                            onValueChange={(value: string) => handleDoctorChange(appointment.id, value)}
+                          >
+                            <SelectTrigger className="w-[150px]">
+                                <SelectValue placeholder="Assign Doctor" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                      </TableCell>
                       <TableCell>
                          <Select
                             value={appointment.status}
@@ -279,3 +299,5 @@ function NewAppointmentDialog() {
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);
+
+    

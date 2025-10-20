@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { addDays, format } from "date-fns"
-
+import { format } from "date-fns"
+import { useData } from "@/contexts/auth-context"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,7 +27,6 @@ import {
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { appointments as initialAppointments, doctors, patients, addAppointment } from "@/lib/data"
 import { Calendar as CalendarIcon, PlusCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
@@ -38,14 +37,10 @@ import { Badge } from "@/components/ui/badge"
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
-  const [appointments, setAppointments] = React.useState(initialAppointments);
-
-  const handleAppointmentAdded = (newAppointment: Appointment) => {
-    setAppointments(prev => [...prev, newAppointment]);
-  }
+  const { appointments, updateAppointmentStatus } = useData();
 
   const handleStatusChange = (appointmentId: string, newStatus: Appointment['status']) => {
-    setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: newStatus } : app));
+    updateAppointmentStatus(appointmentId, newStatus);
   };
 
   const getStatusVariant = (status: Appointment['status']) => {
@@ -65,7 +60,7 @@ function AppointmentsPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold font-headline">Appointments</h1>
-        <NewAppointmentDialog onAppointmentAdded={handleAppointmentAdded} />
+        <NewAppointmentDialog />
       </div>
       <div className="grid gap-8 md:grid-cols-3">
         <div className="md:col-span-1">
@@ -135,9 +130,10 @@ function AppointmentsPage() {
   )
 }
 
-function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (appointment: Appointment) => void }) {
+function NewAppointmentDialog() {
   const [appointmentDate, setAppointmentDate] = React.useState<Date>()
   const { toast } = useToast();
+  const { patients, doctors, addAppointment } = useData();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -172,13 +168,11 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
     finalAppointmentDate.setMinutes(parseInt(minutes));
 
 
-    const newAppointment = addAppointment({
+    addAppointment({
       patient: selectedPatient,
       doctor: selectedDoctor,
       time: finalAppointmentDate,
     });
-    
-    onAppointmentAdded(newAppointment);
 
     toast({
       title: "Appointment Booked",
@@ -281,5 +275,3 @@ function NewAppointmentDialog({ onAppointmentAdded }: { onAppointmentAdded: (app
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);
-
-    

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import { Sidebar, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/header';
 import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider } from '@/contexts/auth-context';
+import { AppProviders } from '@/contexts/auth-context';
 import { AppSidebar } from '@/components/sidebar';
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600;700&family=Source+Code+Pro&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen w-full bg-background text-foreground')}>
-        <AuthProvider>
+        <AppProviders>
           <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
@@ -33,7 +33,7 @@ export default function RootLayout({
               <main className="p-4 sm:p-6 lg:p-8">{children}</main>
             </SidebarInset>
           </SidebarProvider>
-        </AuthProvider>
+        </AppProviders>
         <Toaster />
       </body>
     </html>

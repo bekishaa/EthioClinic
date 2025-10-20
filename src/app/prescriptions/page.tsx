@@ -7,28 +7,45 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from '@/components/ui/textarea';
-import { patients, medicines as allMedicines } from "@/lib/data";
-import { PlusCircle, Send, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { useData } from "@/contexts/auth-context";
+import { Send, Trash2, Check, ChevronsUpDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import type { Medicine } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { withAuth } from '@/hocs/with-auth';
+import { useToast } from '@/hooks/use-toast';
 
 type PrescribedMedicine = Medicine & { dosage: string; frequency: string };
 
 function PrescriptionsPage() {
   const [prescribed, setPrescribed] = useState<PrescribedMedicine[]>([]);
+  const { patients, medicines } = useData();
+  const { toast } = useToast();
 
   const handleAddMedicine = (medicine: Medicine) => {
+    // Avoid adding duplicates
+    if (prescribed.find(m => m.id === medicine.id)) return;
     setPrescribed([...prescribed, { ...medicine, dosage: '1 tablet', frequency: 'Twice a day' }]);
   };
 
   const handleRemoveMedicine = (id: string) => {
     setPrescribed(prescribed.filter(med => med.id !== id));
   };
+
+  const handlePrescriptionChange = (id: string, field: 'dosage' | 'frequency', value: string) => {
+    setPrescribed(prescribed.map(med => med.id === id ? { ...med, [field]: value } : med));
+  };
   
+  const handleFinalize = () => {
+    toast({
+      title: "Prescription Sent",
+      description: "The prescription has been sent to the pharmacy.",
+    });
+    setPrescribed([]);
+  };
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Prescription Management</h1>
@@ -52,7 +69,7 @@ function PrescriptionsPage() {
             </div>
             <div className="space-y-2">
               <Label>Search & Add Medicine</Label>
-              <MedicineCombobox onSelect={handleAddMedicine} />
+              <MedicineCombobox onSelect={handleAddMedicine} allMedicines={medicines} />
             </div>
           </div>
 
@@ -75,8 +92,20 @@ function PrescriptionsPage() {
                 {prescribed.map(med => (
                   <TableRow key={med.id}>
                     <TableCell className="font-medium">{med.name}</TableCell>
-                    <TableCell><Input defaultValue={med.dosage} className="w-32"/></TableCell>
-                    <TableCell><Input defaultValue={med.frequency} className="w-40"/></TableCell>
+                    <TableCell>
+                      <Input 
+                        value={med.dosage}
+                        onChange={(e) => handlePrescriptionChange(med.id, 'dosage', e.target.value)}
+                        className="w-32"
+                      />
+                    </TableCell>
+                    <TableCell>
+                       <Input 
+                        value={med.frequency} 
+                        onChange={(e) => handlePrescriptionChange(med.id, 'frequency', e.target.value)}
+                        className="w-40"
+                      />
+                    </TableCell>
                     <TableCell>
                       <Button variant="ghost" size="icon" onClick={() => handleRemoveMedicine(med.id)}>
                         <Trash2 className="h-4 w-4 text-destructive" />
@@ -93,7 +122,7 @@ function PrescriptionsPage() {
           </div>
         </CardContent>
         <CardFooter className="flex justify-end">
-          <Button size="lg">
+          <Button size="lg" onClick={handleFinalize} disabled={prescribed.length === 0}>
             <Send className="mr-2 h-4 w-4" />
             Finalize and Send to Pharmacy
           </Button>
@@ -103,7 +132,7 @@ function PrescriptionsPage() {
   );
 }
 
-function MedicineCombobox({ onSelect }: { onSelect: (medicine: Medicine) => void }) {
+function MedicineCombobox({ onSelect, allMedicines }: { onSelect: (medicine: Medicine) => void, allMedicines: Medicine[] }) {
   const [open, setOpen] = React.useState(false)
   const [value, setValue] = React.useState("")
 
@@ -135,9 +164,9 @@ function MedicineCombobox({ onSelect }: { onSelect: (medicine: Medicine) => void
                   onSelect={(currentValue) => {
                     const selectedMed = allMedicines.find(m => m.name.toLowerCase() === currentValue);
                     if (selectedMed) {
-                      setValue(currentValue === value ? "" : currentValue)
                       onSelect(selectedMed);
                     }
+                    setValue(""); // Reset input after selection
                     setOpen(false)
                   }}
                 >

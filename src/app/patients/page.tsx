@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format } from "date-fns"
-import { Calendar as CalendarIcon, PlusCircle, User, Users } from "lucide-react"
+import { Calendar as CalendarIcon, PlusCircle, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -32,17 +32,18 @@ import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
 import { withAuth } from "@/hocs/with-auth"
 import { useToast } from "@/hooks/use-toast"
-import { addPatient } from "@/lib/data"
+import { useData } from "@/contexts/auth-context"
 import type { Patient } from "@/lib/types"
 
 function PatientRegistrationPage() {
   const [date, setDate] = React.useState<Date>()
   const { toast } = useToast();
+  const { addPatient } = useData();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'>;
+    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'> & {dob?: string};
     
     // Simple validation
     if (!newPatientData.name || !newPatientData.phone) {
@@ -54,7 +55,13 @@ function PatientRegistrationPage() {
       return;
     }
     
-    const newPatient = addPatient({ name: newPatientData.name, patientId: '' });
+    const newPatient = addPatient({ 
+      name: newPatientData.name,
+      phone: newPatientData.phone,
+      address: newPatientData.address,
+      dob: date ? format(date, 'yyyy-MM-dd') : undefined,
+      gender: newPatientData.gender,
+    });
     
     toast({
       title: "Patient Registered",

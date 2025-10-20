@@ -14,6 +14,10 @@ export type Patient = {
   id: string;
   name: string;
   patientId: string;
+  dob?: string;
+  gender?: string;
+  phone?: string;
+  address?: string;
 };
 
 export type Doctor = {
@@ -30,7 +34,7 @@ export type Appointment = {
 };
 
 export type Medicine = {
-  id: string;
+  id:string;
   name: string;
   stock: number;
   category: string;

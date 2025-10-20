@@ -5,7 +5,7 @@ import type { UserRole } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function withAuth<P extends object>(
@@ -16,17 +16,14 @@ export function withAuth<P extends object>(
     const { currentUser } = useAuth();
     const router = useRouter();
 
-    useEffect(() => {
-      // In a real app, you'd probably redirect to a login page
-      // if there's no currentUser. For this simulation, we assume
-      // a user is always logged in via the AuthProvider default.
-    }, [currentUser, router]);
-
     if (!currentUser) {
       // Or a loading spinner
       return (
-        <div className="flex items-center justify-center h-full">
-            <p>Loading user...</p>
+        <div className="flex items-center justify-center h-screen">
+            <div className="flex flex-col items-center gap-4">
+              <Loader className="w-8 h-8 animate-spin text-primary" />
+              <p className="text-muted-foreground">Loading user data...</p>
+            </div>
         </div>
       );
     }

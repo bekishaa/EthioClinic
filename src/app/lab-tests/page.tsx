@@ -32,18 +32,14 @@ import {
 } from "@/components/ui/select";
 import { withAuth } from "@/hocs/with-auth";
 import type { LabTest } from "@/lib/types";
-import { labTests as initialLabTests } from "@/lib/data";
+import { useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 
 function LabTestsPage() {
-  const [labTests, setLabTests] = React.useState<LabTest[]>(initialLabTests);
+  const { labTests, updateLabTestStatus } = useData();
 
   const handleStatusChange = (testId: string, newStatus: LabTest["status"]) => {
-    setLabTests(
-      labTests.map((test) =>
-        test.id === testId ? { ...test, status: newStatus } : test
-      )
-    );
+    updateLabTestStatus(testId, newStatus);
   };
 
   const getStatusVariant = (status: LabTest["status"]) => {

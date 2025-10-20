@@ -1,8 +1,16 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { User, UserRole } from '@/lib/types';
-import { users as initialUsers } from '@/lib/data';
+import type { User, UserRole, Patient, Appointment, Medicine, LabTest } from '@/lib/types';
+import { 
+  users as initialUsers, 
+  patients as initialPatients, 
+  appointments as initialAppointments,
+  medicines as initialMedicines,
+  labTests as initialLabTests,
+  doctors as initialDoctors,
+  purchaseOrders as initialPurchaseOrders
+} from '@/lib/data';
 
 interface AuthContextType {
   currentUser: User | null;
@@ -14,13 +22,31 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+interface DataContextType {
+  patients: Patient[];
+  appointments: Appointment[];
+  medicines: Medicine[];
+  labTests: LabTest[];
+  doctors: typeof initialDoctors,
+  purchaseOrders: typeof initialPurchaseOrders,
+  addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
+  addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
+  updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
+  updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
+}
+
+const DataContext = createContext<DataContextType | undefined>(undefined);
+
+export function AppProviders({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
+  const [patients, setPatients] = useState<Patient[]>(initialPatients);
+  const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
+  const [medicines, setMedicines] = useState<Medicine[]>(initialMedicines);
+  const [labTests, setLabTests] = useState<LabTest[]>(initialLabTests);
+
   useEffect(() => {
-    // Set initial user on mount if not already set.
-    // This ensures there's a logged-in user when the app loads.
     if (!currentUser) {
       const superAdmin = users.find(u => u.role === 'Super Admin');
       setCurrentUser(superAdmin || users[0] || null);
@@ -53,14 +79,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return newUser;
   };
 
-  const value = { currentUser, users, login, logout, addUser };
+  const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {
+    const newId = `patient-${Date.now()}`;
+    const newPatient: Patient = {
+      ...patient,
+      id: newId,
+      patientId: `P${(patients.length + 1).toString().padStart(3, '0')}`,
+    };
+    setPatients(prev => [...prev, newPatient]);
+    return newPatient;
+  };
+
+  const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
+    const newId = `appt-${Date.now()}`;
+    const newAppointment: Appointment = {
+        ...appointment,
+        id: newId,
+        status: 'Scheduled',
+    };
+    setAppointments(prev => [...prev, newAppointment].sort((a, b) => a.time.getTime() - b.time.getTime()));
+    return newAppointment;
+  };
+  
+  const updateAppointmentStatus = (appointmentId: string, status: Appointment['status']) => {
+    setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: status } : app));
+  };
+  
+  const updateLabTestStatus = (testId: string, status: LabTest['status']) => {
+    setLabTests(prev => prev.map(test => test.id === testId ? { ...test, status: status } : test));
+  };
+
+
+  const authValue = { currentUser, users, login, logout, addUser };
+  const dataValue = { 
+    patients, 
+    appointments, 
+    medicines, 
+    labTests,
+    doctors: initialDoctors,
+    purchaseOrders: initialPurchaseOrders,
+    addPatient, 
+    addAppointment,
+    updateAppointmentStatus,
+    updateLabTestStatus
+  };
 
   return (
-    <AuthContext.Provider value={value}>
-      {children}
+    <AuthContext.Provider value={authValue}>
+      <DataContext.Provider value={dataValue}>
+        {children}
+      </DataContext.Provider>
     </AuthContext.Provider>
   );
 }
+
 
 export function useAuth() {
   const context = useContext(AuthContext);
@@ -68,4 +140,12 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
+}
+
+export function useData() {
+    const context = useContext(DataContext);
+    if (context === undefined) {
+        throw new Error('useData must be used within a DataProvider');
+    }
+    return context;
 }

@@ -21,8 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Set initial user on mount
     const superAdmin = users.find(u => u.role === 'Super Admin');
-    setCurrentUser(superAdmin || users[0] || null);
-  }, [users]);
+    if (!currentUser) {
+      setCurrentUser(superAdmin || users[0] || null);
+    }
+  }, [users, currentUser]);
 
 
   const login = (userId: string) => {

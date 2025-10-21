@@ -57,12 +57,8 @@ function BillingPage() {
         }
     } else {
         // If there are no specific URL params, or the user changes patient, reset to general
-        if(patientIdFromUrl){
+        if(patientIdFromUrl && !orderIdFromUrl && !isNewlyRegistered){
             setSelectedPatientId(patientIdFromUrl);
-        }
-        if (selectedPatientId !== patientIdFromUrl) {
-            setItems([]);
-            setInvoiceType('general');
         }
     }
   }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, patients]);
@@ -129,10 +125,27 @@ function BillingPage() {
 
   const handlePatientSelectChange = (id: string) => {
     // When user manually changes patient, clear URL params by navigating
-    router.push('/billing'); 
+    if (patientIdFromUrl || orderIdFromUrl) {
+      router.push('/billing', { scroll: false });
+    }
+    
     setSelectedPatientId(id);
-    setInvoiceType('general');
-    setItems([]);
+
+    const pendingOrder = labOrders.find(order => order.patient.id === id && order.paymentStatus === 'Pending');
+
+    if (pendingOrder) {
+      setItems([{
+          id: pendingOrder.id,
+          description: `Lab Order (${pendingOrder.tests.length} tests)`,
+          quantity: 1,
+          price: pendingOrder.totalPrice,
+          orderId: pendingOrder.id,
+      }]);
+      setInvoiceType('lab');
+    } else {
+      setItems([]);
+      setInvoiceType('general');
+    }
   }
 
   return (
@@ -149,7 +162,7 @@ function BillingPage() {
             <Select 
                 value={selectedPatientId} 
                 onValueChange={handlePatientSelectChange} 
-                disabled={invoiceType !== 'general'}
+                disabled={invoiceType === 'registration' || (invoiceType === 'lab' && !!orderIdFromUrl)}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select a patient" />

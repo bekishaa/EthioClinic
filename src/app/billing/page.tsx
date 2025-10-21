@@ -25,66 +25,67 @@ function BillingPage() {
   const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid, appointments } = useData();
   const { toast } = useToast();
   
-  const [selectedPatientId, setSelectedPatientId] = useState<string>('');
+  const patientIdFromUrl = searchParams.get('patientId');
+  const orderIdFromUrl = searchParams.get('orderId');
+  const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
+
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(patientIdFromUrl || '');
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
 
-  // Effect to handle patient and order selection from URL
   useEffect(() => {
-    const patientIdFromUrl = searchParams.get('patientId');
-    const orderIdFromUrl = searchParams.get('orderId');
-
-    if (patientIdFromUrl && patients.some(p => p.id === patientIdFromUrl)) {
-      setSelectedPatientId(patientIdFromUrl);
-    }
-    
-    // If an orderId is present, automatically load that invoice
+    // Determine invoice type based on URL params first
     if (orderIdFromUrl) {
-      const pendingOrder = labOrders.find(
-        order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending'
-      );
-      if (pendingOrder) {
-        setSelectedPatientId(pendingOrder.patient.id);
-        const labItems: InvoiceItem[] = [{
-          id: pendingOrder.id,
-          description: `Lab Order (${pendingOrder.tests.length} tests)`,
-          quantity: 1,
-          price: pendingOrder.totalPrice,
-          orderId: pendingOrder.id,
-        }];
-        setItems(labItems);
-        setInvoiceType('lab');
-      }
+        const pendingOrder = labOrders.find(
+            order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending'
+        );
+        if (pendingOrder) {
+            setSelectedPatientId(pendingOrder.patient.id);
+            setItems([{
+                id: pendingOrder.id,
+                description: `Lab Order (${pendingOrder.tests.length} tests)`,
+                quantity: 1,
+                price: pendingOrder.totalPrice,
+                orderId: pendingOrder.id,
+            }]);
+            setInvoiceType('lab');
+            return; // Exit early as lab order takes precedence
+        }
     }
 
-  }, [searchParams, patients, labOrders]);
-
-  // Effect to handle other automatic invoice creations (new registration)
-  useEffect(() => {
-    if (!selectedPatientId) {
-      setItems([]);
-      return;
+    if (isNewlyRegistered && patientIdFromUrl) {
+         setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
+         setInvoiceType('registration');
+         return; // Exit early
     }
     
-    // Don't override if a lab order was already loaded
-    if (invoiceType === 'lab' && items.length > 0) return;
+    // Fallback for when only patientId is selected/changed without specific action
+    if (selectedPatientId) {
+        const patientAppointments = appointments.filter(a => a.patient.id === selectedPatientId);
+        const isWalkInWithoutAppointment = patientAppointments.length === 0;
 
-    // Check if this is for initial registration
-    const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
-    const patientAppointments = appointments.filter(a => a.patient.id === selectedPatientId);
-    const isWalkInWithoutAppointment = patientAppointments.length === 0;
+        // Check if there are unpaid lab orders for this patient
+        const unpaidOrder = labOrders.find(o => o.patient.id === selectedPatientId && o.paymentStatus === 'Pending');
+        if (unpaidOrder) {
+            router.push(`/billing?patientId=${selectedPatientId}&orderId=${unpaidOrder.id}`);
+            return;
+        }
 
-    if (isNewlyRegistered || isWalkInWithoutAppointment) {
-      // Avoid adding registration fee if there's already an item
-      if(items.length === 0){
-        setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
-        setInvoiceType('registration');
-      }
+        if(isWalkInWithoutAppointment) {
+            setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
+            setInvoiceType('registration');
+        } else {
+            setItems([]);
+            setInvoiceType('general');
+        }
     } else {
       setItems([]);
       setInvoiceType('general');
     }
-  }, [selectedPatientId, appointments, searchParams, invoiceType, items]);
+
+  // The dependency array is simplified to prevent re-render loops.
+  // It now primarily reacts to URL changes or direct user selection of a patient.
+  }, [selectedPatientId, patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, appointments, router]);
 
 
   const handleAddItem = () => {
@@ -297,3 +298,5 @@ function BillingPage() {
 }
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);
+
+    

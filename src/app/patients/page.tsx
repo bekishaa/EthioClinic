@@ -46,7 +46,7 @@ function PatientRegistrationPage() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'> & {dob?: string};
+    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'> & {dob?: string; gender?: string; address?: string};
     
     if (!newPatientData.name || !newPatientData.phone) {
        toast({

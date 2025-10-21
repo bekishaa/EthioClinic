@@ -67,7 +67,7 @@ function BillingPage() {
     }
     
     // Don't override if a lab order was already loaded
-    if (invoiceType === 'lab') return;
+    if (invoiceType === 'lab' && items.length > 0) return;
 
     // Check if this is for initial registration
     const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
@@ -75,13 +75,16 @@ function BillingPage() {
     const isWalkInWithoutAppointment = patientAppointments.length === 0;
 
     if (isNewlyRegistered || isWalkInWithoutAppointment) {
-      setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
-      setInvoiceType('registration');
+      // Avoid adding registration fee if there's already an item
+      if(items.length === 0){
+        setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
+        setInvoiceType('registration');
+      }
     } else {
       setItems([]);
       setInvoiceType('general');
     }
-  }, [selectedPatientId, appointments, searchParams, invoiceType]);
+  }, [selectedPatientId, appointments, searchParams, invoiceType, items]);
 
 
   const handleAddItem = () => {

@@ -288,71 +288,29 @@ export function AppSidebar() {
 
   if (!currentUser) return null;
 
-  const hasAccess = (roles: UserRole[]) => roles.includes(currentUser.role);
+  const isSuperAdmin = currentUser.role === 'Super Admin';
 
   const roleSpecificGroups: Record<UserRole, NavLink['group'][]> = {
     'Doctor': ["Dashboard", "Doctor's Workbench"],
     'Receptionist': ["Dashboard", 'Front Desk'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", "Doctor's Workbench", "Front Desk", "Laboratory", "Management", 'Core Responsibilities', 'Advanced Access'],
+    'Super Admin': ["Dashboard", 'Core Responsibilities', 'Advanced Access'],
   };
-
-  const availableNavGroups: NavGroup[] = (roleSpecificGroups[currentUser.role] || [])
+  
+  const accessibleGroups = roleSpecificGroups[currentUser.role] || [];
+  
+  const availableNavGroups: NavGroup[] = accessibleGroups
     .map(groupName => ({
       label: groupName,
       links: navLinks
-        .filter(link => link.group === groupName && hasAccess(link.roles))
-        // Deduplicate links
+        .filter(link => link.group === groupName)
+        // For non-admins, ensure they have the role. Super-admin sees all in their groups.
+        .filter(link => isSuperAdmin || link.roles.includes(currentUser.role))
+        // Deduplicate links that might appear in multiple groups for a role (e.g. appointments)
         .filter((link, index, self) => index === self.findIndex(l => l.href === link.href && l.label === link.label))
     }))
     .filter(group => group.links.length > 0);
-
-  const renderGroup = (group: NavGroup, isSuperAdmin: boolean) => {
-    // For non-admins, if the group is Dashboard, render it without group labels for a cleaner look.
-    if (!isSuperAdmin && group.label === 'Dashboard') {
-      return (
-        <SidebarMenu>
-          {group.links.map((link) => (
-            <SidebarMenuItem key={link.href}>
-              <SidebarMenuButton asChild isActive={pathname === link.href}>
-                <Link href={link.href} prefetch={false}>
-                  {link.icon}
-                  {link.label}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      );
-    }
-    
-    // For Super Admin, we handle the Dashboard link separately.
-    if (group.label === 'Dashboard') {
-        return null;
-    }
-
-    return (
-      <SidebarGroup>
-        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-        <SidebarMenu>
-          {group.links.map((link) => (
-            <SidebarMenuItem key={`${link.href}-${link.label}`}>
-              <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                <Link href={link.href} prefetch={false}>
-                  {link.icon}
-                  {link.label}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroup>
-    );
-  };
-
-  const dashboardLink = navLinks.find(link => link.label === 'Dashboard');
-  const isSuperAdmin = currentUser.role === 'Super Admin';
 
   return (
     <Sidebar>
@@ -365,48 +323,24 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        {/* Always show the dashboard link at the top for all roles */}
-        {dashboardLink && hasAccess(dashboardLink.roles) && (
-             <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === dashboardLink.href}>
-                        <Link href={dashboardLink.href} prefetch={false}>
-                        {dashboardLink.icon}
-                        {dashboardLink.label}
-                        </Link>
+        {availableNavGroups.map((group) => (
+            <SidebarGroup key={group.label}>
+              {/* Don't show 'Dashboard' label, it's just a single item */}
+              {group.label !== 'Dashboard' && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+              <SidebarMenu>
+                {group.links.map((link) => (
+                  <SidebarMenuItem key={`${link.href}-${link.label}`}>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith(link.href) && (link.href !== '/' || pathname === '/')}>
+                      <Link href={link.href} prefetch={false}>
+                        {link.icon}
+                        {link.label}
+                      </Link>
                     </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
-        )}
-        
-        {/* Render all other relevant groups */}
-        {isSuperAdmin ? (
-          // Super Admin sees all groups
-          navLinks.reduce((acc, link) => {
-            if (!acc.find(g => g.label === link.group)) {
-              acc.push({
-                label: link.group,
-                links: navLinks.filter(l => l.group === link.group)
-                  .filter((l, i, self) => i === self.findIndex(s => s.href === l.href && s.label === l.label)) // deduplicate
-              });
-            }
-            return acc;
-          }, [] as NavGroup[])
-          .filter(g => g.label !== 'Dashboard') // Already rendered
-          .map(group => (
-            <React.Fragment key={group.label}>
-              {renderGroup(group, isSuperAdmin)}
-            </React.Fragment>
-          ))
-        ) : (
-          // Other roles see their specific groups
-          availableNavGroups.map(group => (
-            <React.Fragment key={group.label}>
-              {renderGroup(group, isSuperAdmin)}
-            </React.Fragment>
-          ))
-        )}
-
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
       </SidebarContent>
     </Sidebar>
   );

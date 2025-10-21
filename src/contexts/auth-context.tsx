@@ -12,7 +12,7 @@ import {
   doctors as initialDoctors,
   purchaseOrders as initialPurchaseOrders
 } from '@/lib/data';
-import { LabTestItem, labTestCategories } from '@/lib/lab-test-data';
+import { LabTestItem, labTestCategories as initialLabTestCategories } from "@/lib/lab-test-data";
 
 interface AuthContextType {
   currentUser: User | null;
@@ -31,6 +31,7 @@ interface DataContextType {
   labTests: LabTest[];
   doctors: Doctor[];
   purchaseOrders: PurchaseOrder[];
+  labTestCategories: typeof initialLabTestCategories;
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
@@ -39,6 +40,7 @@ interface DataContextType {
   updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
   markLabTestsAsPaid: (patientId: string) => void;
   updateLabTestResult: (testId: string, result: string) => void;
+  updateLabTestPrice: (testName: string, newPrice: number) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -53,6 +55,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [labTests, setLabTests] = useState<LabTest[]>(() => initialLabTests);
   const [doctors, setDoctors] = useState<Doctor[]>(() => initialDoctors);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => initialPurchaseOrders);
+  const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
 
   useEffect(() => {
     if (!currentUser) {
@@ -149,6 +152,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
     ));
   };
 
+  const updateLabTestPrice = (testName: string, newPrice: number) => {
+    setLabTestCategories(prevCategories => 
+      prevCategories.map(category => ({
+        ...category,
+        tests: category.tests.map(test => 
+          test.name === testName ? { ...test, price: newPrice } : test
+        )
+      }))
+    );
+  };
+
 
   const authValue = { currentUser, users, login, logout, addUser };
   const dataValue = { 
@@ -158,6 +172,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     labTests,
     doctors,
     purchaseOrders,
+    labTestCategories,
     addPatient, 
     addAppointment,
     updateAppointmentStatus,
@@ -165,7 +180,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     addLabTest,
     updateLabTestStatus,
     markLabTestsAsPaid,
-    updateLabTestResult
+    updateLabTestResult,
+    updateLabTestPrice,
   };
 
   return (

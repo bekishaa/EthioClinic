@@ -1,7 +1,7 @@
 
 "use client";
 
-import * as React from 'react';
+import React from 'react';
 import {
   Sidebar,
   SidebarContent,
@@ -38,6 +38,7 @@ import {
   ClipboardPlus,
   Send,
   FileHeart,
+  Tag,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -211,6 +212,13 @@ const navLinks: NavLink[] = [
     roles: ['Super Admin'],
   },
   {
+    href: '/lab-pricing',
+    icon: <Tag />,
+    label: 'Manage Lab Pricing',
+    group: 'Core Responsibilities',
+    roles: ['Super Admin'],
+  },
+  {
     href: '/branches',
     icon: <Building />,
     label: 'Manage Branches',
@@ -287,7 +295,7 @@ export function AppSidebar() {
     'Receptionist': ["Dashboard", 'Front Desk'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", 'Core Responsibilities', 'Advanced Access'],
+    'Super Admin': ["Dashboard", "Doctor's Workbench", "Front Desk", "Laboratory", "Management", 'Core Responsibilities', 'Advanced Access'],
   };
 
   const availableNavGroups: NavGroup[] = (roleSpecificGroups[currentUser.role] || [])
@@ -295,14 +303,14 @@ export function AppSidebar() {
       label: groupName,
       links: navLinks
         .filter(link => link.group === groupName && hasAccess(link.roles))
-        // Deduplicate links (important for roles like receptionist seeing appointments)
-        .filter((link, index, self) => index === self.findIndex(l => l.href === link.href))
+        // Deduplicate links
+        .filter((link, index, self) => index === self.findIndex(l => l.href === link.href && l.label === link.label))
     }))
     .filter(group => group.links.length > 0);
 
-  const renderGroup = (group: NavGroup) => {
+  const renderGroup = (group: NavGroup, isSuperAdmin: boolean) => {
     // For non-admins, if the group is Dashboard, render it without group labels for a cleaner look.
-    if (currentUser.role !== 'Super Admin' && group.label === 'Dashboard') {
+    if (!isSuperAdmin && group.label === 'Dashboard') {
       return (
         <SidebarMenu>
           {group.links.map((link) => (
@@ -319,7 +327,7 @@ export function AppSidebar() {
       );
     }
     
-    // For Super Admin, we handle the Dashboard link separately, so we don't render the 'Dashboard' group here.
+    // For Super Admin, we handle the Dashboard link separately.
     if (group.label === 'Dashboard') {
         return null;
     }
@@ -344,6 +352,7 @@ export function AppSidebar() {
   };
 
   const dashboardLink = navLinks.find(link => link.label === 'Dashboard');
+  const isSuperAdmin = currentUser.role === 'Super Admin';
 
   return (
     <Sidebar>
@@ -369,12 +378,35 @@ export function AppSidebar() {
                 </SidebarMenuItem>
             </SidebarMenu>
         )}
+        
         {/* Render all other relevant groups */}
-        {availableNavGroups.map(group => (
+        {isSuperAdmin ? (
+          // Super Admin sees all groups
+          navLinks.reduce((acc, link) => {
+            if (!acc.find(g => g.label === link.group)) {
+              acc.push({
+                label: link.group,
+                links: navLinks.filter(l => l.group === link.group)
+                  .filter((l, i, self) => i === self.findIndex(s => s.href === l.href && s.label === l.label)) // deduplicate
+              });
+            }
+            return acc;
+          }, [] as NavGroup[])
+          .filter(g => g.label !== 'Dashboard') // Already rendered
+          .map(group => (
             <React.Fragment key={group.label}>
-              {renderGroup(group)}
+              {renderGroup(group, isSuperAdmin)}
             </React.Fragment>
-        ))}
+          ))
+        ) : (
+          // Other roles see their specific groups
+          availableNavGroups.map(group => (
+            <React.Fragment key={group.label}>
+              {renderGroup(group, isSuperAdmin)}
+            </React.Fragment>
+          ))
+        )}
+
       </SidebarContent>
     </Sidebar>
   );

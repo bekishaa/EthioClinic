@@ -34,16 +34,16 @@ function BillingPage() {
   const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
 
   useEffect(() => {
-    // This effect has a clear priority for setting the invoice items based on URL params.
-    // 1. Handle a new registration first. This is the highest priority.
     if (isNewlyRegistered && patientIdFromUrl) {
+      const patientExists = patients.some(p => p.id === patientIdFromUrl);
+      if (patientExists) {
         setSelectedPatientId(patientIdFromUrl);
         setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
         setInvoiceType('registration');
-        return; // Stop further processing to lock this state
+      }
+      return; 
     }
 
-    // 2. Handle a pending lab order payment.
     if (orderIdFromUrl) {
         const pendingOrder = labOrders.find(order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending');
         if (pendingOrder) {
@@ -56,25 +56,20 @@ function BillingPage() {
                 orderId: pendingOrder.id,
             }]);
             setInvoiceType('lab');
-            return; // Stop further processing
+            return;
         }
     }
     
-    // 3. Handle manual patient selection from dropdown.
-    // If we've reached here, it's not a new registration or lab payment flow.
-    if (selectedPatientId) {
-        // If the patient selection changes manually, reset the form.
-        if (selectedPatientId !== patientIdFromUrl) {
-            setItems([]);
-            setInvoiceType('general');
-        }
-    } else {
-        // If no patient is selected at all, ensure the form is clear.
+    // If not a specific flow, or if patientId changes, reset to general
+    if (selectedPatientId && selectedPatientId !== patientIdFromUrl) {
+        setItems([]);
+        setInvoiceType('general');
+    } else if (!selectedPatientId) {
         setItems([]);
         setInvoiceType('general');
     }
 
-  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, selectedPatientId]);
+  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, selectedPatientId, patients]);
 
 
   const handleAddItem = () => {

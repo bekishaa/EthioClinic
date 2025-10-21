@@ -45,13 +45,15 @@ import { useAuth } from '@/contexts/auth-context';
 import type { UserRole } from '@/lib/types';
 import { usePathname } from 'next/navigation';
 
-const navLinks: {
+type NavLink = {
   href: string;
   icon: React.ReactNode;
   label: string;
   group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
-}[] = [
+};
+
+const navLinks: NavLink[] = [
   // General Links
   {
     href: '/',
@@ -268,6 +270,11 @@ const navLinks: {
   },
 ];
 
+type NavGroup = {
+  label: NavLink['group'];
+  links: NavLink[];
+}
+
 export function AppSidebar() {
   const { currentUser } = useAuth();
   const pathname = usePathname();
@@ -276,17 +283,84 @@ export function AppSidebar() {
 
   const hasAccess = (roles: UserRole[]) => roles.includes(currentUser.role);
 
-  const getLinks = (group: typeof navLinks[0]['group']) => navLinks.filter(
-    (link) => link.group === group && hasAccess(link.roles)
-  );
+  const availableNavGroups: NavGroup[] = [
+    'Dashboard',
+    "Doctor's Workbench",
+    'Front Desk',
+    'Laboratory',
+    'Management',
+    'Core Responsibilities',
+    'Advanced Access'
+  ]
+  .map(groupName => ({
+    label: groupName as NavLink['group'],
+    links: navLinks.filter(link => link.group === groupName && hasAccess(link.roles))
+  }))
+  .filter(group => group.links.length > 0);
 
-  const dashboardLinks = getLinks('Dashboard');
-  const doctorsWorkbenchLinks = getLinks("Doctor's Workbench");
-  const frontDeskLinks = getLinks('Front Desk');
-  const laboratoryLinks = getLinks('Laboratory');
-  const managementLinks = getLinks('Management');
-  const coreResponsibilitiesLinks = getLinks('Core Responsibilities');
-  const advancedAccessLinks = getLinks('Advanced Access');
+  const renderGroup = (group: NavGroup) => {
+    // Dashboard has no group label
+    if (group.label === 'Dashboard') {
+      return (
+        <SidebarMenu>
+          {group.links.map((link) => (
+            <SidebarMenuItem key={link.href}>
+              <SidebarMenuButton asChild isActive={pathname === link.href}>
+                <Link href={link.href} prefetch={false}>
+                  {link.icon}
+                  {link.label}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      );
+    }
+    
+    // Don't render group if no links are accessible
+    const visibleLinks = group.links.filter(link => {
+       const isDuplicate = availableNavGroups
+        .flatMap(g => g.links)
+        .filter(l => l.href === link.href).length > 1;
+
+        if (isDuplicate && currentUser.role !== 'Super Admin' && link.group !== "Doctor's Workbench" && link.group !== 'Front Desk') {
+          if (currentUser.role === 'Doctor' && link.group !== "Doctor's Workbench") return false;
+          if (currentUser.role === 'Receptionist' && link.group !== 'Front Desk') return false;
+        }
+
+        return true;
+    });
+
+    if (visibleLinks.length === 0) return null;
+
+    // A special rule for Super Admin to not show duplicate groups like Doctor's workbench.
+    if (currentUser.role === 'Super Admin') {
+      const allRoles: UserRole[] = ["Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
+      const groupHasLinksForAllRoles = allRoles.every(role => group.links.some(l => l.roles.includes(role)));
+      if (groupHasLinksForAllRoles) return null; // Hide generic groups for super admin
+
+      if (group.label === "Doctor's Workbench" || group.label === 'Front Desk' || group.label === 'Laboratory' || group.label === 'Management') return null;
+    }
+
+
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+        <SidebarMenu>
+          {group.links.map((link) => (
+            <SidebarMenuItem key={link.label}>
+              <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
+                <Link href={link.href} prefetch={false}>
+                  {link.icon}
+                  {link.label}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
+    );
+  };
 
   return (
     <Sidebar>
@@ -299,122 +373,11 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        {dashboardLinks.length > 0 && (
-          <SidebarMenu>
-            {dashboardLinks.map((link) => (
-              <SidebarMenuItem key={link.href}>
-                <SidebarMenuButton asChild isActive={pathname === link.href}>
-                  <Link href={link.href} prefetch={false}>
-                    {link.icon}
-                    {link.label}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        )}
-        {doctorsWorkbenchLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Doctor's Workbench</SidebarGroupLabel>
-            <SidebarMenu>
-              {doctorsWorkbenchLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-        {frontDeskLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Front Desk</SidebarGroupLabel>
-            <SidebarMenu>
-              {frontDeskLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-         {laboratoryLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Laboratory</SidebarGroupLabel>
-            <SidebarMenu>
-              {laboratoryLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-        {managementLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Management</SidebarGroupLabel>
-            <SidebarMenu>
-              {managementLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-        {coreResponsibilitiesLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Core Responsibilities</SidebarGroupLabel>
-            <SidebarMenu>
-              {coreResponsibilitiesLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname === link.href}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
-        {advancedAccessLinks.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Advanced Access</SidebarGroupLabel>
-            <SidebarMenu>
-              {advancedAccessLinks.map((link) => (
-                <SidebarMenuItem key={link.label}>
-                  <SidebarMenuButton asChild isActive={pathname === link.href}>
-                    <Link href={link.href} prefetch={false}>
-                      {link.icon}
-                      {link.label}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
+        {availableNavGroups.map(group => (
+            <React.Fragment key={group.label}>
+              {renderGroup(group)}
+            </React.Fragment>
+        ))}
       </SidebarContent>
     </Sidebar>
   );

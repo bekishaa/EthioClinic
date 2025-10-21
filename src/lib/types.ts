@@ -69,6 +69,6 @@ export type PurchaseOrder = {
     supplier: string;
     orderDate: Date;
     expectedDelivery: Date;
-    status: "Pending" | "Shipped" | "Completed" | "Cancelled";
+    status: "Pending" | "Approved" | "Shipped" | "Completed" | "Cancelled";
     total: number;
 }

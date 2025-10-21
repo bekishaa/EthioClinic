@@ -45,7 +45,7 @@ export const medicines: Medicine[] = [
 ];
 
 export const labTests: LabTest[] = [
-    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A", paymentStatus: 'Paid', price: 150 },
+    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A", paymentStatus: 'Paid', price: 150, result: "All values within normal range." },
     { id: "2", patient: patients[1], doctor: doctors[1], testName: "Urinalysis", status: "Processing", sampleId: "URS-0034B", paymentStatus: 'Paid', price: 100 },
     { id: "3", patient: patients[2], doctor: doctors[0], testName: "Lipid Panel", status: "Pending", sampleId: "BLS-0013C", paymentStatus: 'Paid', price: 250 },
     { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D", paymentStatus: 'Pending', price: 300 },

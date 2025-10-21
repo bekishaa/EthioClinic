@@ -29,11 +29,12 @@ function BillingPage() {
   const orderIdFromUrl = searchParams.get('orderId');
   const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
 
-  const [selectedPatientId, setSelectedPatientId] = useState<string>(patientIdFromUrl || '');
+  const [selectedPatientId, setSelectedPatientId] = useState<string>('');
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
 
   useEffect(() => {
+    // This effect now correctly prioritizes URL params to set the invoice state.
     if (isNewlyRegistered && patientIdFromUrl) {
       const patientExists = patients.some(p => p.id === patientIdFromUrl);
       if (patientExists) {
@@ -41,10 +42,7 @@ function BillingPage() {
         setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
         setInvoiceType('registration');
       }
-      return; 
-    }
-
-    if (orderIdFromUrl) {
+    } else if (orderIdFromUrl) {
         const pendingOrder = labOrders.find(order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending');
         if (pendingOrder) {
             setSelectedPatientId(pendingOrder.patient.id);
@@ -56,20 +54,18 @@ function BillingPage() {
                 orderId: pendingOrder.id,
             }]);
             setInvoiceType('lab');
-            return;
+        }
+    } else {
+        // If there are no specific URL params, or the user changes patient, reset to general
+        if(patientIdFromUrl){
+            setSelectedPatientId(patientIdFromUrl);
+        }
+        if (selectedPatientId !== patientIdFromUrl) {
+            setItems([]);
+            setInvoiceType('general');
         }
     }
-    
-    // If not a specific flow, or if patientId changes, reset to general
-    if (selectedPatientId && selectedPatientId !== patientIdFromUrl) {
-        setItems([]);
-        setInvoiceType('general');
-    } else if (!selectedPatientId) {
-        setItems([]);
-        setInvoiceType('general');
-    }
-
-  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, selectedPatientId, patients]);
+  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, patients]);
 
 
   const handleAddItem = () => {
@@ -131,6 +127,14 @@ function BillingPage() {
     }
   };
 
+  const handlePatientSelectChange = (id: string) => {
+    // When user manually changes patient, clear URL params by navigating
+    router.push('/billing'); 
+    setSelectedPatientId(id);
+    setInvoiceType('general');
+    setItems([]);
+  }
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Billing & Payments</h1>
@@ -144,11 +148,7 @@ function BillingPage() {
             <Label htmlFor="patient">Patient</Label>
             <Select 
                 value={selectedPatientId} 
-                onValueChange={(id) => {
-                    // When user manually changes patient, clear URL params by navigating
-                    router.push('/billing'); 
-                    setSelectedPatientId(id);
-                }} 
+                onValueChange={handlePatientSelectChange} 
                 disabled={invoiceType !== 'general'}
             >
               <SelectTrigger>
@@ -234,7 +234,7 @@ function BillingPage() {
               <TableFooter>
                 <TableRow>
                   <TableCell colSpan={5}>
-                    {invoiceType === 'general' && (
+                    {invoiceType === 'general' && selectedPatientId && (
                       <Button variant="outline" size="sm" onClick={handleAddItem}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Add Item
                       </Button>

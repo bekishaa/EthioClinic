@@ -38,8 +38,6 @@ import {
   ClipboardPlus,
   Send,
   FileHeart,
-  Banknote,
-  FileWarning
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -302,33 +300,26 @@ export function AppSidebar() {
       )));
     
     if (groupLinks.length > 0) {
-      // For Super Admin, we want to show everything, but prevent duplicates for other roles.
-      if (currentUser.role === 'Super Admin' && groupName !== 'Dashboard') {
-         if (acc.find(g => g.label === groupName)) return acc;
-      }
+      if (acc.find(g => g.label === groupName)) return acc;
       acc.push({ label: groupName as NavLink['group'], links: groupLinks });
     }
     return acc;
   }, []);
 
   const renderGroup = (group: NavGroup) => {
-    // Hide groups for super admin if they are meant for other roles primarily
-    if (currentUser.role === 'Super Admin' && 
-        (group.label === "Doctor's Workbench" || group.label === 'Front Desk' || group.label === 'Laboratory' || group.label === 'Management')) {
-      return null;
-    }
-
-    // Hide groups if the user role does not match
-    const roleGroupMap: Record<UserRole, NavLink['group'][]> = {
-      'Doctor': ["Doctor's Workbench"],
-      'Receptionist': ['Front Desk'],
-      'Lab Tech': ['Laboratory'],
-      'Stock Manager': ['Management'],
-      'Super Admin': [], // Super admin sees filtered list
-    };
-
-    if (currentUser.role !== 'Super Admin' && roleGroupMap[currentUser.role] && !roleGroupMap[currentUser.role].includes(group.label) && group.label !== 'Dashboard') {
-        return null;
+    // Role-specific group filtering
+    if (currentUser.role !== 'Super Admin') {
+      const roleGroupMap: Record<UserRole, NavLink['group'][]> = {
+        'Doctor': ["Doctor's Workbench"],
+        'Receptionist': ['Front Desk'],
+        'Lab Tech': ['Laboratory'],
+        'Stock Manager': ['Management'],
+        'Super Admin': [], // Super Admin logic is handled separately
+      };
+      // Only show the dashboard and groups specific to the user's role
+      if (group.label !== 'Dashboard' && !roleGroupMap[currentUser.role]?.includes(group.label)) {
+          return null;
+      }
     }
 
     // Don't render group if no links are accessible
@@ -356,7 +347,7 @@ export function AppSidebar() {
         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
         <SidebarMenu>
           {group.links.map((link) => (
-            <SidebarMenuItem key={link.label}>
+            <SidebarMenuItem key={`${link.href}-${link.label}`}>
               <SidebarMenuButton asChild isActive={pathname.startsWith(link.href)}>
                 <Link href={link.href} prefetch={false}>
                   {link.icon}

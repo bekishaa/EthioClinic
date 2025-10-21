@@ -287,45 +287,21 @@ export function AppSidebar() {
     'Receptionist': ["Dashboard", 'Front Desk'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", "Doctor's Workbench", "Front Desk", "Laboratory", "Management", 'Core Responsibilities', 'Advanced Access'],
+    'Super Admin': ["Dashboard", 'Core Responsibilities', 'Advanced Access'],
   };
 
-  const availableNavGroups: NavGroup[] = [
-    'Dashboard',
-    "Doctor's Workbench",
-    'Front Desk',
-    'Laboratory',
-    'Management',
-    'Core Responsibilities',
-    'Advanced Access'
-  ]
-  .filter(groupName => {
-    if (currentUser.role === 'Super Admin') return true;
-    return roleSpecificGroups[currentUser.role]?.includes(groupName as NavLink['group']);
-  })
-  .reduce<NavGroup[]>((acc, groupName) => {
-    const groupLinks = navLinks
-      .filter(link => {
-        if (currentUser.role === 'Super Admin') {
-            return link.group === groupName;
-        }
-        return link.group === groupName && hasAccess(link.roles);
-      })
-      .filter((link, index, self) => 
-        index === self.findIndex((l) => (
-          l.label === link.label && l.href === link.href
-      )));
-    
-    if (groupLinks.length > 0) {
-      if (acc.find(g => g.label === groupName)) return acc;
-      acc.push({ label: groupName as NavLink['group'], links: groupLinks });
-    }
-    return acc;
-  }, []);
-  
-  const renderGroup = (group: NavGroup) => {
-    if (group.links.length === 0) return null;
+  const availableNavGroups: NavGroup[] = (roleSpecificGroups[currentUser.role] || [])
+    .map(groupName => ({
+      label: groupName,
+      links: navLinks
+        .filter(link => link.group === groupName && hasAccess(link.roles))
+        // Deduplicate links (important for roles like receptionist seeing appointments)
+        .filter((link, index, self) => index === self.findIndex(l => l.href === link.href))
+    }))
+    .filter(group => group.links.length > 0);
 
+  const renderGroup = (group: NavGroup) => {
+    // For non-admins, if the group is Dashboard, render it without group labels for a cleaner look.
     if (currentUser.role !== 'Super Admin' && group.label === 'Dashboard') {
       return (
         <SidebarMenu>
@@ -343,10 +319,10 @@ export function AppSidebar() {
       );
     }
     
-    if (currentUser.role === 'Super Admin' && group.label === 'Dashboard') {
+    // For Super Admin, we handle the Dashboard link separately, so we don't render the 'Dashboard' group here.
+    if (group.label === 'Dashboard') {
         return null;
     }
-
 
     return (
       <SidebarGroup>
@@ -380,6 +356,7 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        {/* Always show the dashboard link at the top for all roles */}
         {dashboardLink && hasAccess(dashboardLink.roles) && (
              <SidebarMenu>
                 <SidebarMenuItem>
@@ -392,6 +369,7 @@ export function AppSidebar() {
                 </SidebarMenuItem>
             </SidebarMenu>
         )}
+        {/* Render all other relevant groups */}
         {availableNavGroups.map(group => (
             <React.Fragment key={group.label}>
               {renderGroup(group)}

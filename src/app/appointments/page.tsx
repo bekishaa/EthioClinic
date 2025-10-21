@@ -2,7 +2,7 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
+import { format, differenceInYears } from "date-fns"
 import { useData } from "@/contexts/auth-context"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -28,13 +28,14 @@ import {
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar as CalendarIcon, PlusCircle } from "lucide-react"
+import { Calendar as CalendarIcon, PlusCircle, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { withAuth } from "@/hocs/with-auth"
 import type { Patient, Doctor, Appointment } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
@@ -104,7 +105,11 @@ function AppointmentsPage() {
                   {filteredAppointments.length > 0 ? filteredAppointments.map((appointment) => (
                     <TableRow key={appointment.id}>
                       <TableCell>{appointment.type === 'Walk-in' ? 'Walk-in' : format(new Date(appointment.time), "p")}</TableCell>
-                      <TableCell className="font-medium">{appointment.patient.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <PatientDetailDialog patient={appointment.patient}>
+                            <span className="cursor-pointer hover:underline">{appointment.patient.name}</span>
+                        </PatientDetailDialog>
+                      </TableCell>
                       <TableCell>
                          <Select
                             value={appointment.doctor.id}
@@ -296,6 +301,57 @@ function NewAppointmentDialog() {
       </DialogContent>
     </Dialog>
   )
+}
+
+function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
+  const getAge = (dob: string | undefined) => {
+    if (!dob) return "N/A";
+    return differenceInYears(new Date(), new Date(dob));
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-4">
+             <Avatar className="w-16 h-16">
+                <AvatarFallback><User className="w-8 h-8" /></AvatarFallback>
+            </Avatar>
+            <div>
+                {patient.name}
+                <DialogDescription>Patient ID: {patient.patientId}</DialogDescription>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p className="font-medium text-muted-foreground">Age</p>
+                    <p>{getAge(patient.dob)} years</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Gender</p>
+                    <p>{patient.gender || "N/A"}</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Phone</p>
+                    <p>{patient.phone || "N/A"}</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Address</p>
+                    <p>{patient.address || "N/A"}</p>
+                </div>
+            </div>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);

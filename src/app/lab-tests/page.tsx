@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { format, differenceInYears } from "date-fns";
 import {
   Table,
   TableBody,
@@ -26,6 +27,7 @@ import {
   DollarSign,
   TestTube,
   FileText,
+  User
 } from "lucide-react";
 import {
   Select,
@@ -56,6 +58,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRouter } from "next/navigation";
 import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 function LabTestsPage() {
   const { labTests, updateLabTestStatus, updateLabTestResult } = useData();
@@ -133,7 +136,11 @@ function LabTestsPage() {
               )}
               {filteredLabTests.map((test) => (
                 <TableRow key={test.id}>
-                  <TableCell className="font-medium">{test.patient.name}</TableCell>
+                  <TableCell className="font-medium">
+                     <PatientDetailDialog patient={test.patient}>
+                        <span className="cursor-pointer hover:underline">{test.patient.name}</span>
+                    </PatientDetailDialog>
+                  </TableCell>
                   <TableCell>{test.testName}</TableCell>
                   <TableCell className="font-mono text-xs">{test.sampleId}</TableCell>
                   <TableCell>
@@ -412,6 +419,58 @@ function ViewResultDialog({ test }: { test: LabTest }) {
           <pre className="text-sm p-4 bg-muted rounded-md whitespace-pre-wrap font-sans">
             {test.result || "No result has been entered for this test."}
           </pre>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button>Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
+  const getAge = (dob: string | undefined) => {
+    if (!dob) return "N/A";
+    return differenceInYears(new Date(), new Date(dob));
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-4">
+             <Avatar className="w-16 h-16">
+                <AvatarFallback><User className="w-8 h-8" /></AvatarFallback>
+            </Avatar>
+            <div>
+                {patient.name}
+                <DialogDescription>Patient ID: {patient.patientId}</DialogDescription>
+            </div>
+          </DialogTitle>
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p className="font-medium text-muted-foreground">Age</p>
+                    <p>{getAge(patient.dob)} years</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Gender</p>
+                    <p>{patient.gender || "N/A"}</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Phone</p>
+                    <p>{patient.phone || "N/A"}</p>
+                </div>
+                <div>
+                    <p className="font-medium text-muted-foreground">Address</p>
+                    <p>{patient.address || "N/A"}</p>
+                </div>
+            </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>

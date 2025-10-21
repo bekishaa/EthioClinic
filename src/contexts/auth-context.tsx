@@ -41,6 +41,7 @@ interface DataContextType {
   markLabTestsAsPaid: (patientId: string) => void;
   updateLabTestResult: (testId: string, result: string) => void;
   updateLabTestPrice: (testName: string, newPrice: number) => void;
+  addLabTestItem: (categoryTitle: string, test: LabTestItem) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -162,6 +163,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
       }))
     );
   };
+  
+  const addLabTestItem = (categoryTitle: string, test: LabTestItem) => {
+    setLabTestCategories(prevCategories =>
+      prevCategories.map(category =>
+        category.title === categoryTitle
+          ? { ...category, tests: [...category.tests, test] }
+          : category
+      )
+    );
+  };
 
 
   const authValue = { currentUser, users, login, logout, addUser };
@@ -182,6 +193,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     markLabTestsAsPaid,
     updateLabTestResult,
     updateLabTestPrice,
+    addLabTestItem,
   };
 
   return (

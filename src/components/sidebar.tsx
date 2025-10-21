@@ -1,6 +1,7 @@
 
 "use client";
 
+import * as React from 'react';
 import {
   Sidebar,
   SidebarContent,
@@ -292,15 +293,48 @@ export function AppSidebar() {
     'Core Responsibilities',
     'Advanced Access'
   ]
-  .map(groupName => ({
-    label: groupName as NavLink['group'],
-    links: navLinks.filter(link => link.group === groupName && hasAccess(link.roles))
-  }))
-  .filter(group => group.links.length > 0);
+  .reduce<NavGroup[]>((acc, groupName) => {
+    const groupLinks = navLinks
+      .filter(link => link.group === groupName && hasAccess(link.roles))
+      .filter((link, index, self) => 
+        index === self.findIndex((l) => (
+          l.label === link.label && l.href === link.href
+      )));
+    
+    if (groupLinks.length > 0) {
+      // For Super Admin, we want to show everything, but prevent duplicates for other roles.
+      if (currentUser.role === 'Super Admin' && groupName !== 'Dashboard') {
+         if (acc.find(g => g.label === groupName)) return acc;
+      }
+      acc.push({ label: groupName as NavLink['group'], links: groupLinks });
+    }
+    return acc;
+  }, []);
 
   const renderGroup = (group: NavGroup) => {
-    // Dashboard has no group label
-    if (group.label === 'Dashboard') {
+    // Hide groups for super admin if they are meant for other roles primarily
+    if (currentUser.role === 'Super Admin' && 
+        (group.label === "Doctor's Workbench" || group.label === 'Front Desk' || group.label === 'Laboratory' || group.label === 'Management')) {
+      return null;
+    }
+
+    // Hide groups if the user role does not match
+    const roleGroupMap: Record<UserRole, NavLink['group'][]> = {
+      'Doctor': ["Doctor's Workbench"],
+      'Receptionist': ['Front Desk'],
+      'Lab Tech': ['Laboratory'],
+      'Stock Manager': ['Management'],
+      'Super Admin': [], // Super admin sees filtered list
+    };
+
+    if (currentUser.role !== 'Super Admin' && roleGroupMap[currentUser.role] && !roleGroupMap[currentUser.role].includes(group.label) && group.label !== 'Dashboard') {
+        return null;
+    }
+
+    // Don't render group if no links are accessible
+    if (group.links.length === 0) return null;
+
+     if (group.label === 'Dashboard') {
       return (
         <SidebarMenu>
           {group.links.map((link) => (
@@ -316,32 +350,6 @@ export function AppSidebar() {
         </SidebarMenu>
       );
     }
-    
-    // Don't render group if no links are accessible
-    const visibleLinks = group.links.filter(link => {
-       const isDuplicate = availableNavGroups
-        .flatMap(g => g.links)
-        .filter(l => l.href === link.href).length > 1;
-
-        if (isDuplicate && currentUser.role !== 'Super Admin' && link.group !== "Doctor's Workbench" && link.group !== 'Front Desk') {
-          if (currentUser.role === 'Doctor' && link.group !== "Doctor's Workbench") return false;
-          if (currentUser.role === 'Receptionist' && link.group !== 'Front Desk') return false;
-        }
-
-        return true;
-    });
-
-    if (visibleLinks.length === 0) return null;
-
-    // A special rule for Super Admin to not show duplicate groups like Doctor's workbench.
-    if (currentUser.role === 'Super Admin') {
-      const allRoles: UserRole[] = ["Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
-      const groupHasLinksForAllRoles = allRoles.every(role => group.links.some(l => l.roles.includes(role)));
-      if (groupHasLinksForAllRoles) return null; // Hide generic groups for super admin
-
-      if (group.label === "Doctor's Workbench" || group.label === 'Front Desk' || group.label === 'Laboratory' || group.label === 'Management') return null;
-    }
-
 
     return (
       <SidebarGroup>

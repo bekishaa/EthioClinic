@@ -94,7 +94,7 @@ function PurchaseOrdersPage() {
                   <TableCell>{po.supplier}</TableCell>
                   <TableCell>{format(po.orderDate, "PPP")}</TableCell>
                   <TableCell>{format(po.expectedDelivery, "PPP")}</TableCell>
-                   <TableCell>${po.total.toFixed(2)}</TableCell>
+                   <TableCell>ETB {po.total.toFixed(2)}</TableCell>
                   <TableCell>
                      <Badge variant={getStatusVariant(po.status)}>{po.status}</Badge>
                   </TableCell>
@@ -129,3 +129,5 @@ function PurchaseOrdersPage() {
 }
 
 export default withAuth(PurchaseOrdersPage, ["Super Admin", "Stock Manager"]);
+
+    

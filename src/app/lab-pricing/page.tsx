@@ -95,7 +95,7 @@ function LabPricingPage() {
               <TableRow>
                 <TableHead>Test Name</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead className="w-[250px]">Price ($)</TableHead>
+                <TableHead className="w-[250px]">Price (ETB)</TableHead>
                 <TableHead className="w-[150px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -113,7 +113,7 @@ function LabPricingPage() {
                         className="w-24"
                       />
                     ) : (
-                      <span>${test.price.toFixed(2)}</span>
+                      <span>{test.price.toFixed(2)}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
@@ -240,3 +240,5 @@ function NewLabTestDialog({ categories, onAddTest }: { categories: LabTestCatego
 }
 
 export default withAuth(LabPricingPage, ["Super Admin"]);
+
+    

@@ -314,7 +314,7 @@ function NewLabOrderDialog() {
                                       {test.name}
                                     </label>
                                   </div>
-                                  <span className="text-xs font-mono text-muted-foreground">${test.price.toFixed(2)}</span>
+                                  <span className="text-xs font-mono text-muted-foreground">ETB {test.price.toFixed(2)}</span>
                                 </div>
                               ))}
                             </div>
@@ -424,3 +424,5 @@ function ViewResultDialog({ test }: { test: LabTest }) {
 }
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);
+
+    

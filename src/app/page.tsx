@@ -48,7 +48,7 @@ export default function Dashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$4,205</div>
+            <div className="text-2xl font-bold">ETB 4,205</div>
             <p className="text-xs text-muted-foreground">
               +15.2% from last day
             </p>
@@ -104,7 +104,7 @@ export default function Dashboard() {
               <ResponsiveContainer>
                 <BarChart data={weeklyRevenue} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
                   <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                  <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `$${value}`} />
+                  <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
                   <Tooltip
                     cursor={false}
                     content={<ChartTooltipContent indicator="dot" />}
@@ -134,7 +134,7 @@ export default function Dashboard() {
                 <DollarSign className="h-4 w-4" />
               </div>
               <div className="text-sm">
-                <p>Payment of <span className="font-semibold">$50.00</span> received from <span className="font-semibold">Sara T.</span></p>
+                <p>Payment of <span className="font-semibold">ETB 50.00</span> received from <span className="font-semibold">Sara T.</span></p>
                 <p className="text-xs text-muted-foreground">15 minutes ago</p>
               </div>
             </div>
@@ -162,3 +162,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    

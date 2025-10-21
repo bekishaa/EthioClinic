@@ -213,7 +213,7 @@ function BillingPage() {
                       />
                     </TableCell>
                     <TableCell className="font-medium">
-                      ${(item.quantity * item.price).toFixed(2)}
+                      ETB {(item.quantity * item.price).toFixed(2)}
                     </TableCell>
                     <TableCell>
                       {invoiceType === 'general' && (
@@ -243,15 +243,15 @@ function BillingPage() {
             <div className="w-full max-w-xs space-y-2">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
-                <span className="font-medium">${subtotal.toFixed(2)}</span>
+                <span className="font-medium">ETB {subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Tax (15%):</span>
-                <span className="font-medium">${tax.toFixed(2)}</span>
+                <span className="font-medium">ETB {tax.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-lg font-bold">
                 <span>Total:</span>
-                <span>${total.toFixed(2)}</span>
+                <span>ETB {total.toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -285,3 +285,4 @@ function BillingPage() {
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);
 
+    

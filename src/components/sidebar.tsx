@@ -112,7 +112,7 @@ const navLinks: NavLink[] = [
     icon: <Users />,
     label: 'Patient Registration',
     group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+roles: ['Receptionist', 'Super Admin'],
   },
   {
     href: '/appointments',

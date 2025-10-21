@@ -16,65 +16,72 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { withAuth } from '@/hocs/with-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 
 const REGISTRATION_FEE = 15;
 
 function BillingPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { patients, doctors, addAppointment, labTests, markLabTestsAsPaid, appointments } = useData();
+  const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid, appointments } = useData();
   const { toast } = useToast();
   
   const [selectedPatientId, setSelectedPatientId] = useState<string>('');
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
 
-  // Effect to handle patient selection from URL and populate pending invoices
+  // Effect to handle patient and order selection from URL
   useEffect(() => {
     const patientIdFromUrl = searchParams.get('patientId');
+    const orderIdFromUrl = searchParams.get('orderId');
+
     if (patientIdFromUrl && patients.some(p => p.id === patientIdFromUrl)) {
       setSelectedPatientId(patientIdFromUrl);
     }
-  }, [searchParams, patients]);
+    
+    // If an orderId is present, automatically load that invoice
+    if (orderIdFromUrl) {
+      const pendingOrder = labOrders.find(
+        order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending'
+      );
+      if (pendingOrder) {
+        setSelectedPatientId(pendingOrder.patient.id);
+        const labItems: InvoiceItem[] = [{
+          id: pendingOrder.id,
+          description: `Lab Order (${pendingOrder.tests.length} tests)`,
+          quantity: 1,
+          price: pendingOrder.totalPrice,
+          orderId: pendingOrder.id,
+        }];
+        setItems(labItems);
+        setInvoiceType('lab');
+      }
+    }
 
-  // Effect to load the correct invoice items when a patient is selected
+  }, [searchParams, patients, labOrders]);
+
+  // Effect to handle other automatic invoice creations (new registration)
   useEffect(() => {
     if (!selectedPatientId) {
       setItems([]);
       return;
     }
+    
+    // Don't override if a lab order was already loaded
+    if (invoiceType === 'lab') return;
 
-    // Check for pending lab tests for the selected patient
-    const pendingLabTests = labTests.filter(
-      test => test.patient.id === selectedPatientId && test.paymentStatus === 'Pending'
-    );
+    // Check if this is for initial registration
+    const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
+    const patientAppointments = appointments.filter(a => a.patient.id === selectedPatientId);
+    const isWalkInWithoutAppointment = patientAppointments.length === 0;
 
-    if (pendingLabTests.length > 0) {
-      const labItems: InvoiceItem[] = pendingLabTests.map(test => ({
-        id: test.id,
-        description: `Lab Test: ${test.testName}`,
-        quantity: 1,
-        price: test.price,
-        testId: test.id,
-      }));
-      setItems(labItems);
-      setInvoiceType('lab');
+    if (isNewlyRegistered || isWalkInWithoutAppointment) {
+      setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
+      setInvoiceType('registration');
     } else {
-      // Check if this is for initial registration
-      const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
-      const patientAppointments = appointments.filter(a => a.patient.id === selectedPatientId);
-      const isWalkInWithoutAppointment = patientAppointments.length === 0;
-
-      if (isNewlyRegistered || isWalkInWithoutAppointment) {
-        setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
-        setInvoiceType('registration');
-      } else {
-        setItems([]);
-        setInvoiceType('general');
-      }
+      setItems([]);
+      setInvoiceType('general');
     }
-  }, [selectedPatientId, labTests, appointments, searchParams]);
+  }, [selectedPatientId, appointments, searchParams, invoiceType]);
 
 
   const handleAddItem = () => {
@@ -87,7 +94,7 @@ function BillingPage() {
     setItems(items.filter(item => item.id !== id));
   };
   
-  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'testId'>, value: string | number) => {
+  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'orderId'>, value: string | number) => {
     if (invoiceType !== 'general') return;
     setItems(items.map(item => item.id === id ? { ...item, [field]: value } : item));
   };
@@ -117,12 +124,15 @@ function BillingPage() {
       });
       router.push('/appointments');
     } else if (invoiceType === 'lab') {
-      markLabTestsAsPaid(selectedPatientId);
-      toast({
-        title: "Lab Fees Paid",
-        description: `Lab tests for ${patient.name} are now ready for processing.`,
-      });
-      router.push('/lab-tests');
+      const orderId = items[0]?.orderId;
+      if (orderId) {
+        markLabOrderAsPaid(orderId);
+        toast({
+          title: "Lab Fees Paid",
+          description: `Lab tests for ${patient.name} are now ready for processing.`,
+        });
+        router.push('/lab-tests');
+      }
     } else {
         toast({
         title: "Payment Successful",
@@ -156,7 +166,7 @@ function BillingPage() {
 
           {invoiceType !== 'general' && items.length > 0 && (
              <Alert variant={invoiceType === 'lab' ? 'default' : 'default'} className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
-                <AlertTitle className="font-bold">Pending {invoiceType === 'lab' ? 'Lab Test' : 'Registration'} Payment</AlertTitle>
+                <AlertTitle className="font-bold">Pending {invoiceType === 'lab' ? 'Lab Order' : 'Registration'} Payment</AlertTitle>
                 <AlertDescription>
                     Please process the payment for the items listed below. The invoice is locked until payment is complete.
                 </AlertDescription>
@@ -284,5 +294,3 @@ function BillingPage() {
 }
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);
-
-    

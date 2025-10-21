@@ -1,4 +1,5 @@
 
+
 export type UserRole = "Super Admin" | "Doctor" | "Receptionist" | "Lab Tech" | "Stock Manager";
 
 export type User = {
@@ -49,20 +50,28 @@ export type InvoiceItem = {
   description: string;
   quantity: number;
   price: number;
-  testId?: string; // Link to lab test
+  orderId?: string; // Link to lab order
 };
 
-export type LabTest = {
+export type LabTestResult = {
+  testName: string;
+  result: string;
+};
+
+export type LabOrder = {
   id: string;
   patient: Patient;
   doctor: Doctor;
-  testName: string;
+  tests: { name: string; price: number }[];
   status: "Pending" | "Processing" | "Completed" | "Cancelled";
   sampleId: string;
   paymentStatus: 'Pending' | 'Paid';
-  price: number;
-  result?: string; // Added to store lab results
+  totalPrice: number;
+  results?: LabTestResult[];
+  finalComment?: string;
+  orderDate: Date;
 };
+
 
 export type PurchaseOrder = {
     id: string;

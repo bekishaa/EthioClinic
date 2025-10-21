@@ -48,7 +48,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { withAuth } from "@/hocs/with-auth";
-import type { LabTest, Patient, Doctor } from "@/lib/types";
+import type { LabOrder, Patient, Doctor, LabTestResult } from "@/lib/types";
 import { useAuth, useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
@@ -61,22 +61,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 function LabTestsPage() {
-  const { labTests, updateLabTestStatus, updateLabTestResult } = useData();
+  const { labOrders, updateLabOrderStatus, updateLabOrderResult } = useData();
   const { currentUser } = useAuth();
   const router = useRouter();
 
   const isDoctor = currentUser?.role === "Doctor";
   const isLabTech = currentUser?.role === "Lab Tech";
 
-  const handleStatusChange = (testId: string, newStatus: LabTest["status"]) => {
-    updateLabTestStatus(testId, newStatus);
+  const handleStatusChange = (orderId: string, newStatus: LabOrder["status"]) => {
+    updateLabOrderStatus(orderId, newStatus);
   };
   
-  const handlePaymentRedirect = (patientId: string) => {
-    router.push(`/billing?patientId=${patientId}`);
+  const handlePaymentRedirect = (patientId: string, orderId: string) => {
+    router.push(`/billing?patientId=${patientId}&orderId=${orderId}`);
   };
 
-  const getStatusVariant = (status: LabTest["status"]) => {
+  const getStatusVariant = (status: LabOrder["status"]) => {
     switch (status) {
       case "Pending": return "outline";
       case "Processing": return "secondary";
@@ -86,14 +86,14 @@ function LabTestsPage() {
     }
   };
   
-  const getPaymentStatusVariant = (status: LabTest["paymentStatus"]) => {
+  const getPaymentStatusVariant = (status: LabOrder["paymentStatus"]) => {
     return status === 'Paid' ? 'default' : 'destructive';
   }
 
   // Lab techs only see paid and active tests
-  const filteredLabTests = isLabTech 
-    ? labTests.filter(test => test.paymentStatus === 'Paid' && (test.status === 'Pending' || test.status === 'Processing'))
-    : labTests;
+  const filteredLabOrders = isLabTech 
+    ? labOrders.filter(order => order.paymentStatus === 'Paid' && (order.status === 'Pending' || order.status === 'Processing'))
+    : labOrders;
 
   return (
     <div className="space-y-8">
@@ -119,7 +119,7 @@ function LabTestsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Patient</TableHead>
-                <TableHead>Test Name</TableHead>
+                <TableHead>Tests Ordered</TableHead>
                 <TableHead>Sample ID</TableHead>
                 <TableHead>Payment</TableHead>
                 <TableHead>Status</TableHead>
@@ -127,65 +127,68 @@ function LabTestsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLabTests.length === 0 && (
+              {filteredLabOrders.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                       {isLabTech ? "No paid lab orders waiting for processing." : "No lab orders found."}
                     </TableCell>
                 </TableRow>
               )}
-              {filteredLabTests.map((test) => (
-                <TableRow key={test.id}>
+              {filteredLabOrders.map((order) => (
+                <TableRow key={order.id}>
                   <TableCell className="font-medium">
-                     <PatientDetailDialog patient={test.patient}>
-                        <span className="cursor-pointer hover:underline">{test.patient.name}</span>
+                     <PatientDetailDialog patient={order.patient}>
+                        <span className="cursor-pointer hover:underline">{order.patient.name}</span>
                     </PatientDetailDialog>
                   </TableCell>
-                  <TableCell>{test.testName}</TableCell>
-                  <TableCell className="font-mono text-xs">{test.sampleId}</TableCell>
                   <TableCell>
-                      <Badge variant={getPaymentStatusVariant(test.paymentStatus)}>
-                        {test.paymentStatus}
+                    <ul className="list-disc list-inside">
+                      {order.tests.map(t => <li key={t.name} className="text-xs">{t.name}</li>)}
+                    </ul>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{order.sampleId}</TableCell>
+                  <TableCell>
+                      <Badge variant={getPaymentStatusVariant(order.paymentStatus)}>
+                        {order.paymentStatus}
                       </Badge>
                   </TableCell>
                   <TableCell>
                      <Select
-                        value={test.status}
-                        onValueChange={(value: LabTest["status"]) => handleStatusChange(test.id, value)}
+                        value={order.status}
+                        onValueChange={(value: LabOrder["status"]) => handleStatusChange(order.id, value)}
                         disabled={!isDoctor && !isLabTech}
                       >
                         <SelectTrigger className="w-[120px]">
                           <SelectValue>
-                             <Badge variant={getStatusVariant(test.status)}>{test.status}</Badge>
+                             <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {isLabTech && <SelectItem value="Pending">Pending</SelectItem>}
                           {isLabTech && <SelectItem value="Processing">Collect Sample</SelectItem>}
-                          {/* Completed is now handled via the result dialog */}
                           {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Pending">Pending</SelectItem>}
                           {(isDoctor || currentUser?.role === 'Super Admin') && <SelectItem value="Cancelled">Cancelled</SelectItem>}
                         </SelectContent>
                       </Select>
                   </TableCell>
                   <TableCell className="text-right">
-                    {test.paymentStatus === 'Pending' && !isLabTech && (
-                       <Button variant="outline" size="sm" onClick={() => handlePaymentRedirect(test.patient.id)}>
+                    {order.paymentStatus === 'Pending' && !isLabTech && (
+                       <Button variant="outline" size="sm" onClick={() => handlePaymentRedirect(order.patient.id, order.id)}>
                          <DollarSign className="mr-2 h-4 w-4" /> Go to Payment
                        </Button>
                     )}
-                    {isLabTech && test.status === 'Pending' && (
-                        <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(test.id, "Processing")}>
+                    {isLabTech && order.status === 'Pending' && (
+                        <Button variant="outline" size="sm" className="mr-2" onClick={() => handleStatusChange(order.id, "Processing")}>
                             <TestTube className="mr-2 h-4 w-4" /> Collect Sample
                         </Button>
                     )}
-                    {isLabTech && test.status === 'Processing' && (
-                        <UploadResultDialog testId={test.id} onResultSubmit={updateLabTestResult} />
+                    {isLabTech && order.status === 'Processing' && (
+                        <UploadResultDialog order={order} onResultSubmit={updateLabOrderResult} />
                     )}
-                    {test.status === 'Completed' && isDoctor && (
-                       <ViewResultDialog test={test} />
+                    {order.status === 'Completed' && isDoctor && (
+                       <ViewResultDialog order={order} />
                     )}
-                     {test.status === 'Completed' && (
+                     {order.status === 'Completed' && (
                         <Button variant="ghost" size="sm">
                             <Printer className="mr-2 h-4 w-4" /> Print
                         </Button>
@@ -204,7 +207,7 @@ function LabTestsPage() {
 
 function NewLabOrderDialog() {
   const { toast } = useToast();
-  const { patients, doctors, addLabTest } = useData();
+  const { patients, doctors, addLabOrder } = useData();
   const { currentUser } = useAuth();
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const [selectedPatientId, setSelectedPatientId] = React.useState<string>("");
@@ -232,18 +235,11 @@ function NewLabOrderDialog() {
       return;
     }
     
-    const allTests = labTestCategories.flatMap(c => c.tests);
-
-    selectedTests.forEach(selectedTest => {
-        const testDetails = allTests.find(t => t.name === selectedTest.name);
-        if (testDetails) {
-            addLabTest({ patient, doctor, testName: selectedTest.name }, testDetails);
-        }
-    });
+    const newOrder = addLabOrder({ patient, doctor, tests: selectedTests.map(t => ({name: t.name, price: t.price})) });
 
     toast({
-      title: "Lab Order(s) Created",
-      description: `${selectedTests.length} test(s) for patient ${patient.name} have been ordered. Please direct the patient to the cashier for payment.`,
+      title: "Lab Order Created",
+      description: `Order with ${selectedTests.length} test(s) for patient ${patient.name} has been created. Please direct the patient to the cashier for payment.`,
     });
 
     // Reset form state
@@ -252,7 +248,7 @@ function NewLabOrderDialog() {
     closeRef.current?.click();
 
     // Redirect to billing for the patient
-    router.push(`/billing?patientId=${patient.id}`);
+    router.push(`/billing?patientId=${patient.id}&orderId=${newOrder.id}`);
   };
 
   const isTestSelected = (test: LabTestItem) => {
@@ -354,17 +350,23 @@ function NewLabOrderDialog() {
   );
 }
 
-function UploadResultDialog({ testId, onResultSubmit }: { testId: string; onResultSubmit: (testId: string, result: string) => void; }) {
-  const [result, setResult] = React.useState("");
+function UploadResultDialog({ order, onResultSubmit }: { order: LabOrder; onResultSubmit: (orderId: string, results: LabTestResult[], finalComment: string) => void; }) {
+  const [results, setResults] = React.useState<LabTestResult[]>(() => order.tests.map(test => ({ testName: test.name, result: '' })));
+  const [finalComment, setFinalComment] = React.useState('');
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const { toast } = useToast();
 
+  const handleResultChange = (testName: string, value: string) => {
+    setResults(prev => prev.map(r => r.testName === testName ? { ...r, result: value } : r));
+  };
+
   const handleSubmit = () => {
-    if (!result.trim()) {
-        toast({ variant: "destructive", title: "Submission Failed", description: "Result cannot be empty." });
+    const allResultsEntered = results.every(r => r.result.trim() !== '');
+    if (!allResultsEntered) {
+        toast({ variant: "destructive", title: "Submission Failed", description: "Please enter a result for every test." });
         return;
     }
-    onResultSubmit(testId, result);
+    onResultSubmit(order.id, results, finalComment);
     toast({ title: "Result Submitted", description: "The lab result has been submitted and sent to the doctor." });
     closeRef.current?.click();
   };
@@ -376,18 +378,34 @@ function UploadResultDialog({ testId, onResultSubmit }: { testId: string; onResu
           <Upload className="mr-2 h-4 w-4" /> Upload Results
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Upload Lab Result</DialogTitle>
-          <DialogDescription>Enter the findings for this lab test. The results will be sent to the ordering doctor.</DialogDescription>
+          <DialogTitle>Upload Lab Result for Order {order.sampleId}</DialogTitle>
+          <DialogDescription>Enter the findings for each test in this order. The results will be sent to the ordering doctor.</DialogDescription>
         </DialogHeader>
-        <div className="py-4">
-          <Textarea 
-            placeholder="Enter lab results, findings, and notes here..." 
-            rows={10} 
-            value={result}
-            onChange={(e) => setResult(e.target.value)}
-          />
+        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+          {results.map((res, index) => (
+             <div key={index} className="space-y-2">
+                <Label htmlFor={`result-${index}`} className="font-semibold">{res.testName}</Label>
+                <Textarea 
+                  id={`result-${index}`}
+                  placeholder={`Enter findings for ${res.testName}...`}
+                  rows={3} 
+                  value={res.result}
+                  onChange={(e) => handleResultChange(res.testName, e.target.value)}
+                />
+            </div>
+          ))}
+          <div className="space-y-2">
+            <Label htmlFor="final-comment" className="font-semibold">Final Summary / Comment</Label>
+            <Textarea
+              id="final-comment"
+              placeholder="Enter any overall summary or comments for the entire order..."
+              rows={4}
+              value={finalComment}
+              onChange={(e) => setFinalComment(e.target.value)}
+            />
+          </div>
         </div>
         <DialogFooter>
           <DialogClose asChild ref={closeRef}>
@@ -400,7 +418,7 @@ function UploadResultDialog({ testId, onResultSubmit }: { testId: string; onResu
   );
 }
 
-function ViewResultDialog({ test }: { test: LabTest }) {
+function ViewResultDialog({ order }: { order: LabOrder }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -408,17 +426,35 @@ function ViewResultDialog({ test }: { test: LabTest }) {
           <FileText className="mr-2 h-4 w-4" /> View Result
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Lab Result for {test.testName}</DialogTitle>
+          <DialogTitle>Lab Result for Order {order.sampleId}</DialogTitle>
           <DialogDescription>
-            Patient: {test.patient.name} ({test.patient.patientId}) | Ordered by: Dr. {test.doctor.name}
+            Patient: {order.patient.name} ({order.patient.patientId}) | Ordered by: Dr. {order.doctor.name}
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4">
-          <pre className="text-sm p-4 bg-muted rounded-md whitespace-pre-wrap font-sans">
-            {test.result || "No result has been entered for this test."}
-          </pre>
+        <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+          {order.results && order.results.length > 0 ? (
+            order.results.map((res, index) => (
+              <div key={index} className="space-y-1">
+                <h4 className="font-semibold text-sm">{res.testName}</h4>
+                <pre className="text-sm p-3 bg-muted rounded-md whitespace-pre-wrap font-sans">
+                  {res.result}
+                </pre>
+              </div>
+            ))
+          ) : (
+            <p className="text-muted-foreground">No results have been entered for this order yet.</p>
+          )}
+
+          {order.finalComment && (
+             <div className="space-y-1 pt-4 border-t">
+                <h4 className="font-semibold text-sm">Final Summary</h4>
+                <pre className="text-sm p-3 bg-muted rounded-md whitespace-pre-wrap font-sans">
+                  {order.finalComment}
+                </pre>
+              </div>
+          )}
         </div>
         <DialogFooter>
           <DialogClose asChild>
@@ -483,5 +519,3 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 }
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);
-
-    

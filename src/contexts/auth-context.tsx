@@ -2,13 +2,13 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { User, UserRole, Patient, Appointment, Medicine, LabTest, Doctor, PurchaseOrder } from '@/lib/types';
+import type { User, UserRole, Patient, Appointment, Medicine, LabOrder, Doctor, PurchaseOrder, LabTestResult } from '@/lib/types';
 import { 
   users as initialUsers, 
   patients as initialPatients, 
   appointments as initialAppointments,
   medicines as initialMedicines,
-  labTests as initialLabTests,
+  labOrders as initialLabOrders,
   doctors as initialDoctors,
   purchaseOrders as initialPurchaseOrders
 } from '@/lib/data';
@@ -28,7 +28,7 @@ interface DataContextType {
   patients: Patient[];
   appointments: Appointment[];
   medicines: Medicine[];
-  labTests: LabTest[];
+  labOrders: LabOrder[];
   doctors: Doctor[];
   purchaseOrders: PurchaseOrder[];
   labTestCategories: typeof initialLabTestCategories;
@@ -36,10 +36,10 @@ interface DataContextType {
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
   updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;
-  addLabTest: (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price' | 'result'>, testDetails: LabTestItem) => LabTest;
-  updateLabTestStatus: (testId: string, status: LabTest['status']) => void;
-  markLabTestsAsPaid: (patientId: string) => void;
-  updateLabTestResult: (testId: string, result: string) => void;
+  addLabOrder: (order: Omit<LabOrder, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'totalPrice' | 'orderDate'>) => LabOrder;
+  updateLabOrderStatus: (orderId: string, status: LabOrder['status']) => void;
+  markLabOrderAsPaid: (orderId: string) => void;
+  updateLabOrderResult: (orderId: string, results: LabTestResult[], finalComment: string) => void;
   updateLabTestPrice: (testName: string, newPrice: number) => void;
   addLabTestItem: (categoryTitle: string, test: LabTestItem) => void;
 }
@@ -53,7 +53,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [patients, setPatients] = useState<Patient[]>(() => initialPatients);
   const [appointments, setAppointments] = useState<Appointment[]>(() => initialAppointments);
   const [medicines, setMedicines] = useState<Medicine[]>(() => initialMedicines);
-  const [labTests, setLabTests] = useState<LabTest[]>(() => initialLabTests);
+  const [labOrders, setLabOrders] = useState<LabOrder[]>(() => initialLabOrders);
   const [doctors, setDoctors] = useState<Doctor[]>(() => initialDoctors);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => initialPurchaseOrders);
   const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
@@ -104,7 +104,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
     const newId = `appt-${Date.now() + Math.random()}`;
-    // For walk-ins, the status starts as 'Waiting', for scheduled it's 'Scheduled'
     const initialStatus = appointment.type === 'Walk-in' ? 'Waiting' : 'Scheduled';
     const newAppointment: Appointment = {
         ...appointment,
@@ -123,33 +122,39 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, doctor: doctor } : app));
   };
   
-  const addLabTest = (test: Omit<LabTest, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'price' | 'result'>, testDetails: LabTestItem) => {
-    const newId = `lab-${Date.now()}-${Math.random()}`;
-    const newTest: LabTest = {
-      ...test,
+  const addLabOrder = (order: Omit<LabOrder, 'id' | 'status' | 'sampleId' | 'paymentStatus' | 'totalPrice' | 'orderDate'>) => {
+    const newId = `lab-order-${Date.now()}-${Math.random()}`;
+    const totalPrice = order.tests.reduce((sum, test) => sum + test.price, 0);
+    const newOrder: LabOrder = {
+      ...order,
       id: newId,
       status: "Pending",
       paymentStatus: "Pending",
-      price: testDetails.price,
+      totalPrice: totalPrice,
       sampleId: `SMPL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+      orderDate: new Date(),
     };
-    setLabTests(prev => [newTest, ...prev]);
-    return newTest;
+    setLabOrders(prev => [newOrder, ...prev]);
+    return newOrder;
   };
 
-  const updateLabTestStatus = (testId: string, status: LabTest['status']) => {
-    setLabTests(prev => prev.map(test => test.id === testId ? { ...test, status: status } : test));
+  const updateLabOrderStatus = (orderId: string, status: LabOrder['status']) => {
+    setLabOrders(prev => prev.map(order => order.id === orderId ? { ...order, status: status } : order));
   };
 
-  const updateLabTestResult = (testId: string, result: string) => {
-    setLabTests(prev => prev.map(test => test.id === testId ? { ...test, result: result, status: 'Completed' } : test));
+  const updateLabOrderResult = (orderId: string, results: LabTestResult[], finalComment: string) => {
+    setLabOrders(prev => prev.map(order => 
+      order.id === orderId 
+      ? { ...order, results, finalComment, status: 'Completed' } 
+      : order
+    ));
   }
   
-  const markLabTestsAsPaid = (patientId: string) => {
-    setLabTests(prev => prev.map(test => 
-      (test.patient.id === patientId && test.paymentStatus === 'Pending') 
-      ? { ...test, paymentStatus: 'Paid' } 
-      : test
+  const markLabOrderAsPaid = (orderId: string) => {
+    setLabOrders(prev => prev.map(order => 
+      (order.id === orderId && order.paymentStatus === 'Pending') 
+      ? { ...order, paymentStatus: 'Paid' } 
+      : order
     ));
   };
 
@@ -180,7 +185,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     patients, 
     appointments, 
     medicines, 
-    labTests,
+    labOrders,
     doctors,
     purchaseOrders,
     labTestCategories,
@@ -188,10 +193,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     addAppointment,
     updateAppointmentStatus,
     updateAppointmentDoctor,
-    addLabTest,
-    updateLabTestStatus,
-    markLabTestsAsPaid,
-    updateLabTestResult,
+    addLabOrder,
+    updateLabOrderStatus,
+    markLabOrderAsPaid,
+    updateLabOrderResult,
     updateLabTestPrice,
     addLabTestItem,
   };

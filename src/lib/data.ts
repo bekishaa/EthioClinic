@@ -1,5 +1,6 @@
 
-import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabTest, PurchaseOrder } from "@/lib/types";
+
+import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabOrder, PurchaseOrder } from "@/lib/types";
 
 const today = new Date();
 const createAppointmentTime = (hour: number, minute: number) => {
@@ -17,10 +18,10 @@ export const users: User[] = [
 ];
 
 export let patients: Patient[] = [
-    { id: "1", name: "Abebe Kebede", patientId: "P001" },
-    { id: "2", name: "Bruk Lemma", patientId: "P002" },
-    { id: "3", name: "Chaltu Girma", patientId: "P003" },
-    { id: "4", name: "Dawit Hailu", patientId: "P004" },
+    { id: "1", name: "Abebe Kebede", patientId: "P001", dob: "1988-05-20", gender: "Male" },
+    { id: "2", name: "Bruk Lemma", patientId: "P002", dob: "1995-11-10", gender: "Male" },
+    { id: "3", name: "Chaltu Girma", patientId: "P003", dob: "1992-02-15", gender: "Female" },
+    { id: "4", name: "Dawit Hailu", patientId: "P004", dob: "2001-09-30", gender: "Male" },
 ];
 
 export let doctors: Doctor[] = [
@@ -44,38 +45,61 @@ export const medicines: Medicine[] = [
     { id: "5", name: "Lisinopril 10mg", stock: 95, category: "Cardiovascular", supplier: "PharmaPlus", expiryDate: new Date("2026-02-28") },
 ];
 
-export const labTests: LabTest[] = [
-    { id: "1", patient: patients[0], doctor: doctors[0], testName: "Complete Blood Count (CBC)", status: "Completed", sampleId: "BLS-0012A", paymentStatus: 'Paid', price: 150, result: "All values within normal range." },
-    { id: "2", patient: patients[1], doctor: doctors[1], testName: "Urinalysis", status: "Processing", sampleId: "URS-0034B", paymentStatus: 'Paid', price: 100 },
-    { id: "3", patient: patients[2], doctor: doctors[0], testName: "Lipid Panel", status: "Pending", sampleId: "BLS-0013C", paymentStatus: 'Paid', price: 250 },
-    { id: "4", patient: patients[3], doctor: doctors[2], testName: "Thyroid Stimulating Hormone (TSH)", status: "Pending", sampleId: "BLS-0014D", paymentStatus: 'Pending', price: 300 },
+export const labOrders: LabOrder[] = [
+    { 
+        id: "1", 
+        patient: patients[0], 
+        doctor: doctors[0], 
+        tests: [{ name: "Complete Blood Count (CBC)", price: 150 }, { name: "Uric Acid", price: 90 }],
+        status: "Completed", 
+        sampleId: "BLS-0012A", 
+        paymentStatus: 'Paid', 
+        totalPrice: 240, 
+        orderDate: new Date("2024-05-22T10:00:00Z"),
+        results: [
+            { testName: "Complete Blood Count (CBC)", result: "All values within normal range." },
+            { testName: "Uric Acid", result: "Slightly elevated at 7.1 mg/dL." }
+        ],
+        finalComment: "Uric acid levels should be monitored. Recommend dietary adjustments."
+    },
+    { 
+        id: "2", 
+        patient: patients[1], 
+        doctor: doctors[1], 
+        tests: [{ name: "Urinalysis", price: 100 }],
+        status: "Processing", 
+        sampleId: "URS-0034B", 
+        paymentStatus: 'Paid', 
+        totalPrice: 100,
+        orderDate: new Date("2024-05-22T11:30:00Z")
+    },
+    { 
+        id: "3", 
+        patient: patients[2], 
+        doctor: doctors[0], 
+        tests: [{ name: "Lipid Profile", price: 250 }],
+        status: "Pending", 
+        sampleId: "BLS-0013C", 
+        paymentStatus: 'Paid', 
+        totalPrice: 250,
+        orderDate: new Date("2024-05-23T09:15:00Z")
+    },
+    { 
+        id: "4", 
+        patient: patients[3], 
+        doctor: doctors[2], 
+        tests: [{ name: "TSH, T3, T4", price: 300 }],
+        status: "Pending", 
+        sampleId: "BLS-0014D", 
+        paymentStatus: 'Pending', 
+        totalPrice: 300,
+        orderDate: new Date("2024-05-23T14:00:00Z")
+    },
 ];
+
 
 export const purchaseOrders: PurchaseOrder[] = [
     { id: "PO-001", supplier: "PharmaPlus", orderDate: new Date("2024-05-10"), expectedDelivery: new Date("2024-05-20"), status: "Completed", total: 1500 },
     { id: "PO-002", supplier: "MediSupply", orderDate: new Date("2024-05-15"), expectedDelivery: new Date("2024-05-25"), status: "Shipped", total: 2800 },
     { id: "PO-003", supplier: "Global Pharma", orderDate: new Date("2024-05-20"), expectedDelivery: new Date("2024-06-05"), status: "Pending", total: 850 },
 ];
-
-// Functions to add new data
-export const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {
-  const newId = (patients.length + 1).toString();
-  const newPatient: Patient = {
-    ...patient,
-    id: newId,
-    patientId: `P${(patients.length + 1).toString().padStart(3, '0')}`,
-  };
-  patients = [...patients, newPatient];
-  return newPatient;
-};
-
-export const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
-    const newId = (appointments.length + 1).toString();
-    const newAppointment: Appointment = {
-        ...appointment,
-        id: newId,
-        status: 'Scheduled',
-    };
-    appointments = [...appointments, newAppointment];
-    return newAppointment;
-};

@@ -67,42 +67,42 @@ const navLinks: NavLink[] = [
     icon: <Calendar />,
     label: 'Appointments',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/clinical-documentation',
     icon: <ClipboardPlus />,
     label: 'Clinical Documentation',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/prescriptions',
     icon: <ScrollText />,
     label: 'Prescriptions',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/lab-tests',
     icon: <FlaskConical />,
     label: 'Lab Orders',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/referrals',
     icon: <Send />,
     label: 'Referrals',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
   {
     href: '/doctor-reports',
     icon: <FileHeart />,
     label: 'Reports',
     group: "Doctor's Workbench",
-    roles: ['Doctor'],
+    roles: ['Doctor', 'Super Admin'],
   },
 
   // Front Desk - For Receptionist
@@ -111,35 +111,35 @@ const navLinks: NavLink[] = [
     icon: <Users />,
     label: 'Patient Registration',
     group: 'Front Desk',
-    roles: ['Receptionist'],
+    roles: ['Receptionist', 'Super Admin'],
   },
   {
     href: '/appointments',
     icon: <Calendar />,
     label: 'Appointment Management',
     group: 'Front Desk',
-    roles: ['Receptionist'],
+    roles: ['Receptionist', 'Super Admin'],
   },
   {
     href: '/billing',
     icon: <DollarSign />,
     label: 'Billing & Payment Processing',
     group: 'Front Desk',
-    roles: ['Receptionist'],
+    roles: ['Receptionist', 'Super Admin'],
   },
   {
     href: '/queue-management',
     icon: <Users />,
     label: 'Patient Queue Handling',
     group: 'Front Desk',
-    roles: ['Receptionist'],
+    roles: ['Receptionist', 'Super Admin'],
   },
   {
     href: '/receptionist-reports',
     icon: <FileBarChart />,
     label: 'Daily Reports',
     group: 'Front Desk',
-    roles: ['Receptionist'],
+    roles: ['Receptionist', 'Super Admin'],
   },
 
   // Laboratory
@@ -148,21 +148,21 @@ const navLinks: NavLink[] = [
     icon: <FlaskConical />,
     label: 'Lab Tests',
     group: 'Laboratory',
-    roles: ['Lab Tech'],
+    roles: ['Lab Tech', 'Super Admin'],
   },
   {
     href: '/lab-management',
     icon: <Database />,
     label: 'Lab Data Management',
     group: 'Laboratory',
-    roles: ['Lab Tech'],
+    roles: ['Lab Tech', 'Super Admin'],
   },
   {
     href: '/lab-reports',
     icon: <BarChart3 />,
     label: 'Lab Reports',
     group: 'Laboratory',
-    roles: ['Lab Tech'],
+    roles: ['Lab Tech', 'Super Admin'],
   },
 
   // Management
@@ -171,7 +171,7 @@ const navLinks: NavLink[] = [
     icon: <Boxes />,
     label: 'Stock Control',
     group: 'Management',
-    roles: ['Stock Manager'],
+    roles: ['Stock Manager', 'Super Admin'],
   },
   {
     href: '/stock/purchases',
@@ -185,14 +185,14 @@ const navLinks: NavLink[] = [
     icon: <BrainCircuit />,
     label: 'Stock Prediction',
     group: 'Management',
-    roles: ['Stock Manager'],
+    roles: ['Stock Manager', 'Super Admin'],
   },
    {
     href: '/stock/reports',
     icon: <FileBarChart />,
     label: 'Stock Reports',
     group: 'Management',
-    roles: ['Stock Manager'],
+    roles: ['Stock Manager', 'Super Admin'],
   },
   
   // Super Admin: Core Responsibilities
@@ -211,35 +211,35 @@ const navLinks: NavLink[] = [
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/branches',
     icon: <Building />,
     label: 'Manage Branches',
     group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/permissions',
     icon: <KeyRound />,
     label: 'Set Permissions',
     group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/activity-logs',
     icon: <Shield />,
     label: 'Monitor Activity Logs',
     group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/data-backup',
     icon: <CloudCog />,
     label: 'Data & Backup',
     group: 'Core Responsibilities',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/reports',
     icon: <BarChart3 />,
     label: 'View All Reports',
     group: 'Core Responsibilities',
@@ -247,21 +247,21 @@ const navLinks: NavLink[] = [
   },
   // Super Admin: Advanced Access
   {
-    href: '#',
+    href: '/impersonate',
     icon: <UserCheck />,
     label: 'Impersonate Roles',
     group: 'Advanced Access',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/data-export',
     icon: <FileText />,
     label: 'Data Export',
     group: 'Advanced Access',
     roles: ['Super Admin'],
   },
   {
-    href: '#',
+    href: '/offline-control',
     icon: <ToggleLeft />,
     label: 'Offline Mode Control',
     group: 'Advanced Access',
@@ -287,7 +287,7 @@ export function AppSidebar() {
     'Receptionist': ["Dashboard", 'Front Desk'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", "Management", 'Core Responsibilities', 'Advanced Access'],
+    'Super Admin': ["Dashboard", "Doctor's Workbench", "Front Desk", "Laboratory", "Management", 'Core Responsibilities', 'Advanced Access'],
   };
 
   const availableNavGroups: NavGroup[] = [
@@ -299,10 +299,18 @@ export function AppSidebar() {
     'Core Responsibilities',
     'Advanced Access'
   ]
-  .filter(groupName => roleSpecificGroups[currentUser.role]?.includes(groupName as NavLink['group']))
+  .filter(groupName => {
+    if (currentUser.role === 'Super Admin') return true;
+    return roleSpecificGroups[currentUser.role]?.includes(groupName as NavLink['group']);
+  })
   .reduce<NavGroup[]>((acc, groupName) => {
     const groupLinks = navLinks
-      .filter(link => link.group === groupName && hasAccess(link.roles))
+      .filter(link => {
+        if (currentUser.role === 'Super Admin') {
+            return link.group === groupName;
+        }
+        return link.group === groupName && hasAccess(link.roles);
+      })
       .filter((link, index, self) => 
         index === self.findIndex((l) => (
           l.label === link.label && l.href === link.href
@@ -314,11 +322,11 @@ export function AppSidebar() {
     }
     return acc;
   }, []);
-
+  
   const renderGroup = (group: NavGroup) => {
     if (group.links.length === 0) return null;
 
-     if (group.label === 'Dashboard') {
+    if (currentUser.role !== 'Super Admin' && group.label === 'Dashboard') {
       return (
         <SidebarMenu>
           {group.links.map((link) => (
@@ -334,6 +342,11 @@ export function AppSidebar() {
         </SidebarMenu>
       );
     }
+    
+    if (currentUser.role === 'Super Admin' && group.label === 'Dashboard') {
+        return null;
+    }
+
 
     return (
       <SidebarGroup>
@@ -354,6 +367,8 @@ export function AppSidebar() {
     );
   };
 
+  const dashboardLink = navLinks.find(link => link.label === 'Dashboard');
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -365,6 +380,18 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        {dashboardLink && hasAccess(dashboardLink.roles) && (
+             <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild isActive={pathname === dashboardLink.href}>
+                        <Link href={dashboardLink.href} prefetch={false}>
+                        {dashboardLink.icon}
+                        {dashboardLink.label}
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        )}
         {availableNavGroups.map(group => (
             <React.Fragment key={group.label}>
               {renderGroup(group)}

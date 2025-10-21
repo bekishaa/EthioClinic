@@ -3,7 +3,7 @@
 
 import * as React from "react"
 import { format, differenceInYears } from "date-fns"
-import { useData } from "@/contexts/auth-context"
+import { useAuth, useData } from "@/contexts/auth-context"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -40,6 +40,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
   const { appointments, updateAppointmentStatus, doctors, updateAppointmentDoctor } = useData();
+  const { currentUser } = useAuth();
+  
+  const isDoctor = currentUser?.role === 'Doctor';
+  const canEdit = currentUser?.role === 'Super Admin' || currentUser?.role === 'Receptionist';
 
   const handleStatusChange = (appointmentId: string, newStatus: Appointment['status']) => {
     updateAppointmentStatus(appointmentId, newStatus);
@@ -114,6 +118,7 @@ function AppointmentsPage() {
                          <Select
                             value={appointment.doctor.id}
                             onValueChange={(value: string) => handleDoctorChange(appointment.id, value)}
+                            disabled={!canEdit}
                           >
                             <SelectTrigger className="w-[150px]">
                                 <SelectValue placeholder="Assign Doctor" />
@@ -127,6 +132,7 @@ function AppointmentsPage() {
                          <Select
                             value={appointment.status}
                             onValueChange={(value: Appointment["status"]) => handleStatusChange(appointment.id, value)}
+                            disabled={isDoctor && appointment.status !== 'In Consultation'}
                           >
                             <SelectTrigger className="w-[150px]">
                               <SelectValue>
@@ -134,11 +140,11 @@ function AppointmentsPage() {
                               </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="Scheduled">Scheduled</SelectItem>
-                              <SelectItem value="Waiting">Waiting for Doctor</SelectItem>
-                              <SelectItem value="In Consultation">In Consultation</SelectItem>
-                              <SelectItem value="Completed">Completed</SelectItem>
-                              <SelectItem value="Cancelled">Cancelled</SelectItem>
+                                {canEdit && <SelectItem value="Scheduled">Scheduled</SelectItem>}
+                                {canEdit && <SelectItem value="Waiting">Waiting for Doctor</SelectItem>}
+                                <SelectItem value="In Consultation">In Consultation</SelectItem>
+                                <SelectItem value="Completed">Completed</SelectItem>
+                                {canEdit && <SelectItem value="Cancelled">Cancelled</SelectItem>}
                             </SelectContent>
                           </Select>
                       </TableCell>
@@ -355,5 +361,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);
+
+    
 
     

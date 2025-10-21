@@ -22,7 +22,7 @@ const REGISTRATION_FEE = 15;
 function BillingPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid, appointments } = useData();
+  const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid } = useData();
   const { toast } = useToast();
   
   const patientIdFromUrl = searchParams.get('patientId');
@@ -34,11 +34,19 @@ function BillingPage() {
   const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
 
   useEffect(() => {
-    // Determine invoice type based on URL params first
+    // This effect now has a clear priority for setting the invoice items.
+    
+    // 1. Handle a new registration first. This is the highest priority.
+    if (isNewlyRegistered && patientIdFromUrl) {
+        setSelectedPatientId(patientIdFromUrl);
+        setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
+        setInvoiceType('registration');
+        return; // Stop further processing
+    }
+
+    // 2. Handle a pending lab order payment.
     if (orderIdFromUrl) {
-        const pendingOrder = labOrders.find(
-            order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending'
-        );
+        const pendingOrder = labOrders.find(order => order.id === orderIdFromUrl && order.paymentStatus === 'Pending');
         if (pendingOrder) {
             setSelectedPatientId(pendingOrder.patient.id);
             setItems([{
@@ -49,43 +57,25 @@ function BillingPage() {
                 orderId: pendingOrder.id,
             }]);
             setInvoiceType('lab');
-            return; // Exit early as lab order takes precedence
+            return; // Stop further processing
         }
-    }
-
-    if (isNewlyRegistered && patientIdFromUrl) {
-         setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
-         setInvoiceType('registration');
-         return; // Exit early
     }
     
-    // Fallback for when only patientId is selected/changed without specific action
+    // 3. Handle selecting a patient from the dropdown without a specific action.
     if (selectedPatientId) {
-        const patientAppointments = appointments.filter(a => a.patient.id === selectedPatientId);
-        const isWalkInWithoutAppointment = patientAppointments.length === 0;
-
-        // Check if there are unpaid lab orders for this patient
-        const unpaidOrder = labOrders.find(o => o.patient.id === selectedPatientId && o.paymentStatus === 'Pending');
-        if (unpaidOrder) {
-            router.push(`/billing?patientId=${selectedPatientId}&orderId=${unpaidOrder.id}`);
-            return;
-        }
-
-        if(isWalkInWithoutAppointment) {
-            setItems([{ id: "reg-fee", description: "Registration Fee", quantity: 1, price: REGISTRATION_FEE }]);
-            setInvoiceType('registration');
-        } else {
-            setItems([]);
-            setInvoiceType('general');
+        // If a new registration was the entry point, the state is already set, so we don't want to override it.
+        // We only clear items if the user is changing patients in the dropdown.
+        if (selectedPatientId !== patientIdFromUrl || (!isNewlyRegistered && !orderIdFromUrl)) {
+             setItems([]);
+             setInvoiceType('general');
         }
     } else {
-      setItems([]);
-      setInvoiceType('general');
+        // If no patient is selected at all, clear everything.
+        setItems([]);
+        setInvoiceType('general');
     }
 
-  // The dependency array is simplified to prevent re-render loops.
-  // It now primarily reacts to URL changes or direct user selection of a patient.
-  }, [selectedPatientId, patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, appointments, router]);
+  }, [selectedPatientId, patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, router]);
 
 
   const handleAddItem = () => {
@@ -158,7 +148,7 @@ function BillingPage() {
         <CardContent className="space-y-6">
           <div className="w-full max-w-sm">
             <Label htmlFor="patient">Patient</Label>
-            <Select value={selectedPatientId} onValueChange={setSelectedPatientId}>
+            <Select value={selectedPatientId} onValueChange={setSelectedPatientId} disabled={!!isNewlyRegistered || !!orderIdFromUrl}>
               <SelectTrigger>
                 <SelectValue placeholder="Select a patient" />
               </SelectTrigger>
@@ -192,7 +182,7 @@ function BillingPage() {
                 {items.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground py-4">
-                      {selectedPatientId ? "No pending invoices for this patient." : "Select a patient to see pending invoices."}
+                      {selectedPatientId ? "No pending invoices for this patient. You can add items manually." : "Select a patient to begin."}
                     </TableCell>
                   </TableRow>
                 )}

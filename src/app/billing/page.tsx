@@ -75,7 +75,7 @@ function BillingPage() {
         setInvoiceType('general');
     }
 
-  }, [selectedPatientId, patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, router]);
+  }, [selectedPatientId, patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders]);
 
 
   const handleAddItem = () => {
@@ -148,7 +148,15 @@ function BillingPage() {
         <CardContent className="space-y-6">
           <div className="w-full max-w-sm">
             <Label htmlFor="patient">Patient</Label>
-            <Select value={selectedPatientId} onValueChange={setSelectedPatientId} disabled={!!isNewlyRegistered || !!orderIdFromUrl}>
+            <Select 
+                value={selectedPatientId} 
+                onValueChange={(id) => {
+                    // When user manually changes patient, clear URL params by navigating
+                    router.push('/billing'); 
+                    setSelectedPatientId(id);
+                }} 
+                disabled={invoiceType !== 'general'}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select a patient" />
               </SelectTrigger>

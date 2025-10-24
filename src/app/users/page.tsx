@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Badge } from "@/components/ui/badge"
@@ -35,14 +36,34 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { UserRole } from "@/lib/types"
+import { User, UserRole } from "@/lib/types"
 import { withAuth } from "@/hocs/with-auth"
 import React from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/contexts/auth-context"
 
 function UsersPage() {
-  const { users, addUser } = useAuth();
+  const { users, addUser, updateUserStatus, deleteUser } = useAuth();
+  const { toast } = useToast();
+
+  const handleStatusChange = (userId: string, currentStatus: "Active" | "Suspended") => {
+    const newStatus = currentStatus === "Active" ? "Suspended" : "Active";
+    updateUserStatus(userId, newStatus);
+    toast({
+      title: "User Status Updated",
+      description: `User has been ${newStatus.toLowerCase()}.`,
+    });
+  };
+
+  const handleDelete = (userId: string) => {
+    deleteUser(userId);
+    toast({
+      variant: "destructive",
+      title: "User Deleted",
+      description: "The user has been permanently removed.",
+    });
+  };
+
 
   return (
     <div className="space-y-8">
@@ -52,7 +73,7 @@ function UsersPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Users</CardTitle>
+          <CardTitle>Manage Users</CardTitle>
           <CardDescription>Manage all users in the system.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -97,7 +118,7 @@ function UsersPage() {
                         {user.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button aria-haspopup="true" size="icon" variant="ghost">
@@ -108,7 +129,11 @@ function UsersPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Suspend</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleStatusChange(user.id, user.status)}>
+                          {user.status === 'Active' ? 'Deactivate' : 'Activate'}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(user.id)}>Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -122,8 +147,8 @@ function UsersPage() {
   )
 }
 
-function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
-  const roles: UserRole[] = ["Super Admin", "Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
+function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => User }) {
+  const roles: UserRole[] = ["Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
   const { toast } = useToast();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
@@ -132,7 +157,7 @@ function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
 
-    if (!data.name || !data.email || !data.role) {
+    if (!data.name || !data.email || !data.role || !data.phone) {
       toast({
         variant: "destructive",
         title: "Creation Failed",
@@ -144,6 +169,7 @@ function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
     const newUser = onUserAdded({
       name: data.name as string,
       email: data.email as string,
+      phone: data.phone as string,
       role: data.role as UserRole,
       department: data.department as string,
     });
@@ -176,21 +202,27 @@ function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => void }) {
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="name" className="text-right">
-                Name
+                Full Name
               </Label>
-              <Input id="name" name="name" className="col-span-3" placeholder="Full name" />
+              <Input id="name" name="name" className="col-span-3" placeholder="Full name" required />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="phone" className="text-right">
+                Phone Number
+              </Label>
+              <Input id="phone" name="phone" type="tel" className="col-span-3" placeholder="+251 91 123 4567" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="email" className="text-right">
                 Email
               </Label>
-              <Input id="email" name="email" type="email" className="col-span-3" placeholder="user@clinic.com" />
+              <Input id="email" name="email" type="email" className="col-span-3" placeholder="user@clinic.com" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="role" className="text-right">
                 Role
               </Label>
-              <Select name="role">
+              <Select name="role" required>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>

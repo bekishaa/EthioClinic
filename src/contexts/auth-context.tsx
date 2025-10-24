@@ -20,6 +20,8 @@ interface AuthContextType {
   login: (userId: string) => void;
   logout: () => void;
   addUser: (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => User;
+  updateUserStatus: (userId: string, status: User['status']) => void;
+  deleteUser: (userId: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -89,6 +91,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
     };
     setUsers(prevUsers => [...prevUsers, newUser]);
     return newUser;
+  };
+
+  const updateUserStatus = (userId: string, status: User['status']) => {
+    setUsers(prev => prev.map(u => u.id === userId ? { ...u, status } : u));
+  };
+
+  const deleteUser = (userId: string) => {
+    setUsers(prev => prev.filter(u => u.id !== userId));
   };
 
   const addPatient = (patient: Omit<Patient, 'id' | 'patientId'>) => {
@@ -180,7 +190,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   };
 
 
-  const authValue = { currentUser, users, login, logout, addUser };
+  const authValue = { currentUser, users, login, logout, addUser, updateUserStatus, deleteUser };
   const dataValue = { 
     patients, 
     appointments, 

@@ -43,7 +43,7 @@ function AppointmentsPage() {
   const { currentUser } = useAuth();
   
   const isDoctor = currentUser?.role === 'Doctor';
-  const canEdit = currentUser?.role === 'Super Admin' || currentUser?.role === 'Receptionist';
+  const canEdit = currentUser?.role === 'Super Admin' || currentUser?.role === 'Receptionist + Cashier';
 
   const handleStatusChange = (appointmentId: string, newStatus: Appointment['status']) => {
     updateAppointmentStatus(appointmentId, newStatus);
@@ -360,7 +360,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
   );
 }
 
-export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist", "Doctor"]);
+export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
 
     
 

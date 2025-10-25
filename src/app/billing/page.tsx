@@ -302,6 +302,6 @@ function BillingPage() {
   );
 }
 
-export default withAuth(BillingPage, ["Super Admin", "Receptionist"]);
+export default withAuth(BillingPage, ["Super Admin", "Receptionist + Cashier"]);
 
     

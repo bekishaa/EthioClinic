@@ -11,7 +11,7 @@ const createAppointmentTime = (hour: number, minute: number) => {
 
 export const users: User[] = [
   { id: "1", name: "Dr. Almaz ", email: "almaz@clinic.com", role: "Doctor", department: "Cardiology", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704d" },
-  { id: "2", name: "Abebe Kassahun", email: "abebe@clinic.com", role: "Receptionist", department: "Front Desk", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704e" },
+  { id: "2", name: "Abebe Kassahun", email: "abebe@clinic.com", role: "Receptionist + Cashier", department: "Front Desk", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704e" },
   { id: "3", name: "Sara Tadesse", email: "sara@clinic.com", role: "Lab Tech", department: "Laboratory", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704f" },
   { id: "4", name: "Yonas Berhanu", email: "yonas@clinic.com", role: "Stock Manager", department: "Pharmacy", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704a" },
   { id: "5", name: "Admin User", email: "admin@clinic.com", role: "Super Admin", department: "System", status: "Active", avatarUrl: "https://i.pravatar.cc/150?u=a042581f4e29026704b" },

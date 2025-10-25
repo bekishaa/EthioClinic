@@ -49,7 +49,7 @@ type NavLink = {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
+  group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk / Cashier' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
   roles: UserRole[];
 };
 
@@ -60,7 +60,7 @@ const navLinks: NavLink[] = [
     icon: <LayoutDashboard />,
     label: 'Dashboard',
     group: 'Dashboard',
-    roles: ['Super Admin', 'Doctor', 'Receptionist', 'Lab Tech', 'Stock Manager'],
+    roles: ['Super Admin', 'Doctor', 'Receptionist + Cashier', 'Lab Tech', 'Stock Manager'],
   },
   // Doctor's Workbench
   {
@@ -111,36 +111,36 @@ const navLinks: NavLink[] = [
     href: '/patients',
     icon: <Users />,
     label: 'Patient Registration',
-    group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
   },
   {
     href: '/appointments',
     icon: <Calendar />,
     label: 'Appointment Management',
-    group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
   },
   {
     href: '/billing',
     icon: <DollarSign />,
     label: 'Billing & Payment Processing',
-    group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
   },
   {
     href: '/queue-management',
     icon: <Users />,
     label: 'Patient Queue Handling',
-    group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
   },
   {
     href: '/receptionist-reports',
     icon: <FileBarChart />,
     label: 'Daily Reports',
-    group: 'Front Desk',
-    roles: ['Receptionist', 'Super Admin'],
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
   },
 
   // Laboratory
@@ -292,7 +292,7 @@ export function AppSidebar() {
 
   const roleSpecificGroups: Record<UserRole, NavLink['group'][]> = {
     'Doctor': ["Dashboard", "Doctor's Workbench"],
-    'Receptionist': ["Dashboard", 'Front Desk'],
+    'Receptionist + Cashier': ["Dashboard", 'Front Desk / Cashier'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
     'Super Admin': ["Dashboard", 'Core Responsibilities', 'Advanced Access'],

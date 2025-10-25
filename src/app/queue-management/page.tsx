@@ -32,6 +32,6 @@ function QueueManagementPage() {
     );
 }
 
-export default withAuth(QueueManagementPage, ["Super Admin", "Receptionist"]);
+export default withAuth(QueueManagementPage, ["Super Admin", "Receptionist + Cashier"]);
 
     

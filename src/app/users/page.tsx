@@ -148,7 +148,7 @@ function UsersPage() {
 }
 
 function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => User }) {
-  const roles: UserRole[] = ["Doctor", "Receptionist", "Lab Tech", "Stock Manager"];
+  const roles: UserRole[] = ["Doctor", "Receptionist + Cashier", "Lab Tech", "Stock Manager"];
   const { toast } = useToast();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 

@@ -264,3 +264,5 @@ function PatientSearchCombobox({ patients, onSelect }: { patients: Patient[], on
 }
 
 export default withAuth(PatientRegistrationPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    

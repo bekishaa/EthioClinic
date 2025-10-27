@@ -88,3 +88,5 @@ function ReceptionistReportsPage() {
 }
 
 export default withAuth(ReceptionistReportsPage, ["Super Admin", "Receptionist + Cashier"]);
+
+    

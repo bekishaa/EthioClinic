@@ -21,6 +21,7 @@ export type Patient = {
   gender?: string;
   phone?: string;
   address?: string;
+  lastVisit?: string; // ISO date string
 };
 
 export type Doctor = {

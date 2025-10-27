@@ -6,7 +6,7 @@ import { format, differenceInYears } from "date-fns"
 import { useAuth, useData } from "@/contexts/auth-context"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -28,7 +28,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar as CalendarIcon, PlusCircle, User } from "lucide-react"
+import { Calendar as CalendarIcon, PlusCircle, User, FileClock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { withAuth } from "@/hocs/with-auth"
@@ -36,6 +36,8 @@ import type { Patient, Doctor, Appointment } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { ScrollArea } from "@/components/ui/scroll-area"
+
 
 function AppointmentsPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date())
@@ -69,7 +71,7 @@ function AppointmentsPage() {
   };
 
 
-  const filteredAppointments = appointments.filter(app => date && format(date, "yyyy-MM-dd") === format(new Date(app.time), "yyyy-MM-dd"));
+  const filteredAppointments = appointments.filter(app => date && format(new Date(app.time), "yyyy-MM-dd") === format(date, "yyyy-MM-dd"));
 
   return (
     <div className="space-y-8">
@@ -141,7 +143,7 @@ function AppointmentsPage() {
                             </SelectTrigger>
                             <SelectContent>
                                 {canEdit && <SelectItem value="Scheduled">Scheduled</SelectItem>}
-                                {canEdit && <SelectItem value="Waiting">Waiting for Doctor</SelectItem>}
+                                {canEdit && <SelectItem value="Waiting">Waiting</SelectItem>}
                                 <SelectItem value="In Consultation">In Consultation</SelectItem>
                                 <SelectItem value="Completed">Completed</SelectItem>
                                 {canEdit && <SelectItem value="Cancelled">Cancelled</SelectItem>}
@@ -310,15 +312,19 @@ function NewAppointmentDialog() {
 }
 
 function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
+  const { appointments } = useData();
+
   const getAge = (dob: string | undefined) => {
     if (!dob) return "N/A";
     return differenceInYears(new Date(), new Date(dob));
   };
+  
+  const patientHistory = appointments.filter(app => app.patient.id === patient.id).sort((a,b) => b.time.getTime() - a.time.getTime());
 
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-4">
              <Avatar className="w-16 h-16">
@@ -330,7 +336,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
             </div>
           </DialogTitle>
         </DialogHeader>
-        <div className="py-4 space-y-4">
+        <div className="py-4 space-y-6">
             <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                     <p className="font-medium text-muted-foreground">Age</p>
@@ -349,6 +355,25 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <p>{patient.address || "N/A"}</p>
                 </div>
             </div>
+             <Separator />
+            <div>
+              <h3 className="font-semibold mb-3 flex items-center gap-2"><FileClock className="w-5 h-5"/> Visit History</h3>
+              <ScrollArea className="h-48">
+                {patientHistory.length > 0 ? (
+                  <div className="space-y-4 pr-4">
+                    {patientHistory.map(app => (
+                       <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
+                         <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
+                         <p className="text-muted-foreground">Doctor: {app.doctor.name}</p>
+                         <p className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></p>
+                       </div>
+                    ))}
+                  </div>
+                ) : (
+                   <p className="text-sm text-muted-foreground text-center py-4">No visit history found.</p>
+                )}
+              </ScrollArea>
+            </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
@@ -361,7 +386,3 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 }
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
-
-    
-
-    

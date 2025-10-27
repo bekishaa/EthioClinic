@@ -107,6 +107,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       ...patient,
       id: newId,
       patientId: `P${(patients.length + 1).toString().padStart(3, '0')}`,
+      lastVisit: new Date().toISOString(), // Set last visit on creation
     };
     setPatients(prev => [...prev, newPatient]);
     return newPatient;
@@ -120,6 +121,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
         id: newId,
         status: initialStatus,
     };
+    
+    // Update patient's last visit date
+    setPatients(prev => prev.map(p => 
+      p.id === appointment.patient.id 
+      ? { ...p, lastVisit: newAppointment.time.toISOString() } 
+      : p
+    ));
+
     setAppointments(prev => [...prev, newAppointment].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()));
     return newAppointment;
   };

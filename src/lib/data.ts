@@ -18,10 +18,10 @@ export const users: User[] = [
 ];
 
 export let patients: Patient[] = [
-    { id: "1", name: "Abebe Kebede", patientId: "P001", dob: "1988-05-20", gender: "Male" },
-    { id: "2", name: "Bruk Lemma", patientId: "P002", dob: "1995-11-10", gender: "Male" },
-    { id: "3", name: "Chaltu Girma", patientId: "P003", dob: "1992-02-15", gender: "Female" },
-    { id: "4", name: "Dawit Hailu", patientId: "P004", dob: "2001-09-30", gender: "Male" },
+    { id: "1", name: "Abebe Kebede", patientId: "P001", dob: "1988-05-20", gender: "Male", lastVisit: new Date('2024-05-10').toISOString() },
+    { id: "2", name: "Bruk Lemma", patientId: "P002", dob: "1995-11-10", gender: "Male", lastVisit: new Date('2024-03-15').toISOString() },
+    { id: "3", name: "Chaltu Girma", patientId: "P003", dob: "1992-02-15", gender: "Female", lastVisit: new Date().toISOString() },
+    { id: "4", name: "Dawit Hailu", patientId: "P004", dob: "2001-09-30", gender: "Male", lastVisit: new Date('2023-01-20').toISOString() },
 ];
 
 export let doctors: Doctor[] = [

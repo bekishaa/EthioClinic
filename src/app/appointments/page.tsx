@@ -28,7 +28,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar as CalendarIcon, PlusCircle, User, FileClock } from "lucide-react"
+import { Calendar as CalendarIcon, PlusCircle, User, FileClock, DollarSign, FlaskConical } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { withAuth } from "@/hocs/with-auth"

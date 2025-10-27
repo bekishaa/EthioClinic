@@ -59,6 +59,10 @@ function BillingPage() {
         // If there are no specific URL params, or the user changes patient, reset to general
         if(patientIdFromUrl && !orderIdFromUrl && !isNewlyRegistered){
             setSelectedPatientId(patientIdFromUrl);
+        } else if (!patientIdFromUrl && !orderIdFromUrl) {
+            setSelectedPatientId('');
+            setItems([]);
+            setInvoiceType('general');
         }
     }
   }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, patients]);
@@ -74,9 +78,19 @@ function BillingPage() {
     setItems(items.filter(item => item.id !== id));
   };
   
-  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'orderId'>, value: string | number) => {
+  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'orderId'>, value: string) => {
     if (invoiceType !== 'general') return;
-    setItems(items.map(item => item.id === id ? { ...item, [field]: value } : item));
+
+    setItems(items.map(item => {
+        if (item.id === id) {
+            if (field === 'quantity' || field === 'price') {
+                const numericValue = field === 'quantity' ? parseInt(value, 10) : parseFloat(value);
+                return { ...item, [field]: isNaN(numericValue) ? 0 : numericValue };
+            }
+            return { ...item, [field]: value };
+        }
+        return item;
+    }));
   };
 
   const subtotal = items.reduce((acc, item) => acc + item.quantity * item.price, 0);
@@ -215,7 +229,7 @@ function BillingPage() {
                       <Input 
                         type="number" 
                         value={item.quantity} 
-                        onChange={(e) => handleItemChange(item.id, 'quantity', parseInt(e.target.value))}
+                        onChange={(e) => handleItemChange(item.id, 'quantity', e.target.value)}
                         className="w-20"
                         min="1"
                         readOnly={invoiceType !== 'general'}
@@ -225,7 +239,7 @@ function BillingPage() {
                        <Input 
                         type="number" 
                         value={item.price} 
-                        onChange={(e) => handleItemChange(item.id, 'price', parseFloat(e.target.value))}
+                        onChange={(e) => handleItemChange(item.id, 'price', e.target.value)}
                         className="w-24"
                         min="0"
                         readOnly={invoiceType !== 'general'}
@@ -304,4 +318,5 @@ function BillingPage() {
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist + Cashier"]);
 
+    
     

@@ -13,26 +13,55 @@ import {
 } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { UserSwitcher } from "@/components/user-switcher";
-import { useAuth } from "@/contexts/auth-context";
-
-const weeklyRevenue = [
-  { day: "Mon", revenue: 1250 },
-  { day: "Tue", revenue: 1800 },
-  { day: "Wed", revenue: 1500 },
-  { day: "Thu", revenue: 2200 },
-  { day: "Fri", revenue: 2500 },
-  { day: "Sat", revenue: 3000 },
-  { day: "Sun", revenue: 900 },
-];
-
-const chartConfig = {
-  revenue: {
-    label: "Revenue",
-    color: "hsl(var(--primary))",
-  },
-};
+import { useAuth, useData } from "@/contexts/auth-context";
+import { format, isSameDay, isSameMonth, isSameWeek, startOfDay, subDays } from "date-fns";
 
 function GeneralDashboard() {
+  const { appointments, patients, labOrders } = useData();
+
+  const today = startOfDay(new Date());
+
+  const appointmentsToday = appointments.filter(app => isSameDay(new Date(app.time), today));
+  const scheduledToday = appointmentsToday.filter(app => app.status === 'Scheduled').length;
+
+  const newPatientsToday = patients.filter(p => p.lastVisit && isSameDay(new Date(p.lastVisit), today) && p.patientId.startsWith('P')).length;
+  
+  const todaysRevenue = 
+    labOrders
+      .filter(o => o.paymentStatus === 'Paid' && isSameDay(new Date(o.orderDate), today))
+      .reduce((sum, o) => sum + o.totalPrice, 0)
+    +
+    appointments
+      .filter(a => a.status === 'Completed' && isSameDay(new Date(a.time), today))
+      .reduce((sum, a) => sum + (a.type === 'Walk-in' ? 15 : 100), 0);
+
+  // For weekly revenue chart
+  const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
+  const weeklyRevenueData = last7Days.map(day => {
+    const dayRevenue = 
+      labOrders
+        .filter(o => o.paymentStatus === 'Paid' && isSameDay(new Date(o.orderDate), day))
+        .reduce((sum, o) => sum + o.totalPrice, 0)
+      +
+      appointments
+        .filter(a => a.status === 'Completed' && isSameDay(new Date(a.time), day))
+        .reduce((sum, a) => sum + (a.type === 'Walk-in' ? 15 : 100), 0);
+    return { day: format(day, "E"), revenue: dayRevenue };
+  });
+
+  const chartConfig = {
+    revenue: {
+      label: "Revenue",
+      color: "hsl(var(--primary))",
+    },
+  };
+
+  const recentActivities = [
+    ...appointments.slice(0, 2).map(a => ({ type: 'appointment', data: a, date: new Date(a.time) })),
+    ...labOrders.slice(0, 2).map(o => ({ type: 'lab', data: o, date: new Date(o.orderDate) })),
+  ].sort((a, b) => b.date.getTime() - a.date.getTime());
+
+
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -44,35 +73,35 @@ function GeneralDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">ETB 4,205</div>
+            <div className="text-2xl font-bold">ETB {todaysRevenue.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              +15.2% from last day
+              Updated in real-time
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              New Patients
+              New Patients Today
             </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+23</div>
+            <div className="text-2xl font-bold">+{newPatientsToday}</div>
             <p className="text-xs text-muted-foreground">
-              +180.1% from last month
+              Registered today
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments</CardTitle>
+            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">37</div>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
             <p className="text-xs text-muted-foreground">
-              5 scheduled for today
+              {scheduledToday} scheduled
             </p>
           </CardContent>
         </Card>
@@ -98,7 +127,7 @@ function GeneralDashboard() {
           <CardContent className="pl-2">
             <ChartContainer config={chartConfig} className="h-[300px] w-full">
               <ResponsiveContainer>
-                <BarChart data={weeklyRevenue} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                <BarChart data={weeklyRevenueData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
                   <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
                   <Tooltip
@@ -116,42 +145,38 @@ function GeneralDashboard() {
             <CardTitle className="font-headline">Recent Activity</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <Users className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>New patient <span className="font-semibold">Abebe Kebede</span> was registered.</p>
-                <p className="text-xs text-muted-foreground">5 minutes ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <DollarSign className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Payment of <span className="font-semibold">ETB 50.00</span> received from <span className="font-semibold">Sara T.</span></p>
-                <p className="text-xs text-muted-foreground">15 minutes ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <ScrollText className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Dr. Almaz prescribed <span className="font-semibold">Amoxicillin</span> for a patient.</p>
-                <p className="text-xs text-muted-foreground">1 hour ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <FlaskConical className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Lab results for <span className="font-semibold">John Doe</span> are ready.</p>
-                <p className="text-xs text-muted-foreground">2 hours ago</p>
-              </div>
-            </div>
+            {recentActivities.map((activity, index) => {
+              if (activity.type === 'appointment') {
+                const app = activity.data as any;
+                return (
+                  <div key={`act-app-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>Appointment for <span className="font-semibold">{app.patient.name}</span> with Dr. {app.doctor.name}.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(app.time), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              if (activity.type === 'lab') {
+                const order = activity.data as any;
+                return (
+                  <div key={`act-lab-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <FlaskConical className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>Lab order created for <span className="font-semibold">{order.patient.name}</span> by Dr. {order.doctor.name}.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(order.orderDate), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              return null;
+            })}
+             {recentActivities.length === 0 && <p className="text-sm text-muted-foreground">No recent activity.</p>}
           </CardContent>
         </Card>
       </div>
@@ -160,6 +185,60 @@ function GeneralDashboard() {
 }
 
 function ReceptionistDashboard() {
+  const { appointments, patients, labOrders } = useData();
+
+  const today = startOfDay(new Date());
+
+  const appointmentsToday = appointments.filter(app => isSameDay(new Date(app.time), today));
+  const scheduledToday = appointmentsToday.filter(app => app.status === 'Scheduled').length;
+  
+  const getRevenueForPeriod = (startDate: Date, endDate: Date) => {
+    return (
+      labOrders
+        .filter(o => o.paymentStatus === 'Paid' && new Date(o.orderDate) >= startDate && new Date(o.orderDate) <= endDate)
+        .reduce((sum, o) => sum + o.totalPrice, 0)
+      +
+      appointments
+        .filter(a => a.status === 'Completed' && new Date(a.time) >= startDate && new Date(a.time) <= endDate)
+        .reduce((sum, a) => sum + (a.type === 'Walk-in' ? 15 : 100), 0)
+    );
+  };
+
+  const todaysRevenue = getRevenueForPeriod(today, new Date());
+  const weeklyRevenue = getRevenueForPeriod(subDays(today, 6), new Date());
+  const monthlyRevenue = getRevenueForPeriod(subDays(today, 29), new Date());
+
+  const getNewPatientsForPeriod = (startDate: Date, endDate: Date) => {
+     return patients.filter(p => {
+        const registrationDate = p.lastVisit ? new Date(p.lastVisit) : null;
+        return registrationDate && registrationDate >= startDate && registrationDate <= endDate;
+     }).length;
+  };
+  
+  const newPatientsToday = getNewPatientsForPeriod(today, new Date());
+  const newPatientsWeekly = getNewPatientsForPeriod(subDays(today, 6), new Date());
+  const newPatientsMonthly = getNewPatientsForPeriod(subDays(today, 29), new Date());
+
+  // For weekly revenue chart
+  const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
+  const weeklyRevenueData = last7Days.map(day => {
+    const dayRevenue = getRevenueForPeriod(day, startOfDay(day)); // Check for the whole day
+    return { day: format(day, "E"), revenue: dayRevenue };
+  });
+
+  const chartConfig = {
+    revenue: {
+      label: "Revenue",
+      color: "hsl(var(--primary))",
+    },
+  };
+
+  const recentActivities = [
+    ...appointments.slice(0, 2).map(a => ({ type: 'appointment', data: a, date: new Date(a.time) })),
+    ...labOrders.filter(o => o.paymentStatus === 'Paid').slice(0, 2).map(o => ({ type: 'payment', data: o, date: new Date(o.orderDate) })),
+  ].sort((a, b) => b.date.getTime() - a.date.getTime());
+
+
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -169,8 +248,8 @@ function ReceptionistDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">ETB 4,205</div>
-            <p className="text-xs text-muted-foreground">+15.2% from yesterday</p>
+            <div className="text-2xl font-bold">ETB {todaysRevenue.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">From paid invoices</p>
           </CardContent>
         </Card>
         <Card>
@@ -179,8 +258,8 @@ function ReceptionistDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">ETB 18,550</div>
-            <p className="text-xs text-muted-foreground">+8.1% from last week</p>
+            <div className="text-2xl font-bold">ETB {weeklyRevenue.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">Last 7 days</p>
           </CardContent>
         </Card>
         <Card>
@@ -189,8 +268,8 @@ function ReceptionistDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">ETB 75,980</div>
-            <p className="text-xs text-muted-foreground">+22.3% from last month</p>
+            <div className="text-2xl font-bold">ETB {monthlyRevenue.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">Last 30 days</p>
           </CardContent>
         </Card>
         <Card>
@@ -199,7 +278,7 @@ function ReceptionistDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+23</div>
+            <div className="text-2xl font-bold">+{newPatientsToday}</div>
             <p className="text-xs text-muted-foreground">Registered today</p>
           </CardContent>
         </Card>
@@ -209,7 +288,7 @@ function ReceptionistDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+98</div>
+            <div className="text-2xl font-bold">+{newPatientsWeekly}</div>
             <p className="text-xs text-muted-foreground">This week</p>
           </CardContent>
         </Card>
@@ -219,19 +298,19 @@ function ReceptionistDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+315</div>
+            <div className="text-2xl font-bold">+{newPatientsMonthly}</div>
             <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
          <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments</CardTitle>
+            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">37</div>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
             <p className="text-xs text-muted-foreground">
-              5 scheduled for today
+              {scheduledToday} scheduled
             </p>
           </CardContent>
         </Card>
@@ -244,7 +323,7 @@ function ReceptionistDashboard() {
           <CardContent className="pl-2">
             <ChartContainer config={chartConfig} className="h-[300px] w-full">
               <ResponsiveContainer>
-                <BarChart data={weeklyRevenue} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                <BarChart data={weeklyRevenueData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
                   <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
                   <Tooltip
@@ -262,42 +341,38 @@ function ReceptionistDashboard() {
             <CardTitle className="font-headline">Recent Activity</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <Users className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>New patient <span className="font-semibold">Abebe Kebede</span> was registered.</p>
-                <p className="text-xs text-muted-foreground">5 minutes ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <DollarSign className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Payment of <span className="font-semibold">ETB 50.00</span> received from <span className="font-semibold">Sara T.</span></p>
-                <p className="text-xs text-muted-foreground">15 minutes ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <ScrollText className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Dr. Almaz prescribed <span className="font-semibold">Amoxicillin</span> for a patient.</p>
-                <p className="text-xs text-muted-foreground">1 hour ago</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="p-2 bg-muted rounded-full">
-                <FlaskConical className="h-4 w-4" />
-              </div>
-              <div className="text-sm">
-                <p>Lab results for <span className="font-semibold">John Doe</span> are ready.</p>
-                <p className="text-xs text-muted-foreground">2 hours ago</p>
-              </div>
-            </div>
+             {recentActivities.map((activity, index) => {
+              if (activity.type === 'appointment') {
+                const app = activity.data as any;
+                return (
+                  <div key={`act-app-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>New appointment for <span className="font-semibold">{app.patient.name}</span>.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(app.time), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              if (activity.type === 'payment') {
+                const order = activity.data as any;
+                return (
+                  <div key={`act-pay-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <DollarSign className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>Payment of <span className="font-semibold">ETB {order.totalPrice.toFixed(2)}</span> received from <span className="font-semibold">{order.patient.name}</span>.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(order.orderDate), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              return null;
+            })}
+            {recentActivities.length === 0 && <p className="text-sm text-muted-foreground">No recent activity.</p>}
           </CardContent>
         </Card>
       </div>

@@ -156,19 +156,6 @@ function PatientRegistrationPage() {
 
           {mode === 'new' && (
             <form className="space-y-8" onSubmit={handleSubmit}>
-              <div className="flex items-center space-x-6">
-                  <div className="shrink-0">
-                      <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center">
-                        <User className="w-12 h-12 text-muted-foreground" />
-                      </div>
-                  </div>
-                  <div className="flex-1 space-y-1">
-                      <Label htmlFor="picture">Patient Photo</Label>
-                      <Input id="picture" name="picture" type="file" />
-                      <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB</p>
-                  </div>
-              </div>
-              
               <Separator />
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

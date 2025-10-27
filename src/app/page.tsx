@@ -14,7 +14,7 @@ import {
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { UserSwitcher } from "@/components/user-switcher";
 import { useAuth, useData } from "@/contexts/auth-context";
-import { format, isSameDay, isSameMonth, isSameWeek, startOfDay, subDays } from "date-fns";
+import { format, isSameDay, isSameMonth, isSameWeek, startOfDay, subDays, startOfWeek, startOfMonth } from "date-fns";
 
 function GeneralDashboard() {
   const { appointments, patients, labOrders } = useData();
@@ -206,29 +206,28 @@ function ReceptionistDashboard() {
 
   const todaysRevenue = getRevenueForPeriod(today, new Date());
   const weeklyRevenue = getRevenueForPeriod(subDays(today, 6), new Date());
-  
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const monthlyRevenue = getRevenueForPeriod(startOfMonth, new Date());
+  const monthStart = startOfMonth(today);
+  const monthlyRevenue = getRevenueForPeriod(monthStart, new Date());
 
   const getNewPatientsForPeriod = (startDate: Date, endDate: Date) => {
      return patients.filter(p => {
         const registrationDate = p.lastVisit ? new Date(p.lastVisit) : null;
-        // Assuming new registration if lastVisit is within the period
+        // This logic assumes a new patient is one whose first visit (lastVisit) is within the period.
+        // This might need refinement depending on the exact definition of "new patient".
         return registrationDate && registrationDate >= startDate && registrationDate <= endDate;
      }).length;
   };
   
   const newPatientsToday = getNewPatientsForPeriod(today, new Date());
-
-  const startOfWeek = new Date(today);
-  startOfWeek.setDate(today.getDate() - today.getDay());
-  const newPatientsWeekly = getNewPatientsForPeriod(startOfWeek, new Date());
-  const newPatientsMonthly = getNewPatientsForPeriod(startOfMonth, new Date());
+  const weekStart = startOfWeek(today);
+  const newPatientsWeekly = getNewPatientsForPeriod(weekStart, new Date());
+  const newPatientsMonthly = getNewPatientsForPeriod(monthStart, new Date());
 
   // For weekly revenue chart
   const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
   const weeklyRevenueData = last7Days.map(day => {
-    const dayRevenue = getRevenueForPeriod(startOfDay(day), new Date(day.getTime() + 24 * 60 * 60 * 1000 -1)); 
+    const dayEnd = new Date(day.getTime() + 24 * 60 * 60 * 1000 - 1);
+    const dayRevenue = getRevenueForPeriod(startOfDay(day), dayEnd); 
     return { day: format(day, "E"), revenue: dayRevenue };
   });
 
@@ -278,6 +277,18 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">Since start of month</p>
           </CardContent>
         </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {scheduledToday} scheduled
+            </p>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's New Patients</CardTitle>
@@ -308,18 +319,7 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
-            <p className="text-xs text-muted-foreground">
-              {scheduledToday} scheduled
-            </p>
-          </CardContent>
-        </Card>
+       
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 mt-4">
         <Card className="col-span-4">

@@ -193,7 +193,7 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">+22.3% from last month</p>
           </CardContent>
         </Card>
-         <Card>
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's New Patients</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -234,28 +234,6 @@ function ReceptionistDashboard() {
               5 scheduled for today
             </p>
           </CardContent>
-        </Card>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-full">
-            <CardHeader>
-                <CardTitle className="font-headline">Weekly Revenue Breakdown</CardTitle>
-            </CardHeader>
-            <CardContent className="pl-2">
-                <ChartContainer config={chartConfig} className="h-[300px] w-full">
-                <ResponsiveContainer>
-                    <BarChart data={weeklyRevenue} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                    <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                    <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
-                    <Tooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                    />
-                    <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
-                    </BarChart>
-                </ResponsiveContainer>
-                </ChartContainer>
-            </CardContent>
         </Card>
       </div>
     </>

@@ -206,23 +206,29 @@ function ReceptionistDashboard() {
 
   const todaysRevenue = getRevenueForPeriod(today, new Date());
   const weeklyRevenue = getRevenueForPeriod(subDays(today, 6), new Date());
-  const monthlyRevenue = getRevenueForPeriod(subDays(today, 29), new Date());
+  
+  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const monthlyRevenue = getRevenueForPeriod(startOfMonth, new Date());
 
   const getNewPatientsForPeriod = (startDate: Date, endDate: Date) => {
      return patients.filter(p => {
         const registrationDate = p.lastVisit ? new Date(p.lastVisit) : null;
+        // Assuming new registration if lastVisit is within the period
         return registrationDate && registrationDate >= startDate && registrationDate <= endDate;
      }).length;
   };
   
   const newPatientsToday = getNewPatientsForPeriod(today, new Date());
-  const newPatientsWeekly = getNewPatientsForPeriod(subDays(today, 6), new Date());
-  const newPatientsMonthly = getNewPatientsForPeriod(subDays(today, 29), new Date());
+
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay());
+  const newPatientsWeekly = getNewPatientsForPeriod(startOfWeek, new Date());
+  const newPatientsMonthly = getNewPatientsForPeriod(startOfMonth, new Date());
 
   // For weekly revenue chart
   const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
   const weeklyRevenueData = last7Days.map(day => {
-    const dayRevenue = getRevenueForPeriod(day, startOfDay(day)); // Check for the whole day
+    const dayRevenue = getRevenueForPeriod(startOfDay(day), new Date(day.getTime() + 24 * 60 * 60 * 1000 -1)); 
     return { day: format(day, "E"), revenue: dayRevenue };
   });
 
@@ -269,7 +275,7 @@ function ReceptionistDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">ETB {monthlyRevenue.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">Last 30 days</p>
+            <p className="text-xs text-muted-foreground">Since start of month</p>
           </CardContent>
         </Card>
         <Card>

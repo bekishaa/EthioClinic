@@ -313,19 +313,30 @@ function NewAppointmentDialog() {
 }
 
 function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
-  const { appointments } = useData();
-
+  const { appointments, labOrders } = useData();
+  const { currentUser } = useAuth();
+  
   const getAge = (age: number | undefined) => {
     if (!age) return "N/A";
     return age;
   };
   
-  const patientHistory = appointments.filter(app => app.patient.id === patient.id).sort((a,b) => b.time.getTime() - a.time.getTime());
+  const patientAppointments = appointments.filter(app => app.patient.id === patient.id).sort((a,b) => b.time.getTime() - a.time.getTime());
+  const patientLabOrders = labOrders.filter(order => order.patient.id === patient.id).sort((a,b) => b.orderDate.getTime() - a.orderDate.getTime());
+
+  const canViewFinancials = currentUser?.role === 'Super Admin' || currentUser?.role === 'Receptionist + Cashier';
+  const canViewClinical = currentUser?.role === 'Super Admin' || currentUser?.role === 'Doctor';
+
+  const allTransactions = [
+      ...patientAppointments.map(a => ({ type: 'Appointment', date: a.time, description: `Consultation with ${a.doctor.name}`, amount: a.type === 'Walk-in' ? 15 : 100, status: a.status })),
+      ...patientLabOrders.map(o => ({ type: 'Lab Order', date: o.orderDate, description: `Order: ${o.tests.map(t => t.name).join(', ')}`, amount: o.totalPrice, status: o.paymentStatus }))
+  ].sort((a,b) => b.date.getTime() - a.date.getTime());
+
 
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-4">
              <Avatar className="w-16 h-16">
@@ -337,7 +348,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
             </div>
           </DialogTitle>
         </DialogHeader>
-        <div className="py-4 space-y-6">
+        <div className="py-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
             <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                     <p className="font-medium text-muted-foreground">Age</p>
@@ -357,24 +368,75 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                 </div>
             </div>
              <Separator />
-            <div>
-              <h3 className="font-semibold mb-3 flex items-center gap-2"><FileClock className="w-5 h-5"/> Visit History</h3>
-              <ScrollArea className="h-48">
-                {patientHistory.length > 0 ? (
-                  <div className="space-y-4 pr-4">
-                    {patientHistory.map(app => (
-                       <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                         <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
-                         <p className="text-muted-foreground">Doctor: {app.doctor.name}</p>
-                         <p className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></p>
-                       </div>
-                    ))}
-                  </div>
-                ) : (
-                   <p className="text-sm text-muted-foreground text-center py-4">No visit history found.</p>
-                )}
-              </ScrollArea>
-            </div>
+
+             {canViewClinical && (
+                <div className="space-y-4">
+                    <h3 className="font-semibold mb-3 flex items-center gap-2"><FileClock className="w-5 h-5"/> Visit History</h3>
+                    {patientAppointments.length > 0 ? (
+                    <div className="space-y-2">
+                        {patientAppointments.map(app => (
+                        <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
+                            <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
+                            <p className="text-muted-foreground">Doctor: {app.doctor.name}</p>
+                            <p className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></p>
+                        </div>
+                        ))}
+                    </div>
+                    ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">No visit history found.</p>
+                    )}
+                </div>
+             )}
+
+             {canViewClinical && (
+                <div className="space-y-4">
+                    <h3 className="font-semibold mb-3 flex items-center gap-2"><FlaskConical className="w-5 h-5"/> Lab History</h3>
+                    {patientLabOrders.length > 0 ? (
+                    <div className="space-y-2">
+                        {patientLabOrders.map(order => (
+                        <div key={order.id} className="text-sm p-3 bg-muted rounded-md">
+                            <p className="font-semibold">{format(new Date(order.orderDate), "PPP")}</p>
+                             <p className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</p>
+                            <p className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></p>
+                        </div>
+                        ))}
+                    </div>
+                    ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">No lab history found.</p>
+                    )}
+                </div>
+             )}
+
+             {canViewFinancials && (
+                <div className="space-y-4">
+                    <h3 className="font-semibold mb-3 flex items-center gap-2"><DollarSign className="w-5 h-5"/> Financial History</h3>
+                    {allTransactions.length > 0 ? (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Description</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead className="text-right">Amount</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {allTransactions.map((trx, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell>{format(new Date(trx.date), "PPP")}</TableCell>
+                                        <TableCell>{trx.description}</TableCell>
+                                        <TableCell><Badge variant={trx.status === 'Paid' || trx.status === 'Completed' ? 'default' : 'outline'}>{trx.status}</Badge></TableCell>
+                                        <TableCell className="text-right font-mono">ETB {trx.amount.toFixed(2)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    ) : (
+                         <p className="text-sm text-muted-foreground text-center py-4">No transactions found.</p>
+                    )}
+                </div>
+             )}
+            
         </div>
         <DialogFooter>
           <DialogClose asChild>
@@ -385,5 +447,6 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
     </Dialog>
   );
 }
+
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);

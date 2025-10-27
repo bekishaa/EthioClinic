@@ -72,6 +72,13 @@ const navLinks: NavLink[] = [
     roles: ['Doctor', 'Super Admin'],
   },
   {
+    href: '/patient-list',
+    icon: <List />,
+    label: 'Patient List',
+    group: "Doctor's Workbench",
+    roles: ['Doctor', 'Super Admin'],
+  },
+  {
     href: '/clinical-documentation',
     icon: <ClipboardPlus />,
     label: 'Clinical Documentation',

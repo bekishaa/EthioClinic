@@ -39,6 +39,7 @@ import {
   Send,
   FileHeart,
   Tag,
+  List,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -111,6 +112,13 @@ const navLinks: NavLink[] = [
     href: '/patients',
     icon: <Users />,
     label: 'Patient Registration',
+    group: 'Front Desk / Cashier',
+    roles: ['Receptionist + Cashier', 'Super Admin'],
+  },
+  {
+    href: '/patient-list',
+    icon: <List />,
+    label: 'Patient List',
     group: 'Front Desk / Cashier',
     roles: ['Receptionist + Cashier', 'Super Admin'],
   },
@@ -295,7 +303,7 @@ export function AppSidebar() {
     'Receptionist + Cashier': ["Dashboard", 'Front Desk / Cashier'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", 'Core Responsibilities', 'Advanced Access'],
+    'Super Admin': ["Dashboard", "Doctor's Workbench", 'Front Desk / Cashier', 'Laboratory', 'Management', 'Core Responsibilities', 'Advanced Access'],
   };
   
   const accessibleGroups = roleSpecificGroups[currentUser.role] || [];

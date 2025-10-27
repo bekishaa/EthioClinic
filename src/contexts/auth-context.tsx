@@ -34,7 +34,7 @@ interface DataContextType {
   doctors: Doctor[];
   purchaseOrders: PurchaseOrder[];
   labTestCategories: typeof initialLabTestCategories;
-  addPatient: (patient: Omit<Patient, 'id' | 'patientId'> & {dob?: string, gender?: string}) => Patient;
+  addPatient: (patient: Omit<Patient, 'id' | 'patientId'>) => Patient;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
   updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;

@@ -17,7 +17,7 @@ export type Patient = {
   id: string;
   name: string;
   patientId: string;
-  dob?: string;
+  age?: number;
   gender?: string;
   phone?: string;
   address?: string;

@@ -39,7 +39,6 @@ import type { Patient } from "@/lib/types"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 
 function PatientRegistrationPage() {
-  const [date, setDate] = React.useState<Date>()
   const [mode, setMode] = React.useState<'new' | 'returning'>('new');
   const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
 
@@ -77,7 +76,7 @@ function PatientRegistrationPage() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId'> & {dob?: string; gender?: string; address?: string};
+    const newPatientData = Object.fromEntries(formData.entries()) as Omit<Patient, 'id' | 'patientId' | 'dob'> & {age?: string; gender?: string; address?: string};
     
     if (!newPatientData.name || !newPatientData.phone) {
        toast({
@@ -92,7 +91,7 @@ function PatientRegistrationPage() {
       name: newPatientData.name,
       phone: newPatientData.phone,
       address: newPatientData.address,
-      dob: date ? format(date, 'yyyy-MM-dd') : undefined,
+      age: newPatientData.age ? parseInt(newPatientData.age, 10) : undefined,
       gender: newPatientData.gender,
     });
     
@@ -102,7 +101,6 @@ function PatientRegistrationPage() {
     });
     
     event.currentTarget.reset();
-    setDate(undefined);
     router.push(`/billing?patientId=${newPatient.id}&newRegistration=true`);
   };
 
@@ -164,32 +162,8 @@ function PatientRegistrationPage() {
                       <Input id="fullName" name="name" placeholder="e.g. Abebe Kebede" required />
                   </div>
                   <div className="space-y-2">
-                      <Label htmlFor="dob">Date of Birth</Label>
-                      <Popover>
-                          <PopoverTrigger asChild>
-                          <Button
-                              variant={"outline"}
-                              className={cn(
-                              "w-full justify-start text-left font-normal",
-                              !date && "text-muted-foreground"
-                              )}
-                          >
-                              <CalendarIcon className="mr-2 h-4 w-4" />
-                              {date ? format(date, "PPP") : <span>Pick a date</span>}
-                          </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0">
-                          <Calendar
-                              mode="single"
-                              selected={date}
-                              onSelect={setDate}
-                              initialFocus
-                              captionLayout="dropdown-buttons"
-                              fromYear={1930}
-                              toYear={new Date().getFullYear()}
-                          />
-                          </PopoverContent>
-                      </Popover>
+                      <Label htmlFor="age">Age</Label>
+                      <Input id="age" name="age" type="number" placeholder="e.g. 35" />
                   </div>
                   <div className="space-y-2">
                       <Label htmlFor="gender">Gender</Label>

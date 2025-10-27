@@ -315,9 +315,9 @@ function NewAppointmentDialog() {
 function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
   const { appointments } = useData();
 
-  const getAge = (dob: string | undefined) => {
-    if (!dob) return "N/A";
-    return differenceInYears(new Date(), new Date(dob));
+  const getAge = (age: number | undefined) => {
+    if (!age) return "N/A";
+    return age;
   };
   
   const patientHistory = appointments.filter(app => app.patient.id === patient.id).sort((a,b) => b.time.getTime() - a.time.getTime());
@@ -341,7 +341,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
             <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                     <p className="font-medium text-muted-foreground">Age</p>
-                    <p>{getAge(patient.dob)} years</p>
+                    <p>{getAge(patient.age)} years</p>
                 </div>
                 <div>
                     <p className="font-medium text-muted-foreground">Gender</p>

@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Users, Calendar, Boxes, Activity, ScrollText, FlaskConical } from "lucide-react";
+import { DollarSign, Users, Calendar, Boxes, ScrollText, FlaskConical } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -193,19 +193,7 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">+22.3% from last month</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">37</div>
-            <p className="text-xs text-muted-foreground">
-              5 scheduled for today
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
+         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's New Patients</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -233,6 +221,18 @@ function ReceptionistDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">+315</div>
             <p className="text-xs text-muted-foreground">This month</p>
+          </CardContent>
+        </Card>
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Appointments</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">37</div>
+            <p className="text-xs text-muted-foreground">
+              5 scheduled for today
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -285,3 +285,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    

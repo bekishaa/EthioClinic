@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Users, Calendar, Boxes, Activity, ScrollText } from "lucide-react";
+import { DollarSign, Users, Calendar, Boxes, Activity, ScrollText, FlaskConical } from "lucide-react";
 import {
   Bar,
   BarChart,

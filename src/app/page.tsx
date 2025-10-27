@@ -205,44 +205,21 @@ function ReceptionistDashboard() {
   };
 
   const todaysRevenue = getRevenueForPeriod(today, new Date());
-  const weeklyRevenue = getRevenueForPeriod(subDays(today, 6), new Date());
+  const weekStart = startOfWeek(today);
+  const weeklyRevenue = getRevenueForPeriod(weekStart, new Date());
   const monthStart = startOfMonth(today);
   const monthlyRevenue = getRevenueForPeriod(monthStart, new Date());
 
   const getNewPatientsForPeriod = (startDate: Date, endDate: Date) => {
      return patients.filter(p => {
         const registrationDate = p.lastVisit ? new Date(p.lastVisit) : null;
-        // This logic assumes a new patient is one whose first visit (lastVisit) is within the period.
-        // This might need refinement depending on the exact definition of "new patient".
         return registrationDate && registrationDate >= startDate && registrationDate <= endDate;
      }).length;
   };
   
   const newPatientsToday = getNewPatientsForPeriod(today, new Date());
-  const weekStart = startOfWeek(today);
   const newPatientsWeekly = getNewPatientsForPeriod(weekStart, new Date());
   const newPatientsMonthly = getNewPatientsForPeriod(monthStart, new Date());
-
-  // For weekly revenue chart
-  const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
-  const weeklyRevenueData = last7Days.map(day => {
-    const dayEnd = new Date(day.getTime() + 24 * 60 * 60 * 1000 - 1);
-    const dayRevenue = getRevenueForPeriod(startOfDay(day), dayEnd); 
-    return { day: format(day, "E"), revenue: dayRevenue };
-  });
-
-  const chartConfig = {
-    revenue: {
-      label: "Revenue",
-      color: "hsl(var(--primary))",
-    },
-  };
-
-  const recentActivities = [
-    ...appointments.slice(0, 2).map(a => ({ type: 'appointment', data: a, date: new Date(a.time) })),
-    ...labOrders.filter(o => o.paymentStatus === 'Paid').slice(0, 2).map(o => ({ type: 'payment', data: o, date: new Date(o.orderDate) })),
-  ].sort((a, b) => b.date.getTime() - a.date.getTime());
-
 
   return (
     <>
@@ -321,67 +298,6 @@ function ReceptionistDashboard() {
         </Card>
        
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 mt-4">
-        <Card className="col-span-4">
-          <CardHeader>
-            <CardTitle className="font-headline">Weekly Revenue</CardTitle>
-          </CardHeader>
-          <CardContent className="pl-2">
-            <ChartContainer config={chartConfig} className="h-[300px] w-full">
-              <ResponsiveContainer>
-                <BarChart data={weeklyRevenueData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                  <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                  <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
-                  <Tooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dot" />}
-                  />
-                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-        <Card className="col-span-4 lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="font-headline">Recent Activity</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             {recentActivities.map((activity, index) => {
-              if (activity.type === 'appointment') {
-                const app = activity.data as any;
-                return (
-                  <div key={`act-app-${index}`} className="flex items-start gap-4">
-                    <div className="p-2 bg-muted rounded-full">
-                      <Users className="h-4 w-4" />
-                    </div>
-                    <div className="text-sm">
-                      <p>New appointment for <span className="font-semibold">{app.patient.name}</span>.</p>
-                      <p className="text-xs text-muted-foreground">{format(new Date(app.time), "PPP, p")}</p>
-                    </div>
-                  </div>
-                )
-              }
-              if (activity.type === 'payment') {
-                const order = activity.data as any;
-                return (
-                  <div key={`act-pay-${index}`} className="flex items-start gap-4">
-                    <div className="p-2 bg-muted rounded-full">
-                      <DollarSign className="h-4 w-4" />
-                    </div>
-                    <div className="text-sm">
-                      <p>Payment of <span className="font-semibold">ETB {order.totalPrice.toFixed(2)}</span> received from <span className="font-semibold">{order.patient.name}</span>.</p>
-                      <p className="text-xs text-muted-foreground">{format(new Date(order.orderDate), "PPP, p")}</p>
-                    </div>
-                  </div>
-                )
-              }
-              return null;
-            })}
-            {recentActivities.length === 0 && <p className="text-sm text-muted-foreground">No recent activity.</p>}
-          </CardContent>
-        </Card>
-      </div>
     </>
   );
 }
@@ -409,5 +325,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-    

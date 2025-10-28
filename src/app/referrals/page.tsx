@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -15,7 +14,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -35,7 +33,7 @@ import { withAuth } from "@/hocs/with-auth";
 import { useAuth, useData } from "@/contexts/auth-context";
 import type { Patient } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { Send, CalendarPlus, Calendar as CalendarIcon, Printer } from "lucide-react";
+import { Send, CalendarPlus, Calendar as CalendarIcon, Printer, FileText } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
@@ -56,6 +54,7 @@ function ReferralsPage() {
                 <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FollowUpDialog />
                     <ReferralDialog />
+                    <SickLeaveDialog />
                 </CardContent>
             </Card>
         </div>
@@ -245,9 +244,9 @@ function ReferralDialog() {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-4">
+        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-3">
             {/* Input Form Section */}
-            <div className="md:col-span-1 space-y-4 max-h-[70vh] overflow-y-auto pr-4">
+            <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
                     <Label htmlFor="patient">Patient</Label>
                     <Select onValueChange={(id) => setSelectedPatient(patients.find(p => p.id === id) || null)}>
@@ -290,7 +289,7 @@ function ReferralDialog() {
             </div>
 
             {/* Preview Section */}
-            <div className="md:col-span-2 hidden md:flex flex-col h-[70vh] bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+            <div className="md:col-span-2 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
                  <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
                     <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
@@ -343,9 +342,9 @@ function ReferralDialog() {
 }
 
 const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: string | number | null, amharicLabel?: string }) => (
-    <div className="flex items-end text-sm mt-2 flex-1 min-w-0">
+     <div className="flex items-end text-sm mt-2 flex-1 min-w-0">
         <div className="flex flex-col shrink-0 pr-2">
-            <span className="font-medium text-xs">{amharicLabel}</span>
+            {amharicLabel && <span className="font-medium text-xs">{amharicLabel}</span>}
             <span className="font-medium">{label}:</span>
         </div>
         <div className="flex-1 border-b border-dotted border-gray-400 px-2 break-words min-h-[1.25rem]">{value || ""}</div>
@@ -390,13 +389,15 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             <FormTextArea label="Patient Health Problem Identified in Detail" amharicLabel="ታካሚው የተገኘበት የህመም ሁኔታ በዝርዝር" value={formData.problem} rows={4}/>
             <FormTextArea label="Enactive Diagnosis" amharicLabel="የተገኘው የበሽታ ዓይነት" value={formData.diagnosis} />
             <FormTextArea label="Action Taken" amharicLabel="የተወሰደው እርምጃ" value={formData.actionTaken} />
-            <FormTextArea label="Reasons For Referral" amharicLabel="타ካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
+            <FormTextArea label="Reasons For Referral" amharicLabel="타카ሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
 
-            <div className="mt-auto pt-8">
-                <div className="flex flex-col sm:flex-row gap-x-8 items-end">
-                     <FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/>
-                     <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
-                     <FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/>
+            <div className="flex-grow"></div>
+
+            <div className="pt-8">
+                <div className="flex gap-x-4 items-end">
+                    <div className="flex-1"><FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/></div>
+                    <div className="flex-1"><FormFieldLine label="Signature" amharicLabel="ፊርማ"/></div>
+                    <div className="flex-1"><FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/></div>
                 </div>
                 
                 <div className="mt-8 border-t-2 border-dashed border-gray-500 pt-4">
@@ -416,6 +417,177 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
         </div>
     );
 };
+
+
+function SickLeaveDialog() {
+    const { patients } = useData();
+    const { currentUser } = useAuth();
+    const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
+    const [formData, setFormData] = React.useState({
+        examinationDate: format(new Date(), 'yyyy-MM-dd'),
+        diagnosis: "",
+        recommendation: "",
+        rest: "",
+    });
+
+    const handlePrint = () => {
+        window.print();
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline"><FileText className="mr-2" /> Medical Certificate</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-4xl print-hidden">
+        <DialogHeader>
+          <DialogTitle>Medical Certificate (Sick Leave)</DialogTitle>
+          <DialogDescription>
+            Generate a sick leave certificate for a patient.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-3">
+            {/* Input Form Section */}
+            <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
+                <div className="space-y-2">
+                    <Label htmlFor="patient">Patient</Label>
+                    <Select onValueChange={(id) => setSelectedPatient(patients.find(p => p.id === id) || null)}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select a patient" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.patientId})</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                 <div className="space-y-2">
+                    <Label>Date of Examination</Label>
+                    <Input name="examinationDate" type="date" value={formData.examinationDate} onChange={handleInputChange} />
+                </div>
+                <div className="space-y-2">
+                    <Label>Diagnosis</Label>
+                    <Textarea name="diagnosis" value={formData.diagnosis} onChange={handleInputChange} rows={3} />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Recommendation(s)</Label>
+                    <Textarea name="recommendation" value={formData.recommendation} onChange={handleInputChange} rows={4} />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Rest</Label>
+                    <Textarea name="rest" value={formData.rest} onChange={handleInputChange} rows={2} placeholder="e.g., for 3 days"/>
+                </div>
+            </div>
+
+            {/* Preview Section */}
+            <div className="md:col-span-2 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+                 <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
+                    <SickLeaveFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
+                </div>
+            </div>
+        </div>
+
+        <DialogFooter className="mt-4">
+          <DialogClose asChild>
+            <Button type="button" variant="ghost">Close</Button>
+          </DialogClose>
+          <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print Certificate</Button>
+        </DialogFooter>
+
+         {/* Printable component, hidden from view */}
+        <div className="hidden print:block">
+            <div id="sick-leave-cert">
+                 <SickLeaveFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
+            </div>
+        </div>
+      </DialogContent>
+      <style jsx global>{`
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #referral-letter, #referral-letter *, #sick-leave-cert, #sick-leave-cert * {
+                visibility: visible;
+            }
+            #referral-letter, #sick-leave-cert {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 20px;
+                background: white;
+            }
+            .print-hidden {
+                display: none;
+            }
+        }
+        @page {
+            size: A5 landscape;
+            margin: 10mm;
+        }
+    `}</style>
+    </Dialog>
+    )
+}
+
+const SickLeaveFormField = ({ label, value, className = "" }: { label: string, value?: string | number | null, className?: string }) => (
+    <div className={cn("flex items-baseline text-sm mt-4", className)}>
+        <span className="font-medium shrink-0 pr-2">{label}:</span>
+        <div className="flex-1 border-b border-dotted border-gray-400 min-h-[1.25rem] break-words">{value || ""}</div>
+    </div>
+);
+
+const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient | null, doctor: any, formData: any }) => {
+    return (
+        <div className="bg-white text-black p-6 w-full h-full text-xs flex flex-col border-2 border-black">
+            <div className="text-center">
+                <h2 className="text-sm font-bold">KILINIIKAA GIDDU-GALEESSA ARAADA</h2>
+                <h2 className="text-sm font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
+                <h2 className="text-sm font-bold">ARADA MEDIUM CLINIC</h2>
+                <p className="text-xs">+251911747608(Shashemene)</p>
+                <h3 className="text-base font-bold underline mt-4">MEDICAL CERTIFICATE (Sick Live)</h3>
+            </div>
+            
+            <div className="mt-2 text-right">
+                <SickLeaveFormField label="Date of examination" value={formData.examinationDate ? format(new Date(formData.examinationDate), "PPP") : ""} className="inline-flex w-2/5" />
+            </div>
+
+            <div className="mt-4 grid grid-cols-6 gap-x-4">
+                <div className="col-span-3"><SickLeaveFormField label="Name" value={patient?.name} /></div>
+                <div className="col-span-1"><SickLeaveFormField label="Age" value={patient?.age} /></div>
+                <div className="col-span-2"><SickLeaveFormField label="Sex" value={patient?.gender} /></div>
+            </div>
+
+            <div className="mt-1">
+                <SickLeaveFormField label="Diagnosis" value={formData.diagnosis} />
+            </div>
+            <div className="mt-1">
+                 <SickLeaveFormField label="Recommendation(s)" value={formData.recommendation} />
+                 <div className="min-h-[1.25rem] border-b border-dotted border-gray-400"></div>
+                 <div className="min-h-[1.25rem] border-b border-dotted border-gray-400"></div>
+            </div>
+             <div className="mt-1">
+                <SickLeaveFormField label="Rest" value={formData.rest} />
+            </div>
+            
+            <div className="flex-grow"></div>
+
+            <div className="pt-8 grid grid-cols-3 gap-x-8 items-end">
+                <SickLeaveFormField label="Dr" value={doctor?.name}/>
+                <SickLeaveFormField label="Sign" />
+                <SickLeaveFormField label="Date" value={format(new Date(), "PPP")} />
+            </div>
+        </div>
+    );
+};
+
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);

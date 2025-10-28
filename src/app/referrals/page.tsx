@@ -17,7 +17,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose
+  DialogClose,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
@@ -591,3 +592,5 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
+
+    

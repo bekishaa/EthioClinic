@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -116,7 +117,7 @@ function PrescriptionsPage() {
                     <Send className="mr-2 h-4 w-4" />
                     Finalize and Send
                 </Button>
-                 <Button size="lg" variant="outline" onClick={() => window.print()} className="flex-1 lg:hidden">
+                 <Button size="lg" variant="outline" onClick={() => window.print()} className="flex-1">
                     <Printer className="mr-2 h-4 w-4" />
                     Print
                 </Button>
@@ -157,7 +158,7 @@ function PrescriptionsPage() {
                                         <p className="font-semibold text-base">{med.name}</p>
                                         <p className="text-sm ml-4">{med.dosage}</p>
                                     </div>
-                                     <Button variant="ghost" size="icon" className="invisible group-hover:visible text-red-500 hover:text-red-700" onClick={() => handleRemoveMedicine(med.id)}>
+                                     <Button variant="ghost" size="icon" className="invisible group-hover:visible text-red-500 hover:text-red-700 print:hidden" onClick={() => handleRemoveMedicine(med.id)}>
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </li>
@@ -198,14 +199,20 @@ function PrescriptionsPage() {
                 left: 0;
                 top: 0;
                 width: 100%;
-                height: 100%;
+                height: auto;
                 margin: 0;
                 padding: 20px;
                 border: none;
                 box-shadow: none;
             }
-            .lg\\:col-span-1, .lg\\:hidden {
+            .print\:hidden {
                 display: none;
+            }
+            /* Hide non-printable elements */
+            body > div:not(.printable-area),
+            header,
+            main > div > div:first-child {
+                display: none !important;
             }
         }
     `}</style>

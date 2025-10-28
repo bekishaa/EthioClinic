@@ -11,6 +11,7 @@ export type User = {
   department: string;
   status: "Active" | "Suspended";
   avatarUrl: string;
+  sex?: "Male" | "Female" | "Other";
 };
 
 export type Patient = {

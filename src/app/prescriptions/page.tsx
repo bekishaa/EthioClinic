@@ -1,191 +1,217 @@
-
 "use client";
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Textarea } from '@/components/ui/textarea';
-import { useData } from "@/contexts/auth-context";
-import { Send, Trash2, Check, ChevronsUpDown } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import type { Medicine } from '@/lib/types';
+import { useAuth, useData } from "@/contexts/auth-context";
+import { Send, Plus, Trash2, Printer } from "lucide-react";
+import type { Medicine, Patient } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { withAuth } from '@/hocs/with-auth';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { format } from 'date-fns';
+import { Textarea } from '@/components/ui/textarea';
 
-type PrescribedMedicine = Medicine & { dosage: string; frequency: string };
+type PrescribedMedicine = { 
+  id: string;
+  name: string;
+  dosage: string;
+};
 
 function PrescriptionsPage() {
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [prescribed, setPrescribed] = useState<PrescribedMedicine[]>([]);
+  const [customMedicine, setCustomMedicine] = useState('');
+  const [customDosage, setCustomDosage] = useState('');
+
   const { patients, medicines } = useData();
+  const { currentUser } = useAuth();
   const { toast } = useToast();
 
-  const handleAddMedicine = (medicine: Medicine) => {
-    // Avoid adding duplicates
-    if (prescribed.find(m => m.id === medicine.id)) return;
-    setPrescribed([...prescribed, { ...medicine, dosage: '1 tablet', frequency: 'Twice a day' }]);
+  const handleAddMedicine = () => {
+    if (!customMedicine || !customDosage) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please enter both medicine and dosage.' });
+        return;
+    }
+    const newMed: PrescribedMedicine = {
+        id: `custom-${Date.now()}`,
+        name: customMedicine,
+        dosage: customDosage,
+    };
+    setPrescribed([...prescribed, newMed]);
+    setCustomMedicine('');
+    setCustomDosage('');
   };
 
   const handleRemoveMedicine = (id: string) => {
     setPrescribed(prescribed.filter(med => med.id !== id));
   };
-
-  const handlePrescriptionChange = (id: string, field: 'dosage' | 'frequency', value: string) => {
-    setPrescribed(prescribed.map(med => med.id === id ? { ...med, [field]: value } : med));
-  };
   
   const handleFinalize = () => {
+    if (!selectedPatient) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please select a patient.' });
+        return;
+    }
+    if (prescribed.length === 0) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please add at least one medicine.' });
+        return;
+    }
+
     toast({
       title: "Prescription Sent",
-      description: "The prescription has been sent to the pharmacy.",
+      description: `Prescription for ${selectedPatient.name} has been sent to the pharmacy.`,
     });
+    // Here you would typically handle printing or sending data
+    // For now, we just reset the state
+    setSelectedPatient(null);
     setPrescribed([]);
+  };
+
+  const handlePatientSelect = (patientId: string) => {
+    const patient = patients.find(p => p.id === patientId);
+    setSelectedPatient(patient || null);
   };
 
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Prescription Management</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>New Prescription</CardTitle>
-          <CardDescription>Create and send a new prescription for a patient.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1 space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="patient">Patient</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a patient" />
-                </SelectTrigger>
-                <SelectContent>
-                  {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.patientId})</SelectItem>)}
-                </SelectContent>
-              </Select>
+                <label className="text-sm font-medium">Patient</label>
+                <Select onValueChange={handlePatientSelect} value={selectedPatient?.id || ''}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select a patient" />
+                    </SelectTrigger>
+                    <SelectContent>
+                    {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.patientId})</SelectItem>)}
+                    </SelectContent>
+                </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Search & Add Medicine</Label>
-              <MedicineCombobox onSelect={handleAddMedicine} allMedicines={medicines} />
+            <div className="space-y-4 border p-4 rounded-lg">
+                <h3 className="font-semibold">Add Medicine</h3>
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">Medicine Name</label>
+                    <Input 
+                        placeholder="e.g., Amoxicillin 500mg"
+                        value={customMedicine}
+                        onChange={(e) => setCustomMedicine(e.target.value)}
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <label className="text-sm font-medium">Dosage / Instruction</label>
+                    <Input 
+                        placeholder="e.g., 1 tab 3 times a day for 7 days"
+                        value={customDosage}
+                        onChange={(e) => setCustomDosage(e.target.value)}
+                    />
+                </div>
+                <Button onClick={handleAddMedicine} className="w-full">
+                    <Plus className="mr-2" /> Add to Prescription
+                </Button>
             </div>
-          </div>
+            <div className="flex gap-4">
+                 <Button size="lg" onClick={handleFinalize} disabled={prescribed.length === 0 || !selectedPatient} className="flex-1">
+                    <Send className="mr-2 h-4 w-4" />
+                    Finalize and Send
+                </Button>
+                 <Button size="lg" variant="outline" onClick={() => window.print()} className="flex-1 lg:hidden">
+                    <Printer className="mr-2 h-4 w-4" />
+                    Print
+                </Button>
+            </div>
+        </div>
 
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Medicine</TableHead>
-                  <TableHead>Dosage</TableHead>
-                  <TableHead>Frequency</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {prescribed.length === 0 && (
-                    <TableRow>
-                        <TableCell colSpan={4} className="text-center text-muted-foreground">No medicines added yet.</TableCell>
-                    </TableRow>
-                )}
-                {prescribed.map(med => (
-                  <TableRow key={med.id}>
-                    <TableCell className="font-medium">{med.name}</TableCell>
-                    <TableCell>
-                      <Input 
-                        value={med.dosage}
-                        onChange={(e) => handlePrescriptionChange(med.id, 'dosage', e.target.value)}
-                        className="w-32"
-                      />
-                    </TableCell>
-                    <TableCell>
-                       <Input 
-                        value={med.frequency} 
-                        onChange={(e) => handlePrescriptionChange(med.id, 'frequency', e.target.value)}
-                        className="w-40"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" onClick={() => handleRemoveMedicine(med.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        <div className="lg:col-span-2">
+          <div className="bg-white text-black p-8 rounded-lg shadow-lg max-w-2xl mx-auto printable-area">
+            <div className="text-center border-b pb-4 border-gray-300">
+                <h2 className="text-lg font-bold">KILINIIKAA GIDDU-GALEESSA ARAADA</h2>
+                <h2 className="text-lg font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
+                <h2 className="text-lg font-bold">ARADA MEDIUM CLINIC</h2>
+                <p className="text-sm">+251911747608 (Shashemene)</p>
+                <h3 className="text-xl font-bold tracking-wider mt-4">PRESCRIPTION</h3>
+            </div>
+            <div className="flex justify-end my-2 text-sm">
+                <p><span className="font-bold">Card No:</span> {selectedPatient?.patientId || '__________'}</p>
+            </div>
+            <div className="grid grid-cols-5 gap-x-4 gap-y-2 items-end text-sm">
+                <div className="col-span-3">
+                    <span className="font-bold">Name:</span> {selectedPatient?.name || '___________________________'}
+                </div>
+                <div>
+                     <span className="font-bold">Age:</span> {selectedPatient?.age || '_____'}
+                </div>
+                 <div>
+                     <span className="font-bold">Sex:</span> {selectedPatient?.gender || '_____'}
+                </div>
+            </div>
+             <div className="mt-4">
+                <p className="text-2xl font-serif font-bold text-left">Rx</p>
+                <div className="min-h-[250px] mt-2 p-2 border-t border-gray-300">
+                    {prescribed.length > 0 ? (
+                        <ol className="list-decimal list-inside space-y-3">
+                            {prescribed.map((med) => (
+                                <li key={med.id} className="flex justify-between items-start group">
+                                    <div>
+                                        <p className="font-semibold text-base">{med.name}</p>
+                                        <p className="text-sm ml-4">{med.dosage}</p>
+                                    </div>
+                                     <Button variant="ghost" size="icon" className="invisible group-hover:visible text-red-500 hover:text-red-700" onClick={() => handleRemoveMedicine(med.id)}>
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </li>
+                            ))}
+                        </ol>
+                    ) : (
+                         <div className="flex items-center justify-center h-full text-gray-400">
+                            <p>Medicines will be listed here.</p>
+                        </div>
+                    )}
+                </div>
+            </div>
+            <div className="mt-16 flex justify-between items-end text-sm">
+                 <div className="w-2/3">
+                    <span className="font-bold">Dr:</span> {currentUser?.name || '___________________'}
+                 </div>
+                 <div className="w-1/3 text-center">
+                    <p>___________________</p>
+                    <span className="font-bold">Sign</span>
+                </div>
+            </div>
+             <div className="mt-2 text-sm">
+                <span className="font-bold">Date:</span> {format(new Date(), 'PPP')}
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="notes">Additional Notes</Label>
-            <Textarea id="notes" placeholder="e.g., Take after meals. Avoid alcohol." />
-          </div>
-        </CardContent>
-        <CardFooter className="flex justify-end">
-          <Button size="lg" onClick={handleFinalize} disabled={prescribed.length === 0}>
-            <Send className="mr-2 h-4 w-4" />
-            Finalize and Send to Pharmacy
-          </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
+       <style jsx global>{`
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable-area, .printable-area * {
+                visibility: visible;
+            }
+            .printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 20px;
+                border: none;
+                box-shadow: none;
+            }
+            .lg\\:col-span-1, .lg\\:hidden {
+                display: none;
+            }
+        }
+    `}</style>
     </div>
   );
 }
 
-function MedicineCombobox({ onSelect, allMedicines }: { onSelect: (medicine: Medicine) => void, allMedicines: Medicine[] }) {
-  const [open, setOpen] = React.useState(false)
-  const [value, setValue] = React.useState("")
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full justify-between"
-        >
-          {value
-            ? allMedicines.find((med) => med.name.toLowerCase() === value)?.name
-            : "Select medicine..."}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command>
-          <CommandInput placeholder="Search medicine..." />
-          <CommandList>
-            <CommandEmpty>No medicine found.</CommandEmpty>
-            <CommandGroup>
-              {allMedicines.map((med) => (
-                <CommandItem
-                  key={med.id}
-                  value={med.name.toLowerCase()}
-                  onSelect={(currentValue) => {
-                    const selectedMed = allMedicines.find(m => m.name.toLowerCase() === currentValue);
-                    if (selectedMed) {
-                      onSelect(selectedMed);
-                    }
-                    setValue(""); // Reset input after selection
-                    setOpen(false)
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === med.name.toLowerCase() ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  {med.name} <span className="text-xs text-muted-foreground ml-auto">{med.stock} in stock</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  )
-}
 
 export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor"]);

@@ -18,27 +18,89 @@ import { FileBarChart, Banknote, Users, Download, Calendar as CalendarIcon } fro
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
+import { useData } from "@/contexts/auth-context";
+import type { Appointment, LabOrder } from "@/lib/types";
 
-// Mock data, in a real app this would come from your context or an API call
-const mockTransactions = [
-    { id: 'trx1', date: new Date(), patient: 'Abebe Kebede', description: 'Registration Fee', amount: 15.00 },
-    { id: 'trx2', date: new Date(), patient: 'Chaltu Girma', description: 'Lab Order: Lipid Profile', amount: 250.00 },
-    { id: 'trx3', date: new Date(new Date().setDate(new Date().getDate() - 1)), patient: 'Bruk Lemma', description: 'Consultation Fee', amount: 100.00 },
-    { id: 'trx4', date: new Date(new Date().setDate(new Date().getDate() - 2)), patient: 'Dawit Hailu', description: 'Registration Fee', amount: 15.00 },
-];
+type Transaction = {
+    id: string;
+    date: Date;
+    patient: string;
+    description: string;
+    amount: number;
+    type: 'Appointment' | 'Lab Order' | 'Registration';
+};
 
 function ReceptionistReportsPage() {
+    const { appointments, labOrders, patients } = useData();
     const [date, setDate] = React.useState<DateRange | undefined>({
         from: new Date(new Date().setDate(new Date().getDate() - 7)),
         to: new Date(),
     });
 
-    const [transactions, setTransactions] = React.useState(mockTransactions);
+    const allTransactions: Transaction[] = React.useMemo(() => {
+        const appointmentTransactions = appointments
+            .filter(a => a.status === 'Completed')
+            .map(a => ({
+                id: `app-${a.id}`,
+                date: new Date(a.time),
+                patient: a.patient.name,
+                description: `Consultation with ${a.doctor.name}`,
+                amount: a.type === 'Walk-in' ? 15 : 100, // Assuming walk-in is registration fee
+                type: a.type === 'Walk-in' ? 'Registration' : 'Appointment'
+            }));
+
+        const labTransactions = labOrders
+            .filter(o => o.paymentStatus === 'Paid')
+            .map(o => ({
+                id: `lab-${o.id}`,
+                date: new Date(o.orderDate),
+                patient: o.patient.name,
+                description: `Lab Order: ${o.tests.map(t => t.name).join(', ')}`,
+                amount: o.totalPrice,
+                type: 'Lab Order'
+            }));
+        
+        return [...appointmentTransactions, ...labTransactions].sort((a,b) => b.date.getTime() - a.date.getTime());
+
+    }, [appointments, labOrders]);
+
+    const filteredTransactions = React.useMemo(() => {
+        if (!date?.from) return allTransactions;
+        const fromDate = date.from;
+        const toDate = date.to || fromDate; // If no 'to' date, use 'from' date for single day selection
+
+        return allTransactions.filter(trx => {
+            const trxDate = new Date(trx.date);
+            return trxDate >= fromDate && trxDate <= new Date(toDate.setHours(23, 59, 59, 999)); // include whole 'to' day
+        });
+    }, [allTransactions, date]);
     
-    // In a real app, you'd filter transactions based on the selected date range here
-    const totalRevenue = transactions.reduce((sum, trx) => sum + trx.amount, 0);
-    const newRegistrations = transactions.filter(t => t.description.includes('Registration')).length;
-    const servicesBilled = transactions.length;
+    const totalRevenue = filteredTransactions.reduce((sum, trx) => sum + trx.amount, 0);
+    const newRegistrations = filteredTransactions.filter(t => t.type === 'Registration').length;
+    const servicesBilled = filteredTransactions.length;
+
+    const downloadCSV = () => {
+        const headers = ["ID", "Date", "Patient", "Description", "Amount", "Type"];
+        const rows = filteredTransactions.map(trx => 
+            [
+                trx.id,
+                format(trx.date, 'yyyy-MM-dd HH:mm'),
+                `"${trx.patient.replace(/"/g, '""')}"`,
+                `"${trx.description.replace(/"/g, '""')}"`,
+                trx.amount.toFixed(2),
+                trx.type
+            ].join(',')
+        );
+
+        const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `report_${format(new Date(), 'yyyy-MM-dd')}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <div className="space-y-8">
@@ -84,7 +146,7 @@ function ReceptionistReportsPage() {
                             />
                         </PopoverContent>
                     </Popover>
-                    <Button><Download className="mr-2 h-4 w-4" /> Download Report (CSV)</Button>
+                    <Button onClick={downloadCSV}><Download className="mr-2 h-4 w-4" /> Download Report (CSV)</Button>
                 </div>
             </div>
             
@@ -137,7 +199,7 @@ function ReceptionistReportsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {transactions.map((trx) => (
+                            {filteredTransactions.map((trx) => (
                                 <TableRow key={trx.id}>
                                     <TableCell>{format(trx.date, "PPP")}</TableCell>
                                     <TableCell className="font-medium">{trx.patient}</TableCell>
@@ -145,7 +207,7 @@ function ReceptionistReportsPage() {
                                     <TableCell className="text-right">{trx.amount.toFixed(2)}</TableCell>
                                 </TableRow>
                             ))}
-                             {transactions.length === 0 && (
+                             {filteredTransactions.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-center text-muted-foreground py-8">No transactions for this period.</TableCell>
                                 </TableRow>
@@ -159,3 +221,5 @@ function ReceptionistReportsPage() {
 }
 
 export default withAuth(ReceptionistReportsPage, ["Super Admin", "Receptionist + Cashier"]);
+
+    

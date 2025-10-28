@@ -215,7 +215,6 @@ function ReferralDialog() {
     const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
     const [formData, setFormData] = React.useState({
         healthInstitution: "",
-        referralNo: "",
         referralDate: format(new Date(), 'yyyy-MM-dd'),
         occupation: "",
         problem: "",
@@ -264,15 +263,9 @@ function ReferralDialog() {
                     <Label>Name of Health Institution</Label>
                     <Input name="healthInstitution" value={formData.healthInstitution} onChange={handleInputChange} placeholder="Referred to..."/>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label>Referral No.</Label>
-                        <Input name="referralNo" value={formData.referralNo} onChange={handleInputChange} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Referral Date</Label>
-                        <Input name="referralDate" type="date" value={formData.referralDate} onChange={handleInputChange} />
-                    </div>
+                 <div className="space-y-2">
+                    <Label>Referral Date</Label>
+                    <Input name="referralDate" type="date" value={formData.referralDate} onChange={handleInputChange} />
                 </div>
                  <div className="space-y-2">
                     <Label>Occupation</Label>
@@ -297,8 +290,8 @@ function ReferralDialog() {
             </div>
 
             {/* Preview Section */}
-            <div className="md:col-span-2 hidden md:flex h-[70vh] bg-gray-100 dark:bg-gray-900 p-4 rounded-md overflow-auto">
-                 <div className="bg-white text-black shadow-lg w-full">
+            <div className="md:col-span-2 hidden md:flex flex-col h-[70vh] bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+                 <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
                     <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
             </div>
@@ -331,7 +324,7 @@ function ReferralDialog() {
                 left: 0;
                 top: 0;
                 width: 100%;
-                height: auto;
+                height: 100%;
                 margin: 0;
                 padding: 20px;
                 background: white;
@@ -355,7 +348,7 @@ const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: 
             <span className="font-medium text-xs">{amharicLabel}</span>
             <span className="font-medium">{label}:</span>
         </div>
-        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all">{value || ""}</span>
+        <div className="flex-1 border-b border-dotted border-gray-400 px-2 break-words min-h-[1.25rem]">{value || ""}</div>
     </div>
 );
 
@@ -383,7 +376,6 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             
             <div className="mt-4 flex flex-col sm:flex-row gap-x-8">
                 <FormFieldLine label="Name of Health Institution" amharicLabel="የጤና ድርጅቱ ሙሉ ሥም" value={formData.healthInstitution}/>
-                <FormFieldLine label="Referral No." amharicLabel="የተላከበት የመዝገብ ቁጥር" value={formData.referralNo}/>
             </div>
             <div className="mt-2 flex flex-col sm:flex-row gap-x-8">
                 <FormFieldLine label="Name of Patient" amharicLabel="የታካሚው ሙሉ ሥም" value={patient?.name} />
@@ -427,5 +419,3 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
-
-    

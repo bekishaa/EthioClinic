@@ -213,11 +213,24 @@ function ReferralDialog() {
     const { patients } = useData();
     const { currentUser } = useAuth();
     const [selectedPatient, setSelectedPatient] = React.useState<Patient | null>(null);
-    const [referralTo, setReferralTo] = React.useState("");
-    const [reason, setReason] = React.useState("");
+    const [formData, setFormData] = React.useState({
+        healthInstitution: "",
+        referralNo: "",
+        referralDate: format(new Date(), 'yyyy-MM-dd'),
+        occupation: "",
+        problem: "",
+        diagnosis: "",
+        actionTaken: "",
+        reasonForReferral: ""
+    });
 
     const handlePrint = () => {
         window.print();
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
     return (
@@ -225,16 +238,17 @@ function ReferralDialog() {
       <DialogTrigger asChild>
         <Button variant="outline"><Send className="mr-2" /> Refer to Specialist</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-4xl print-hidden">
         <DialogHeader>
-          <DialogTitle>Create Referral Letter</DialogTitle>
+          <DialogTitle>Health Referral Form</DialogTitle>
           <DialogDescription>
-            Generate a referral letter for a patient to another specialist or hospital.
+            Generate a referral form for a patient to another specialist or hospital.
           </DialogDescription>
         </DialogHeader>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-4">
-            <div className="md:col-span-1 space-y-4">
+            {/* Input Form Section */}
+            <div className="md:col-span-1 space-y-4 max-h-[70vh] overflow-y-auto pr-4">
                 <div className="space-y-2">
                     <Label htmlFor="patient">Patient</Label>
                     <Select onValueChange={(id) => setSelectedPatient(patients.find(p => p.id === id) || null)}>
@@ -247,46 +261,45 @@ function ReferralDialog() {
                     </Select>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="referralTo">Referred To (Hospital/Specialist)</Label>
-                    <Input id="referralTo" value={referralTo} onChange={e => setReferralTo(e.target.value)} placeholder="e.g., Black Lion Hospital, Cardiologist"/>
+                    <Label>Name of Health Institution</Label>
+                    <Input name="healthInstitution" value={formData.healthInstitution} onChange={handleInputChange} placeholder="Referred to..."/>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label>Referral No.</Label>
+                        <Input name="referralNo" value={formData.referralNo} onChange={handleInputChange} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Referral Date</Label>
+                        <Input name="referralDate" type="date" value={formData.referralDate} onChange={handleInputChange} />
+                    </div>
+                </div>
+                 <div className="space-y-2">
+                    <Label>Occupation</Label>
+                    <Input name="occupation" value={formData.occupation} onChange={handleInputChange} />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Referral / Clinical Findings</Label>
-                    <Textarea id="reason" value={reason} onChange={e => setReason(e.target.value)} rows={8} placeholder="Brief summary of clinical findings and reason for referral..."/>
+                    <Label>Patient Health Problem Identified in Detail</Label>
+                    <Textarea name="problem" value={formData.problem} onChange={handleInputChange} rows={3} />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Inactive Diagnosis</Label>
+                    <Textarea name="diagnosis" value={formData.diagnosis} onChange={handleInputChange} rows={2} />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Action Taken</Label>
+                    <Textarea name="actionTaken" value={formData.actionTaken} onChange={handleInputChange} rows={2} />
+                </div>
+                 <div className="space-y-2">
+                    <Label>Reasons For Referral</Label>
+                    <Textarea name="reasonForReferral" value={formData.reasonForReferral} onChange={handleInputChange} rows={3} />
                 </div>
             </div>
-            <div className="md:col-span-2">
-                <div id="referral-letter" className="bg-white text-black p-8 rounded-lg shadow-lg aspect-[8.5/11] flex flex-col">
-                    <div className="text-center border-b pb-4 border-gray-300">
-                        <h2 className="text-lg font-bold">KILINIIKAA GIDDU-GALEESSA ARAADA</h2>
-                        <h2 className="text-lg font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
-                        <h2 className="text-xl font-bold">ARADA MEDIUM CLINIC</h2>
-                    </div>
-                    <div className="text-center my-4">
-                        <h3 className="text-lg font-semibold underline">REFERRAL LETTER</h3>
-                    </div>
-                    <div className="space-y-4 text-sm flex-grow">
-                        <p><strong>To:</strong> {referralTo || '____________________________'}</p>
-                        <p><strong>Date:</strong> {format(new Date(), 'PPP')}</p>
-                        <p><strong>Patient Name:</strong> {selectedPatient?.name || '________________'}</p>
-                        <p><strong>Age:</strong> {selectedPatient?.age || '___'} &nbsp;&nbsp;&nbsp; <strong>Sex:</strong> {selectedPatient?.gender || '___'}</p>
-                        <p><strong>Card No:</strong> {selectedPatient?.patientId || '__________'}</p>
-                        
-                        <div className="pt-4">
-                            <p className="font-semibold">Dear Sir/Madam,</p>
-                            <p className="mt-2">The above patient has been seen at our clinic. We would be grateful if you could kindly evaluate and manage for the following reason:</p>
-                            <div className="min-h-[100px] mt-2 p-2 border-t border-b border-dashed border-gray-400">
-                                <p>{reason || "Reason for referral not specified."}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="mt-16 text-sm">
-                        <p>Thank you for your cooperation.</p>
-                        <p className="mt-12">Sincerely,</p>
-                        <p className="mt-8">_________________________</p>
-                        <p><strong>Dr. {currentUser?.name}</strong></p>
-                        <p>Arada Medium Clinic</p>
-                    </div>
+
+            {/* Preview Section */}
+            <div className="md:col-span-2 hidden md:block">
+                 <div className="bg-white text-black p-6 rounded-lg shadow-lg aspect-[8.5/11] overflow-auto">
+                    <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
             </div>
         </div>
@@ -295,8 +308,15 @@ function ReferralDialog() {
           <DialogClose asChild>
             <Button type="button" variant="ghost">Close</Button>
           </DialogClose>
-          <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print Letter</Button>
+          <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print Form</Button>
         </DialogFooter>
+
+         {/* Printable component, hidden from view */}
+        <div className="hidden print:block">
+            <div id="referral-letter">
+                 <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
+            </div>
+        </div>
       </DialogContent>
       <style jsx global>{`
         @media print {
@@ -311,20 +331,81 @@ function ReferralDialog() {
                 left: 0;
                 top: 0;
                 width: 100%;
-                height: 100%;
+                height: auto;
                 margin: 0;
                 padding: 20px;
-                border: none;
-                box-shadow: none;
+                background: white;
             }
             .print-hidden {
                 display: none;
             }
         }
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
     `}</style>
     </Dialog>
     )
 }
+
+const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: string | number | null, amharicLabel?: string }) => (
+    <div className="flex items-end text-sm">
+        <span className="font-medium min-w-[180px]">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}:</span>
+        <span className="flex-1 border-b border-dotted border-gray-400 px-2">{value || ""}</span>
+    </div>
+);
+
+const FormTextArea = ({ label, value, amharicLabel, rows = 2 }: { label: string, value?: string, amharicLabel?: string, rows?: number }) => (
+    <div className="text-sm mt-4">
+        <p className="font-medium">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}</p>
+        <div style={{minHeight: `${rows * 1.5}rem`}} className="w-full mt-1 p-2 border-b border-dotted border-gray-400 whitespace-pre-wrap">{value || ""}</div>
+    </div>
+);
+
+const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient | null, doctor: any, formData: any }) => {
+    return (
+        <div className="bg-white text-black p-4 w-full h-full text-xs">
+            <div className="text-center border-b pb-2 border-gray-400">
+                <h2 className="text-sm font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
+                <h2 className="text-sm font-bold">ARADA MEDIUM CLINIC</h2>
+                <p className="text-xs">+251911747608/+251983639998 (Shashemene)</p>
+                <h3 className="text-base font-bold underline mt-2">የህሙማን ማስተላለፊያ ቅፅ</h3>
+                <h3 className="text-base font-bold underline">Health Referral FORM</h3>
+            </div>
+            
+            <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-2">
+                <FormFieldLine label="Name of Health Institution" amharicLabel="የጤና ድርጅቱ ሙሉ ሥም" value={formData.healthInstitution}/>
+                <FormFieldLine label="Referral No." amharicLabel="የተላከበት የመዝገብ ቁጥር" value={formData.referralNo}/>
+                <FormFieldLine label="Name of Patient" amharicLabel="የታካሚው ሙሉ ሥም" value={patient?.name} />
+                <FormFieldLine label="Referral Date" amharicLabel="የተላከበት ቀን" value={formData.referralDate ? format(new Date(formData.referralDate), "PPP") : ""} />
+                <FormFieldLine label="Age" amharicLabel="ዕድሜ" value={patient?.age} />
+                <FormFieldLine label="Sex" amharicLabel="ፆታ" value={patient?.gender} />
+                <FormFieldLine label="Occupation" amharicLabel="የሥራ ዓይነት" value={formData.occupation} />
+            </div>
+
+            <FormTextArea label="Patient Health Problem Identified in Detail" amharicLabel="ታካሚው የተገኘበት የህመም ሁኔታ በዝርዝር" value={formData.problem} rows={4}/>
+            <FormTextArea label="Inactive Diagnosis" amharicLabel="የተገኘው የበሽታ ዓይነት" value={formData.diagnosis} />
+            <FormTextArea label="Action Taken" amharicLabel="የተወሰደው እርምጃ" value={formData.actionTaken} />
+            <FormTextArea label="Reasons For Referral" amharicLabel="ታካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
+
+            <div className="mt-6 grid grid-cols-3 gap-x-8 gap-y-2">
+                 <FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/>
+                 <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
+                 <FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/>
+            </div>
+            
+            <div className="mt-6 border-t-2 border-dashed border-gray-500 pt-4">
+                 <FormTextArea label="Name of H.I to please detaches and give feedback to the referring Health Institution." amharicLabel="ታካሚው ተፈላጊውን ህክምና ከተደረገለት በኋላ ከዚህ በታች ባለው ቦታ በመጠቀም ታካሚውን ለላከው የጤና ድርጅት መልስ ይፃፍ" rows={4}/>
+                 <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-2">
+                    <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
+                    <FormFieldLine label="Stamp" amharicLabel="ማህተም"/>
+                 </div>
+            </div>
+        </div>
+    );
+};
+
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
 

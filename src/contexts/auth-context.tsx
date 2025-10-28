@@ -143,7 +143,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   };
   
   const updateAppointmentStatus = (appointmentId: string, status: Appointment['status']) => {
-    if (status === 'Cancelled') {
+    if (status === 'Cancelled' || status === 'Completed') {
       setAppointments(prev => prev.filter(app => app.id !== appointmentId));
     } else {
       setAppointments(prev => prev.map(app => app.id === appointmentId ? { ...app, status: status } : app));

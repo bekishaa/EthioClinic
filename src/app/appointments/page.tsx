@@ -180,14 +180,19 @@ function NewAppointmentDialog() {
   const [appointmentDate, setAppointmentDate] = React.useState<Date>()
   const { toast } = useToast();
   const { patients, doctors, addAppointment } = useData();
+  const { currentUser } = useAuth();
   const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  const isDoctor = currentUser?.role === 'Doctor';
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
 
-    if (!data.patientId || !data.doctorId || !appointmentDate || !data.time) {
+    const doctorId = isDoctor ? currentUser?.id : data.doctorId;
+
+    if (!data.patientId || !doctorId || !appointmentDate || !data.time) {
        toast({
         variant: "destructive",
         title: "Booking Failed",
@@ -197,7 +202,7 @@ function NewAppointmentDialog() {
     }
     
     const selectedPatient = patients.find(p => p.id === data.patientId);
-    const selectedDoctor = doctors.find(d => d.id === data.doctorId);
+    const selectedDoctor = doctors.find(d => d.id === doctorId);
 
     if (!selectedPatient || !selectedDoctor) {
          toast({
@@ -261,19 +266,21 @@ function NewAppointmentDialog() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="doctor" className="text-right">
-                Doctor
-              </Label>
-              <Select name="doctorId">
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a doctor" />
-                </SelectTrigger>
-                <SelectContent>
-                  {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            {!isDoctor && (
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="doctor" className="text-right">
+                  Doctor
+                </Label>
+                <Select name="doctorId">
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select a doctor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {doctors.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="date" className="text-right">
                 Date

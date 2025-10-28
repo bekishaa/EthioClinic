@@ -14,7 +14,7 @@ import {
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { UserSwitcher } from "@/components/user-switcher";
 import { useAuth, useData } from "@/contexts/auth-context";
-import { format, isSameDay, isSameMonth, isSameWeek, startOfDay, subDays, startOfWeek, startOfMonth } from "date-fns";
+import { format, isSameDay, startOfDay, subDays, startOfWeek, startOfMonth } from "date-fns";
 
 function GeneralDashboard() {
   const { appointments, patients, labOrders } = useData();
@@ -254,18 +254,6 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">Since start of month</p>
           </CardContent>
         </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
-            <p className="text-xs text-muted-foreground">
-              {scheduledToday} scheduled
-            </p>
-          </CardContent>
-        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's New Patients</CardTitle>
@@ -296,7 +284,18 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
-       
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {scheduledToday} scheduled
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </>
   );
@@ -325,3 +324,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    

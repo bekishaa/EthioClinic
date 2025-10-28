@@ -153,10 +153,10 @@ function AppointmentsPage() {
                               </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
-                                {canEdit && <SelectItem value="Scheduled">Scheduled</SelectItem>}
+                                <SelectItem value="Scheduled">Scheduled</SelectItem>
                                 <SelectItem value="In Consultation">In Consultation</SelectItem>
                                 <SelectItem value="Completed">Completed</SelectItem>
-                                {canEdit && <SelectItem value="Cancelled">Cancelled</SelectItem>}
+                                <SelectItem value="Cancelled">Cancelled</SelectItem>
                             </SelectContent>
                           </Select>
                       </TableCell>

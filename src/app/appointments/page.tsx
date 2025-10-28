@@ -72,7 +72,16 @@ function AppointmentsPage() {
   };
 
 
-  const filteredAppointments = appointments.filter(app => date && format(new Date(app.time), "yyyy-MM-dd") === format(date, "yyyy-MM-dd"));
+  const filteredAppointments = appointments.filter(app => {
+    const isToday = date && format(new Date(app.time), "yyyy-MM-dd") === format(date, "yyyy-MM-dd");
+    if (!isToday) return false;
+
+    if (isDoctor) {
+      return app.doctor.id === currentUser.id;
+    }
+    
+    return true; // Show all for other roles
+  });
 
   return (
     <div className="space-y-8">
@@ -97,6 +106,7 @@ function AppointmentsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Appointments for {date ? format(date, "PPP") : "..."}</CardTitle>
+              {isDoctor && <CardDescription>Showing appointments assigned to you.</CardDescription>}
             </CardHeader>
             <CardContent>
               <Table>
@@ -135,7 +145,7 @@ function AppointmentsPage() {
                          <Select
                             value={appointment.status}
                             onValueChange={(value: Appointment["status"]) => handleStatusChange(appointment.id, value)}
-                            disabled={isDoctor && appointment.status !== 'In Consultation'}
+                            disabled={isDoctor && appointment.status === 'Scheduled'}
                           >
                             <SelectTrigger className="w-[150px]">
                               <SelectValue>
@@ -449,3 +459,5 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    

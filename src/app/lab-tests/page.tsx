@@ -54,7 +54,6 @@ import { useAuth, useData } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { labTestCategories, type LabTestItem } from "@/lib/lab-test-data";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useRouter } from "next/navigation";
@@ -202,6 +201,34 @@ function LabTestsPage() {
           </Table>
         </CardContent>
       </Card>
+       <style jsx global>{`
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable-area, .printable-area * {
+                visibility: visible;
+            }
+            .printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                margin: 0;
+                padding: 20px;
+                border: none;
+                box-shadow: none;
+                color: black;
+            }
+            .print-hidden {
+                display: none;
+            }
+            .lab-request-form {
+              background-color: white !important;
+            }
+        }
+    `}</style>
     </div>
   );
 }
@@ -216,6 +243,8 @@ function NewLabOrderDialog() {
   const [selectedTests, setSelectedTests] = React.useState<LabTestItem[]>([]);
   const router = useRouter();
 
+  const patient = patients.find(p => p.id === selectedPatientId);
+
   const handleTestSelection = (test: LabTestItem, checked: boolean | string) => {
     if (checked) {
       setSelectedTests(prev => [...prev, test]);
@@ -225,7 +254,6 @@ function NewLabOrderDialog() {
   };
   
   const handleSubmit = () => {
-    const patient = patients.find(p => p.id === selectedPatientId);
     const doctor = doctors.find(d => d.id === currentUser?.id);
     
     if (!patient || !doctor || selectedTests.length === 0) {
@@ -252,9 +280,40 @@ function NewLabOrderDialog() {
     // Redirect to billing for the patient
     router.push(`/billing?patientId=${patient.id}&orderId=${newOrder.id}`);
   };
+  
+  const handlePrint = () => {
+    window.print();
+  };
 
-  const isTestSelected = (test: LabTestItem) => {
-    return selectedTests.some(t => t.name === test.name);
+  const isTestSelected = (testName: string) => {
+    return selectedTests.some(t => t.name === testName);
+  };
+
+  const TestCategory = ({ title, testNames }: { title: string; testNames: string[] }) => {
+    const allTestsInCategory = labTestCategories.find(c => c.title === title)?.tests || [];
+    
+    return (
+        <div className="border border-black p-2 break-inside-avoid-page">
+            <h3 className="font-bold text-center border-b border-black mb-2 text-sm">{title.toUpperCase()}</h3>
+            <div className="space-y-1">
+                {testNames.map(testName => {
+                    const test = allTestsInCategory.find(t => t.name === testName);
+                    if (!test) return null;
+                    return (
+                        <div key={test.name} className="flex items-center space-x-2">
+                            <Checkbox 
+                                id={test.name} 
+                                onCheckedChange={(checked) => handleTestSelection(test, checked)}
+                                checked={isTestSelected(test.name)}
+                                className="w-3 h-3 rounded-none border-black"
+                            />
+                            <label htmlFor={test.name} className="text-xs leading-tight">{test.name}</label>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
   };
 
   return (
@@ -269,79 +328,91 @@ function NewLabOrderDialog() {
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Order
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="max-w-4xl print-hidden">
           <DialogHeader>
             <DialogTitle>New Lab Order</DialogTitle>
             <DialogDescription>
-              Create a new lab test order for a patient. The patient will be directed to the cashier for payment.
+              Select a patient and the required tests, then send to billing or print.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="patient" className="text-right">
-                Patient
-              </Label>
-              <Select name="patientId" onValueChange={setSelectedPatientId} value={selectedPatientId}>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a patient" />
-                </SelectTrigger>
-                <SelectContent>
-                  {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-4 items-start gap-4">
-              <Label htmlFor="testName" className="text-right pt-2">
-                Tests
-              </Label>
-              <div className="col-span-3">
-                <Card>
-                  <CardContent className="p-2">
-                    <ScrollArea className="h-64">
-                    <Accordion type="multiple" className="w-full">
-                      {labTestCategories.map(category => (
-                        <AccordionItem value={category.title} key={category.title}>
-                          <AccordionTrigger>{category.title}</AccordionTrigger>
-                          <AccordionContent>
-                            <div className="flex flex-col gap-2 p-2">
-                              {category.tests.map(test => (
-                                <div key={test.name} className="flex items-center justify-between space-x-2">
-                                  <div className="flex items-center space-x-2">
-                                    <Checkbox 
-                                      id={test.name} 
-                                      checked={isTestSelected(test)}
-                                      onCheckedChange={(checked) => handleTestSelection(test, checked)}
-                                    />
-                                    <label
-                                      htmlFor={test.name}
-                                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                    >
-                                      {test.name}
-                                    </label>
-                                  </div>
-                                  <span className="text-xs font-mono text-muted-foreground">ETB {test.price.toFixed(2)}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                      ))}
-                    </Accordion>
+          
+          <div className="grid grid-cols-5 gap-4">
+              <div className="col-span-2 space-y-4">
+                 <div className="grid w-full items-center gap-1.5">
+                    <Label htmlFor="patient">Patient</Label>
+                    <Select name="patientId" onValueChange={setSelectedPatientId} value={selectedPatientId}>
+                        <SelectTrigger>
+                        <SelectValue placeholder="Select a patient" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {patients.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.patientId})</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="space-y-2">
+                    <h3 className="font-semibold text-sm">Selected Tests ({selectedTests.length})</h3>
+                    <ScrollArea className="h-96 border rounded-md p-2">
+                        {selectedTests.length > 0 ? (
+                             <ul className="list-disc list-inside text-sm">
+                                {selectedTests.map(t => <li key={t.name}>{t.name}</li>)}
+                            </ul>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center pt-4">No tests selected.</p>
+                        )}
                     </ScrollArea>
-                  </CardContent>
-                </Card>
-                 {selectedTests.length > 0 && (
-                  <div className="mt-4">
-                    <h4 className="font-semibold text-sm mb-2">Selected Tests ({selectedTests.length}):</h4>
-                    <ul className="list-disc list-inside text-sm text-muted-foreground">
-                      {selectedTests.map(t => <li key={t.name}>{t.name}</li>)}
-                    </ul>
-                  </div>
-                 )}
+                 </div>
               </div>
-            </div>
+              <div className="col-span-3">
+                 <div className="lab-request-form printable-area bg-white text-black p-4 border rounded-md shadow-lg">
+                    {/* Header */}
+                    <div className="text-center border-b-2 border-black pb-2">
+                        <h2 className="text-sm font-bold">KILINIIKAA GIDDU-GALEESSA ARAADA</h2>
+                        <h2 className="text-sm font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
+                        <h2 className="text-sm font-bold">ARADA MEDIUM CLINIC</h2>
+                        <p className="text-xs">+251911747608(Shashemene)</p>
+                        <h3 className="text-lg font-bold tracking-wider mt-2">LABORATORY REQUEST FORM</h3>
+                    </div>
+                    {/* Patient Info */}
+                    <div className="grid grid-cols-4 gap-x-2 gap-y-1 text-xs mt-2 border-b border-black pb-2">
+                        <div className="col-span-2"><strong>Name:</strong> {patient?.name || '................................'}</div>
+                        <div><strong>Age:</strong> {patient?.age || '........'}</div>
+                        <div><strong>Sex:</strong> {patient?.gender || '........'}</div>
+                        <div className="col-span-2"><strong>Card No:</strong> {patient?.patientId || '................'}</div>
+                        <div className="col-span-2"><strong>Date:</strong> {format(new Date(), 'PPP')}</div>
+                    </div>
+                     {/* Test Sections */}
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                        <div className="space-y-2">
+                            <TestCategory title="Hematology" testNames={["B/F", "WBCs total", "Diff. Count", "Hgb", "Hct", "ESR", "B/G & RB", "CBC"]} />
+                            <TestCategory title="Serology" testNames={["Widal test", "Weil-Felix test", "Rheumatoid", "ASO", "VDRL/RPR", "Preg test", "H Pylori", "HBsAg", "PIHCT", "HCV", "HIV", "UIS", "EKG", "X-ray", "X-HBV"]} />
+                        </div>
+                        <div className="space-y-2">
+                             <TestCategory title="Urinalysis" testNames={["Glucose", "Protein", "Urobilinogen", "Bilirubin", "Ketone", "PH", "SP.Gravity", "Nitrate", "Color", "V-DU"]} />
+                             <TestCategory title="Microscopy" testNames={["WBCs", "RBCs", "Bacteria", "Others"]} />
+                             <TestCategory title="Bacterology" testNames={["AFB", "Gram Stain"]} />
+                             <TestCategory title="Mycology" testNames={["Wet Smear/Mount", "KOH"]} />
+                        </div>
+                    </div>
+                     {/* Footer */}
+                    <div className="flex justify-between items-end mt-4 text-xs">
+                        <div>
+                            <strong>Requested by:</strong> {currentUser?.name || '............................'}
+                        </div>
+                         <div>
+                            <strong>Reported:</strong> ............................
+                        </div>
+                        <div>
+                            <strong>Sign:</strong> ............................
+                        </div>
+                    </div>
+                 </div>
+              </div>
           </div>
-          <DialogFooter>
+          
+          <DialogFooter className="print-hidden">
+            <Button type="button" variant="outline" onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" /> Print Request
+            </Button>
             <DialogClose asChild ref={closeRef}>
               <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
@@ -496,20 +567,20 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
         <div className="py-4 space-y-6">
             <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                    <p className="font-medium text-muted-foreground">Age</p>
-                    <p>{getAge(patient.age)} years</p>
+                    <div className="font-medium text-muted-foreground">Age</div>
+                    <div>{getAge(patient.age)} years</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Gender</p>
-                    <p>{patient.gender || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Gender</div>
+                    <div>{patient.gender || "N/A"}</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Phone</p>
-                    <p>{patient.phone || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Phone</div>
+                    <div>{patient.phone || "N/A"}</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Address</p>
-                    <p>{patient.address || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Address</div>
+                    <div>{patient.address || "N/A"}</div>
                 </div>
             </div>
             <Separator />
@@ -520,14 +591,14 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                   <div className="space-y-4 pr-4">
                     {patientHistory.map(app => (
                        <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                         <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
+                         <div className="font-semibold">{format(new Date(app.time), "PPP, p")}</div>
                          <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
                          <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                        </div>
                     ))}
                   </div>
                 ) : (
-                   <p className="text-sm text-muted-foreground text-center py-4">No visit history found.</p>
+                   <div className="text-sm text-muted-foreground text-center py-4">No visit history found.</div>
                 )}
               </ScrollArea>
             </div>

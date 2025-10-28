@@ -51,7 +51,10 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => initialUsers);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
+    const superAdmin = initialUsers.find(u => u.role === 'Super Admin');
+    return superAdmin || initialUsers[0] || null;
+  });
 
   const [patients, setPatients] = useState<Patient[]>(() => initialPatients);
   const [appointments, setAppointments] = useState<Appointment[]>(() => initialAppointments);
@@ -60,13 +63,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [doctors, setDoctors] = useState<Doctor[]>(() => initialDoctors);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => initialPurchaseOrders);
   const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
-
-  useEffect(() => {
-    // On initial load, set the current user to the Super Admin or the first user.
-    const superAdmin = users.find(u => u.role === 'Super Admin');
-    setCurrentUser(superAdmin || users[0] || null);
-  }, []); // Run only once on initial mount
-
 
   const login = (userId: string) => {
     const user = users.find(u => u.id === userId);

@@ -35,6 +35,7 @@ interface DataContextType {
   purchaseOrders: PurchaseOrder[];
   labTestCategories: typeof initialLabTestCategories;
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'>) => Patient;
+  updatePatient: (patientId: string, updates: Partial<Omit<Patient, 'id' | 'patientId'>>) => void;
   addAppointment: (appointment: Omit<Appointment, 'id' | 'status'>) => Appointment;
   updateAppointmentStatus: (appointmentId: string, status: Appointment['status']) => void;
   updateAppointmentDoctor: (appointmentId: string, doctor: Doctor) => void;
@@ -111,6 +112,14 @@ export function AppProviders({ children }: { children: ReactNode }) {
     };
     setPatients(prev => [...prev, newPatient]);
     return newPatient;
+  };
+  
+  const updatePatient = (patientId: string, updates: Partial<Omit<Patient, 'id' | 'patientId'>>) => {
+    setPatients(prevPatients =>
+      prevPatients.map(p =>
+        p.id === patientId ? { ...p, ...updates } : p
+      )
+    );
   };
 
   const addAppointment = (appointment: Omit<Appointment, 'id' | 'status'>) => {
@@ -213,6 +222,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     purchaseOrders,
     labTestCategories,
     addPatient, 
+    updatePatient,
     addAppointment,
     updateAppointmentStatus,
     updateAppointmentDoctor,

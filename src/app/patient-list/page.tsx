@@ -28,7 +28,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { Patient } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 
 function PatientListPage() {
   const { patients } = useData();
@@ -43,6 +47,7 @@ function PatientListPage() {
   );
   
   const isSuperAdmin = currentUser?.role === 'Super Admin';
+  const canEdit = currentUser?.role === 'Super Admin' || currentUser?.role === 'Receptionist + Cashier';
 
   return (
     <div className="space-y-8">
@@ -109,10 +114,14 @@ function PatientListPage() {
                                 View Details
                             </DropdownMenuItem>
                          </PatientDetailDialog>
-                        <DropdownMenuItem>
-                          <FilePenLine className="mr-2 h-4 w-4" />
-                          Edit Profile
-                        </DropdownMenuItem>
+                        {canEdit && (
+                          <EditPatientDialog patient={patient}>
+                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                              <FilePenLine className="mr-2 h-4 w-4" />
+                              Edit Profile
+                            </DropdownMenuItem>
+                          </EditPatientDialog>
+                        )}
                         {isSuperAdmin && (
                             <DropdownMenuItem className="text-destructive">
                                 <Trash2 className="mr-2 h-4 w-4" />
@@ -135,6 +144,86 @@ function PatientListPage() {
       </Card>
     </div>
   );
+}
+
+function EditPatientDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {
+    const { updatePatient } = useData();
+    const { toast } = useToast();
+    const closeRef = React.useRef<HTMLButtonElement>(null);
+
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const data = Object.fromEntries(formData.entries());
+
+        const updates = {
+            name: data.name as string,
+            phone: data.phone as string,
+            address: data.address as string,
+            age: data.age ? parseInt(data.age as string, 10) : undefined,
+            gender: data.gender as string,
+        };
+
+        updatePatient(patient.id, updates);
+        
+        toast({
+            title: "Patient Updated",
+            description: `${patient.name}'s profile has been updated.`,
+        });
+
+        closeRef.current?.click();
+    };
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent>
+                <form onSubmit={handleSubmit}>
+                    <DialogHeader>
+                        <DialogTitle>Edit Patient Profile</DialogTitle>
+                        <DialogDescription>Update the details for {patient.name}.</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="name" className="text-right">Name</Label>
+                            <Input id="name" name="name" defaultValue={patient.name} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="age" className="text-right">Age</Label>
+                            <Input id="age" name="age" type="number" defaultValue={patient.age} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="gender" className="text-right">Gender</Label>
+                             <Select name="gender" defaultValue={patient.gender}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder="Select gender" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Male">Male</SelectItem>
+                                    <SelectItem value="Female">Female</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="phone" className="text-right">Phone</Label>
+                            <Input id="phone" name="phone" defaultValue={patient.phone} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label htmlFor="address" className="text-right pt-2">Address</Label>
+                            <Textarea id="address" name="address" defaultValue={patient.address} className="col-span-3" />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild ref={closeRef}>
+                          <Button type="button" variant="ghost">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save Changes</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
 }
 
 function PatientDetailDialog({ patient, children }: { patient: Patient, children: React.ReactNode }) {

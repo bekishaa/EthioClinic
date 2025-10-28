@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { useAuth, useData } from "@/contexts/auth-context";
-import { Send, Plus, Trash2, Printer } from "lucide-react";
+import { Send, Plus, Trash2, Printer, Check, ChevronsUpDown } from "lucide-react";
 import type { Medicine, Patient } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -13,6 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { format } from 'date-fns';
 import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+
 
 type PrescribedMedicine = { 
   id: string;
@@ -73,10 +75,15 @@ function PrescriptionsPage() {
     const patient = patients.find(p => p.id === patientId);
     setSelectedPatient(patient || null);
   };
-
+  
   if (!currentUser) {
-    return <div>Loading...</div>;
+    return (
+        <div className="flex items-center justify-center h-screen">
+            <p>Loading user data...</p>
+        </div>
+    );
   }
+
 
   return (
     <div className="space-y-8">
@@ -98,11 +105,11 @@ function PrescriptionsPage() {
                 <h3 className="font-semibold">Add Medicine</h3>
                 <div className="space-y-2">
                     <label className="text-sm font-medium">Medicine Name</label>
-                    <Input 
-                        placeholder="e.g., Amoxicillin 500mg"
+                     <MedicineCombobox 
+                        medicines={medicines}
                         value={customMedicine}
-                        onChange={(e) => setCustomMedicine(e.target.value)}
-                    />
+                        onValueChange={setCustomMedicine}
+                     />
                 </div>
                  <div className="space-y-2">
                     <label className="text-sm font-medium">Dosage / Instruction</label>
@@ -223,6 +230,61 @@ function PrescriptionsPage() {
     </div>
   );
 }
+
+function MedicineCombobox({ medicines, value, onValueChange }: { medicines: Medicine[], value: string, onValueChange: (value: string) => void }) {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between"
+        >
+          {value
+            ? medicines.find((med) => med.name.toLowerCase() === value.toLowerCase())?.name || value
+            : "Select or type medicine..."}
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+        <Command shouldFilter={true}>
+          <CommandInput 
+            placeholder="Search medicine..."
+            onValueChange={onValueChange}
+            value={value}
+           />
+           <CommandList>
+            <CommandEmpty>No medicine found. Type to add custom.</CommandEmpty>
+            <CommandGroup>
+              {medicines.map((med) => (
+                <CommandItem
+                  key={med.id}
+                  value={med.name}
+                  onSelect={(currentValue) => {
+                    onValueChange(currentValue === value ? "" : currentValue);
+                    setOpen(false);
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 h-4 w-4",
+                      value.toLowerCase() === med.name.toLowerCase() ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                  {med.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+           </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 
 
 export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor"]);

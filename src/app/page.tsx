@@ -188,10 +188,9 @@ function ReceptionistDashboard() {
   const { appointments, patients, labOrders } = useData();
 
   const today = startOfDay(new Date());
+  const weekStart = startOfWeek(today);
+  const monthStart = startOfMonth(today);
 
-  const appointmentsToday = appointments.filter(app => isSameDay(new Date(app.time), today));
-  const scheduledToday = appointmentsToday.filter(app => app.status === 'Scheduled').length;
-  
   const getRevenueForPeriod = (startDate: Date, endDate: Date) => {
     return (
       labOrders
@@ -205,9 +204,7 @@ function ReceptionistDashboard() {
   };
 
   const todaysRevenue = getRevenueForPeriod(today, new Date());
-  const weekStart = startOfWeek(today);
   const weeklyRevenue = getRevenueForPeriod(weekStart, new Date());
-  const monthStart = startOfMonth(today);
   const monthlyRevenue = getRevenueForPeriod(monthStart, new Date());
 
   const getNewPatientsForPeriod = (startDate: Date, endDate: Date) => {
@@ -220,6 +217,24 @@ function ReceptionistDashboard() {
   const newPatientsToday = getNewPatientsForPeriod(today, new Date());
   const newPatientsWeekly = getNewPatientsForPeriod(weekStart, new Date());
   const newPatientsMonthly = getNewPatientsForPeriod(monthStart, new Date());
+
+  const appointmentsToday = appointments.filter(app => isSameDay(new Date(app.time), today));
+  const scheduledToday = appointmentsToday.filter(app => app.status === 'Scheduled').length;
+
+  const last7Days = Array.from({ length: 7 }, (_, i) => subDays(today, i)).reverse();
+  const weeklyRevenueData = last7Days.map(day => ({
+    day: format(day, "E"),
+    revenue: getRevenueForPeriod(day, startOfDay(subDays(day, -1))),
+  }));
+
+  const chartConfig = {
+    revenue: { label: "Revenue", color: "hsl(var(--primary))" },
+  };
+
+  const recentActivities = [
+    ...appointments.slice(0, 2).map(a => ({ type: 'appointment', data: a, date: new Date(a.time) })),
+    ...labOrders.slice(0, 2).map(o => ({ type: 'lab', data: o, date: new Date(o.orderDate) })),
+  ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
   return (
     <>
@@ -256,6 +271,18 @@ function ReceptionistDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {scheduledToday} scheduled
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Today's New Patients</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
@@ -284,16 +311,65 @@ function ReceptionistDashboard() {
             <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Appointments Today</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="col-span-4">
+          <CardHeader>
+            <CardTitle className="font-headline">Weekly Revenue</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{appointmentsToday.length}</div>
-            <p className="text-xs text-muted-foreground">
-              {scheduledToday} scheduled
-            </p>
+          <CardContent className="pl-2">
+            <ChartContainer config={chartConfig} className="h-[300px] w-full">
+              <ResponsiveContainer>
+                <BarChart data={weeklyRevenueData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                  <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
+                  <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `ETB ${value}`} />
+                  <Tooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+        <Card className="col-span-4 lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="font-headline">Recent Activity</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             {recentActivities.map((activity, index) => {
+              if (activity.type === 'appointment') {
+                const app = activity.data as any;
+                return (
+                  <div key={`act-app-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>Appointment for <span className="font-semibold">{app.patient.name}</span> with Dr. {app.doctor.name}.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(app.time), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              if (activity.type === 'lab') {
+                const order = activity.data as any;
+                return (
+                  <div key={`act-lab-${index}`} className="flex items-start gap-4">
+                    <div className="p-2 bg-muted rounded-full">
+                      <FlaskConical className="h-4 w-4" />
+                    </div>
+                    <div className="text-sm">
+                      <p>Lab order created for <span className="font-semibold">{order.patient.name}</span> by Dr. {order.doctor.name}.</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(order.orderDate), "PPP, p")}</p>
+                    </div>
+                  </div>
+                )
+              }
+              return null;
+            })}
+            {recentActivities.length === 0 && <p className="text-sm text-muted-foreground">No recent activity.</p>}
           </CardContent>
         </Card>
       </div>

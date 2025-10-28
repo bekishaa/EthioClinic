@@ -350,16 +350,16 @@ function ReferralDialog() {
 }
 
 const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: string | number | null, amharicLabel?: string }) => (
-    <div className="flex items-end text-sm">
-        <span className="font-medium min-w-[180px]">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}:</span>
-        <span className="flex-1 border-b border-dotted border-gray-400 px-2">{value || ""}</span>
+    <div className="flex items-end text-sm mt-2">
+        <span className="font-medium w-48 shrink-0">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}:</span>
+        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all">{value || ""}</span>
     </div>
 );
 
 const FormTextArea = ({ label, value, amharicLabel, rows = 2 }: { label: string, value?: string, amharicLabel?: string, rows?: number }) => (
     <div className="text-sm mt-4">
         <p className="font-medium">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}</p>
-        <div style={{minHeight: `${rows * 1.5}rem`}} className="w-full mt-1 p-2 border-b border-dotted border-gray-400 whitespace-pre-wrap">{value || ""}</div>
+        <div style={{minHeight: `${rows * 1.5}rem`}} className="w-full mt-1 p-2 border-b border-dotted border-gray-400 whitespace-pre-wrap break-words">{value || ""}</div>
     </div>
 );
 
@@ -389,16 +389,17 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             <FormTextArea label="Action Taken" amharicLabel="የተወሰደው እርምጃ" value={formData.actionTaken} />
             <FormTextArea label="Reasons For Referral" amharicLabel="ታካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
 
-            <div className="mt-6 grid grid-cols-3 gap-x-8 gap-y-2">
+            <div className="mt-8 grid grid-cols-3 gap-x-8 gap-y-2">
                  <FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/>
                  <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
                  <FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/>
             </div>
             
-            <div className="mt-6 border-t-2 border-dashed border-gray-500 pt-4">
-                 <FormTextArea label="Name of H.I to please detaches and give feedback to the referring Health Institution." amharicLabel="ታካሚው ተፈላጊውን ህክምና ከተደረገለት በኋላ ከዚህ በታች ባለው ቦታ በመጠቀም ታካሚውን ለላከው የጤና ድርጅት መልስ ይፃፍ" rows={4}/>
-                 <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-2">
-                    <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
+            <div className="mt-8 border-t-2 border-dashed border-gray-500 pt-4">
+                 <h3 className="text-center font-bold underline">መልስ መስጫ</h3>
+                 <FormTextArea label="Name of H.I to please detaches and give feedback to the referring Health Institution." amharicLabel="ታካሚው ተፈላጊውን ህክምና ከተደረገለት በኋላ ከዚህ በታች ባለው ቦታ በመጠቀም ታካሚውን ለላከው የጤና ድርጅት መልስ ይፃፍ" value="" rows={4}/>
+                 <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-2">
+                    <FormFieldLine label="Signature" amharicLabel="ፊርMA"/>
                     <FormFieldLine label="Stamp" amharicLabel="ማህተም"/>
                  </div>
             </div>
@@ -408,5 +409,3 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
-
-    

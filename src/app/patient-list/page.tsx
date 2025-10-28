@@ -364,3 +364,5 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 
 
 export default withAuth(PatientListPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    

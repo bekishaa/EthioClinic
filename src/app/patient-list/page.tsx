@@ -265,20 +265,20 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
         <div className="py-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
             <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                    <p className="font-medium text-muted-foreground">Age</p>
-                    <p>{getAge(patient.age)} years</p>
+                    <div className="font-medium text-muted-foreground">Age</div>
+                    <div>{getAge(patient.age)} years</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Gender</p>
-                    <p>{patient.gender || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Gender</div>
+                    <div>{patient.gender || "N/A"}</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Phone</p>
-                    <p>{patient.phone || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Phone</div>
+                    <div>{patient.phone || "N/A"}</div>
                 </div>
                 <div>
-                    <p className="font-medium text-muted-foreground">Address</p>
-                    <p>{patient.address || "N/A"}</p>
+                    <div className="font-medium text-muted-foreground">Address</div>
+                    <div>{patient.address || "N/A"}</div>
                 </div>
             </div>
              <Separator />
@@ -290,14 +290,14 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientAppointments.map(app => (
                         <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                            <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
+                            <div className="font-semibold">{format(new Date(app.time), "PPP, p")}</div>
                             <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                         </div>
                         ))}
                     </div>
                     ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No visit history found.</p>
+                    <div className="text-sm text-muted-foreground text-center py-4">No visit history found.</div>
                     )}
                 </div>
              )}
@@ -309,14 +309,14 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientLabOrders.map(order => (
                         <div key={order.id} className="text-sm p-3 bg-muted rounded-md">
-                            <p className="font-semibold">{format(new Date(order.orderDate), "PPP")}</p>
+                            <div className="font-semibold">{format(new Date(order.orderDate), "PPP")}</div>
                              <div className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></div>
                         </div>
                         ))}
                     </div>
                     ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No lab history found.</p>
+                    <div className="text-sm text-muted-foreground text-center py-4">No lab history found.</div>
                     )}
                 </div>
              )}
@@ -346,7 +346,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                             </TableBody>
                         </Table>
                     ) : (
-                         <p className="text-sm text-muted-foreground text-center py-4">No transactions found.</p>
+                         <div className="text-sm text-muted-foreground text-center py-4">No transactions found.</div>
                     )}
                 </div>
              )}
@@ -364,3 +364,5 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 
 
 export default withAuth(PatientListPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    

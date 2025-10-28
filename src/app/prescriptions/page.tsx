@@ -74,6 +74,10 @@ function PrescriptionsPage() {
     setSelectedPatient(patient || null);
   };
 
+  if (!currentUser) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Prescription Management</h1>
@@ -173,7 +177,7 @@ function PrescriptionsPage() {
             </div>
             <div className="mt-16 flex justify-between items-end text-sm">
                  <div className="w-2/3">
-                    <span className="font-bold">Dr:</span> {currentUser?.name || '___________________'}
+                    <span className="font-bold">Dr:</span> {currentUser.name}
                  </div>
                  <div className="w-1/3 text-center">
                     <p>___________________</p>
@@ -205,7 +209,7 @@ function PrescriptionsPage() {
                 border: none;
                 box-shadow: none;
             }
-            .print\:hidden {
+            .print\\:hidden {
                 display: none;
             }
             /* Hide non-printable elements */

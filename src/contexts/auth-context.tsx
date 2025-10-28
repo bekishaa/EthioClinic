@@ -62,11 +62,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
 
   useEffect(() => {
-    if (!currentUser) {
-      const superAdmin = users.find(u => u.role === 'Super Admin');
-      setCurrentUser(superAdmin || users[0] || null);
-    }
-  }, [users, currentUser]);
+    // On initial load, set the current user to the Super Admin or the first user.
+    const superAdmin = users.find(u => u.role === 'Super Admin');
+    setCurrentUser(superAdmin || users[0] || null);
+  }, []); // Run only once on initial mount
 
 
   const login = (userId: string) => {

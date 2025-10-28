@@ -521,8 +521,8 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     {patientHistory.map(app => (
                        <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
                          <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
-                         <p className="text-muted-foreground">Doctor: {app.doctor.name}</p>
-                         <p className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></p>
+                         <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
+                         <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                        </div>
                     ))}
                   </div>

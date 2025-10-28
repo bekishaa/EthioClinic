@@ -377,8 +377,8 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                         {patientAppointments.map(app => (
                         <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
                             <p className="font-semibold">{format(new Date(app.time), "PPP, p")}</p>
-                            <p className="text-muted-foreground">Doctor: {app.doctor.name}</p>
-                            <p className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></p>
+                            <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
+                            <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                         </div>
                         ))}
                     </div>
@@ -396,8 +396,8 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                         {patientLabOrders.map(order => (
                         <div key={order.id} className="text-sm p-3 bg-muted rounded-md">
                             <p className="font-semibold">{format(new Date(order.orderDate), "PPP")}</p>
-                             <p className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</p>
-                            <p className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></p>
+                             <div className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</div>
+                            <div className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></div>
                         </div>
                         ))}
                     </div>

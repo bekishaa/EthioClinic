@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -298,7 +297,7 @@ function ReferralDialog() {
 
             {/* Preview Section */}
             <div className="md:col-span-2 hidden md:block">
-                 <div className="bg-white text-black p-6 rounded-lg shadow-lg aspect-[8.5/11] overflow-auto">
+                 <div className="bg-white text-black p-6 rounded-lg shadow-lg w-full h-full">
                     <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
             </div>
@@ -351,11 +350,11 @@ function ReferralDialog() {
 
 const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: string | number | null, amharicLabel?: string }) => (
     <div className="flex items-end text-sm mt-2">
-        <div className="flex flex-col shrink-0">
+        <div className="flex flex-col shrink-0 pr-2">
             <span className="font-medium text-xs">{amharicLabel}</span>
             <span className="font-medium">{label}:</span>
         </div>
-        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all ml-2">{value || ""}</span>
+        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all">{value || ""}</span>
     </div>
 );
 
@@ -372,7 +371,7 @@ const FormTextArea = ({ label, value, amharicLabel, rows = 2 }: { label: string,
 
 const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient | null, doctor: any, formData: any }) => {
     return (
-        <div className="bg-white text-black p-4 w-full h-full text-xs">
+        <div className="bg-white text-black p-4 w-full h-full text-xs flex flex-col">
             <div className="text-center border-b pb-2 border-gray-400">
                 <h2 className="text-sm font-bold">አራዳ መካከለኛ ክሊኒክ</h2>
                 <h2 className="text-sm font-bold">ARADA MEDIUM CLINIC</h2>
@@ -398,7 +397,7 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             <FormTextArea label="Patient Health Problem Identified in Detail" amharicLabel="ታካሚው የተገኘበት የህመም ሁኔታ በዝርዝር" value={formData.problem} rows={4}/>
             <FormTextArea label="Enactive Diagnosis" amharicLabel="የተገኘው የበሽታ ዓይነት" value={formData.diagnosis} />
             <FormTextArea label="Action Taken" amharicLabel="የተወሰደው እርምጃ" value={formData.actionTaken} />
-            <FormTextArea label="Reasons For Referral" amharicLabel="ታካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
+            <FormTextArea label="Reasons For Referral" amharicLabel="타ካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
 
             <div className="mt-8 grid grid-cols-3 gap-x-8 items-end">
                  <FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/>
@@ -415,8 +414,8 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
                  <div className="h-24 border-b border-dotted border-gray-400"></div>
 
                  <div className="mt-8 grid grid-cols-2 gap-x-8">
-                    <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
-                    <FormFieldLine label="Stamp" amharicLabel="ማህተም"/>
+                    <FormFieldLine label="Signature" amharicLabel="ፊрማ"/>
+                    <FormFieldLine label="Stamp" amharicLabel="마ህተም"/>
                  </div>
             </div>
         </div>
@@ -425,5 +424,3 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
-
-    

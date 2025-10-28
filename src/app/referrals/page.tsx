@@ -283,7 +283,7 @@ function ReferralDialog() {
                     <Textarea name="problem" value={formData.problem} onChange={handleInputChange} rows={3} />
                 </div>
                  <div className="space-y-2">
-                    <Label>Inactive Diagnosis</Label>
+                    <Label>Enactive Diagnosis</Label>
                     <Textarea name="diagnosis" value={formData.diagnosis} onChange={handleInputChange} rows={2} />
                 </div>
                  <div className="space-y-2">
@@ -351,17 +351,24 @@ function ReferralDialog() {
 
 const FormFieldLine = ({ label, value, amharicLabel }: { label: string, value?: string | number | null, amharicLabel?: string }) => (
     <div className="flex items-end text-sm mt-2">
-        <span className="font-medium w-48 shrink-0">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}:</span>
-        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all">{value || ""}</span>
+        <div className="flex flex-col shrink-0">
+            <span className="font-medium text-xs">{amharicLabel}</span>
+            <span className="font-medium">{label}:</span>
+        </div>
+        <span className="flex-1 border-b border-dotted border-gray-400 px-2 break-all ml-2">{value || ""}</span>
     </div>
 );
 
 const FormTextArea = ({ label, value, amharicLabel, rows = 2 }: { label: string, value?: string, amharicLabel?: string, rows?: number }) => (
     <div className="text-sm mt-4">
-        <p className="font-medium">{amharicLabel && <span className="block text-xs">{amharicLabel}</span>}{label}</p>
-        <div style={{minHeight: `${rows * 1.5}rem`}} className="w-full mt-1 p-2 border-b border-dotted border-gray-400 whitespace-pre-wrap break-words">{value || ""}</div>
+        <p className="font-medium flex flex-col">
+            <span className="text-xs">{amharicLabel}</span>
+            <span>{label}</span>
+        </p>
+        <div style={{minHeight: `${rows * 1.5}rem`}} className="w-full mt-1 p-1 border-b border-dotted border-gray-400 whitespace-pre-wrap break-words">{value || ""}</div>
     </div>
 );
+
 
 const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient | null, doctor: any, formData: any }) => {
     return (
@@ -374,22 +381,26 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
                 <h3 className="text-base font-bold underline">Health Referral FORM</h3>
             </div>
             
-            <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-2">
+            <div className="mt-4 grid grid-cols-2 gap-x-8">
                 <FormFieldLine label="Name of Health Institution" amharicLabel="የጤና ድርጅቱ ሙሉ ሥም" value={formData.healthInstitution}/>
                 <FormFieldLine label="Referral No." amharicLabel="የተላከበት የመዝገብ ቁጥር" value={formData.referralNo}/>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-x-8">
                 <FormFieldLine label="Name of Patient" amharicLabel="የታካሚው ሙሉ ሥም" value={patient?.name} />
                 <FormFieldLine label="Referral Date" amharicLabel="የተላከበት ቀን" value={formData.referralDate ? format(new Date(formData.referralDate), "PPP") : ""} />
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-x-8">
                 <FormFieldLine label="Age" amharicLabel="ዕድሜ" value={patient?.age} />
                 <FormFieldLine label="Sex" amharicLabel="ፆታ" value={patient?.gender} />
                 <FormFieldLine label="Occupation" amharicLabel="የሥራ ዓይነት" value={formData.occupation} />
             </div>
 
             <FormTextArea label="Patient Health Problem Identified in Detail" amharicLabel="ታካሚው የተገኘበት የህመም ሁኔታ በዝርዝር" value={formData.problem} rows={4}/>
-            <FormTextArea label="Inactive Diagnosis" amharicLabel="የተገኘው የበሽታ ዓይነት" value={formData.diagnosis} />
+            <FormTextArea label="Enactive Diagnosis" amharicLabel="የተገኘው የበሽታ ዓይነት" value={formData.diagnosis} />
             <FormTextArea label="Action Taken" amharicLabel="የተወሰደው እርምጃ" value={formData.actionTaken} />
             <FormTextArea label="Reasons For Referral" amharicLabel="ታካሚው የተላከበት ምክንያት" value={formData.reasonForReferral} rows={3}/>
 
-            <div className="mt-8 grid grid-cols-3 gap-x-8 gap-y-2">
+            <div className="mt-8 grid grid-cols-3 gap-x-8 items-end">
                  <FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/>
                  <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
                  <FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/>
@@ -397,9 +408,14 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             
             <div className="mt-8 border-t-2 border-dashed border-gray-500 pt-4">
                  <h3 className="text-center font-bold underline">መልስ መስጫ</h3>
-                 <FormTextArea label="Name of H.I to please detaches and give feedback to the referring Health Institution." amharicLabel="ታካሚው ተፈላጊውን ህክምና ከተደረገለት በኋላ ከዚህ በታች ባለው ቦታ በመጠቀም ታካሚውን ለላከው የጤና ድርጅት መልስ ይፃፍ" value="" rows={4}/>
-                 <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-2">
-                    <FormFieldLine label="Signature" amharicLabel="ፊርMA"/>
+                 <p className="text-xs mt-2">
+                    <span className="font-medium">ታካሚው ተፈላጊውን ህክምና ከተደረገለት በኋላ ከዚህ በታች ባለው ቦታ በመጠቀም ታካሚውን ለላከው የጤና ድርጅት መልስ ይፃፍ</span><br/>
+                    Name of H.I to please detaches and give feedback to the referring Health Institution.
+                 </p>
+                 <div className="h-24 border-b border-dotted border-gray-400"></div>
+
+                 <div className="mt-8 grid grid-cols-2 gap-x-8">
+                    <FormFieldLine label="Signature" amharicLabel="ፊርማ"/>
                     <FormFieldLine label="Stamp" amharicLabel="ማህተም"/>
                  </div>
             </div>
@@ -409,3 +425,5 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
+
+    

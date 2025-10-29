@@ -92,7 +92,7 @@ function StockControlPage() {
                   </TableCell>
                   <TableCell>
                      <Badge variant={getExpiryBadgeVariant(med.expiryDate)}>
-                        {format(med.expiryDate, "MMM yyyy")}
+                        {format(med.expiryDate, "MM/yyyy")}
                      </Badge>
                   </TableCell>
                   <TableCell>{med.supplier}</TableCell>
@@ -122,3 +122,6 @@ function StockControlPage() {
 
 export default withAuth(StockControlPage, ["Super Admin", "Stock Manager"]);
 
+
+
+    

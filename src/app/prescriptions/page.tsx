@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -192,7 +193,7 @@ function PrescriptionsPage() {
                 </div>
             </div>
              <div className="mt-2 text-sm">
-                <span className="font-bold">Date:</span> {format(new Date(), 'PPP')}
+                <span className="font-bold">Date:</span> {format(new Date(), 'MM-dd-yyyy')}
             </div>
           </div>
         </div>
@@ -288,3 +289,6 @@ function MedicineCombobox({ medicines, value, onValueChange }: { medicines: Medi
 
 
 export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor"]);
+
+
+    

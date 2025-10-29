@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -113,7 +114,7 @@ function FollowUpDialog() {
 
     toast({
       title: "Follow-up Scheduled",
-      description: `Follow-up for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(finalAppointmentDate, "PPP")} at ${format(finalAppointmentDate, "p")}.`,
+      description: `Follow-up for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(finalAppointmentDate, "MM-dd-yyyy")} at ${format(finalAppointmentDate, "p")}.`,
     });
 
     event.currentTarget.reset();
@@ -177,7 +178,7 @@ function FollowUpDialog() {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {appointmentDate ? format(appointmentDate, "PPP") : <span>Pick a date</span>}
+                    {appointmentDate ? format(appointmentDate, "MM-dd-yyyy") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -379,7 +380,7 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             </div>
             <div className="mt-2 flex flex-col sm:flex-row gap-x-8">
                 <FormFieldLine label="Name of Patient" amharicLabel="የታካሚው ሙሉ ሥም" value={patient?.name} />
-                <FormFieldLine label="Referral Date" amharicLabel="የተላከበት ቀን" value={formData.referralDate ? format(new Date(formData.referralDate), "PPP") : ""} />
+                <FormFieldLine label="Referral Date" amharicLabel="የተላከበት ቀን" value={formData.referralDate ? format(new Date(formData.referralDate), "MM-dd-yyyy") : ""} />
             </div>
             <div className="mt-2 flex flex-col sm:flex-row gap-x-8">
                 <FormFieldLine label="Age" amharicLabel="ዕድሜ" value={patient?.age} />
@@ -395,10 +396,10 @@ const ReferralFormPreview = ({ patient, doctor, formData }: { patient: Patient |
             <div className="flex-grow"></div>
 
             <div className="pt-8">
-                <div className="flex gap-x-4 items-end">
+                 <div className="flex flex-col sm:flex-row gap-x-4 items-end">
                     <div className="flex-1"><FormFieldLine label="Referred by" amharicLabel="የላኪው ሥም" value={doctor?.name}/></div>
                     <div className="flex-1"><FormFieldLine label="Signature" amharicLabel="ፊርማ"/></div>
-                    <div className="flex-1"><FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "PPP")}/></div>
+                    <div className="flex-1"><FormFieldLine label="Date" amharicLabel="ቀን" value={format(new Date(), "MM-dd-yyyy")}/></div>
                 </div>
                 
                 <div className="mt-8 border-t-2 border-dashed border-gray-500 pt-4">
@@ -453,7 +454,7 @@ function SickLeaveDialog() {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-2">
             {/* Input Form Section */}
             <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
@@ -486,7 +487,7 @@ function SickLeaveDialog() {
             </div>
 
             {/* Preview Section */}
-            <div className="md:col-span-2 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+            <div className="md:col-span-1 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
                  <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
                     <SickLeaveFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
@@ -557,7 +558,7 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
             </div>
             
             <div className="mt-2 text-right">
-                <SickLeaveFormField label="Date of examination" value={formData.examinationDate ? format(new Date(formData.examinationDate), "PPP") : ""} className="inline-flex w-2/5" />
+                <SickLeaveFormField label="Date of examination" value={formData.examinationDate ? format(new Date(formData.examinationDate), "MM-dd-yyyy") : ""} className="inline-flex w-2/5" />
             </div>
 
             <div className="mt-4 grid grid-cols-6 gap-x-4">
@@ -583,7 +584,7 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
             <div className="pt-8 grid grid-cols-3 gap-x-8 items-end">
                 <SickLeaveFormField label="Dr" value={doctor?.name}/>
                 <SickLeaveFormField label="Sign" />
-                <SickLeaveFormField label="Date" value={format(new Date(), "PPP")} />
+                <SickLeaveFormField label="Date" value={format(new Date(), "MM-dd-yyyy")} />
             </div>
         </div>
     );
@@ -592,5 +593,7 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
+
+    
 
     

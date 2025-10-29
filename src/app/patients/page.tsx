@@ -137,7 +137,7 @@ function PatientRegistrationPage() {
                     <CardDescription>Patient ID: {selectedPatient.patientId}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                      <p className="text-sm">Last Visit: {selectedPatient.lastVisit ? format(new Date(selectedPatient.lastVisit), "PPP") : "N/A"}</p>
+                      <p className="text-sm">Last Visit: {selectedPatient.lastVisit ? format(new Date(selectedPatient.lastVisit), "MM-dd-yyyy") : "N/A"}</p>
                       <p className="text-sm text-muted-foreground mt-1">
                         {selectedPatient.lastVisit && differenceInDays(new Date(), new Date(selectedPatient.lastVisit)) <= 30
                           ? "Patient is eligible for a free follow-up."
@@ -264,5 +264,7 @@ function PatientSearchCombobox({ patients, onSelect }: { patients: Patient[], on
 }
 
 export default withAuth(PatientRegistrationPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    
 
     

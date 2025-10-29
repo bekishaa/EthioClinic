@@ -105,7 +105,7 @@ function AppointmentsPage() {
         <div className="md:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Appointments for {date ? format(date, "PPP") : "..."}</CardTitle>
+              <CardTitle>Appointments for {date ? format(date, "MM-dd-yyyy") : "..."}</CardTitle>
               {isDoctor && <CardDescription>Showing appointments assigned to you.</CardDescription>}
             </CardHeader>
             <CardContent>
@@ -228,7 +228,7 @@ function NewAppointmentDialog() {
 
     toast({
       title: "Appointment Booked",
-      description: `Appointment for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(finalAppointmentDate, "PPP")} at ${format(finalAppointmentDate, "p")}.`,
+      description: `Appointment for ${selectedPatient.name} with ${selectedDoctor.name} has been booked for ${format(finalAppointmentDate, "MM-dd-yyyy")} at ${format(finalAppointmentDate, "p")}.`,
     });
 
     event.currentTarget.reset();
@@ -295,7 +295,7 @@ function NewAppointmentDialog() {
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {appointmentDate ? format(appointmentDate, "PPP") : <span>Pick a date</span>}
+                    {appointmentDate ? format(appointmentDate, "MM-dd-yyyy") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -392,7 +392,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientAppointments.map(app => (
                         <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                            <div className="font-semibold">{format(new Date(app.time), "PPP, p")}</div>
+                            <div className="font-semibold">{format(new Date(app.time), "MM-dd-yyyy, p")}</div>
                             <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                         </div>
@@ -411,7 +411,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientLabOrders.map(order => (
                         <div key={order.id} className="text-sm p-3 bg-muted rounded-md">
-                            <div className="font-semibold">{format(new Date(order.orderDate), "PPP")}</div>
+                            <div className="font-semibold">{format(new Date(order.orderDate), "MM-dd-yyyy")}</div>
                              <div className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></div>
                         </div>
@@ -439,7 +439,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                             <TableBody>
                                 {allTransactions.map((trx, i) => (
                                     <TableRow key={i}>
-                                        <TableCell>{format(new Date(trx.date), "PPP")}</TableCell>
+                                        <TableCell>{format(new Date(trx.date), "MM-dd-yyyy")}</TableCell>
                                         <TableCell>{trx.description}</TableCell>
                                         <TableCell><Badge variant={trx.status === 'Paid' || trx.status === 'Completed' ? 'default' : 'outline'}>{trx.status}</Badge></TableCell>
                                         <TableCell className="text-right font-mono">ETB {trx.amount.toFixed(2)}</TableCell>
@@ -466,6 +466,8 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 
 
 export default withAuth(AppointmentsPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    
 
     
 

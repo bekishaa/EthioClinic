@@ -507,7 +507,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                   <div className="space-y-4 pr-4">
                     {patientHistory.map(app => (
                        <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                         <div className="font-semibold">{format(new Date(app.time), "PPP, p")}</div>
+                         <div className="font-semibold">{format(new Date(app.time), "MM-dd-yyyy, p")}</div>
                          <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
                          <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                        </div>
@@ -530,5 +530,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 }
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);
+
+    
 
     

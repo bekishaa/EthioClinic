@@ -124,11 +124,11 @@ function ReceptionistReportsPage() {
                                 {date?.from ? (
                                     date.to ? (
                                         <>
-                                            {format(date.from, "LLL dd, y")} -{" "}
-                                            {format(date.to, "LLL dd, y")}
+                                            {format(date.from, "MM-dd-yyyy")} -{" "}
+                                            {format(date.to, "MM-dd-yyyy")}
                                         </>
                                     ) : (
-                                        format(date.from, "LLL dd, y")
+                                        format(date.from, "MM-dd-yyyy")
                                     )
                                 ) : (
                                     <span>Pick a date</span>
@@ -201,7 +201,7 @@ function ReceptionistReportsPage() {
                         <TableBody>
                             {filteredTransactions.map((trx) => (
                                 <TableRow key={trx.id}>
-                                    <TableCell>{format(trx.date, "PPP")}</TableCell>
+                                    <TableCell>{format(trx.date, "MM-dd-yyyy")}</TableCell>
                                     <TableCell className="font-medium">{trx.patient}</TableCell>
                                     <TableCell>{trx.description}</TableCell>
                                     <TableCell className="text-right">{trx.amount.toFixed(2)}</TableCell>
@@ -221,5 +221,7 @@ function ReceptionistReportsPage() {
 }
 
 export default withAuth(ReceptionistReportsPage, ["Super Admin", "Receptionist + Cashier"]);
+
+    
 
     

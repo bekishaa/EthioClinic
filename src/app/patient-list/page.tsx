@@ -96,7 +96,7 @@ function PatientListPage() {
                   <TableCell>{patient.phone || 'N/A'}</TableCell>
                   <TableCell>
                     {patient.lastVisit
-                      ? format(new Date(patient.lastVisit), "PPP")
+                      ? format(new Date(patient.lastVisit), "MM-dd-yyyy")
                       : "N/A"}
                   </TableCell>
                   <TableCell className="text-right">
@@ -290,7 +290,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientAppointments.map(app => (
                         <div key={app.id} className="text-sm p-3 bg-muted rounded-md">
-                            <div className="font-semibold">{format(new Date(app.time), "PPP, p")}</div>
+                            <div className="font-semibold">{format(new Date(app.time), "MM-dd-yyyy, p")}</div>
                             <div className="text-muted-foreground">Doctor: {app.doctor.name}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={app.status === 'Completed' ? 'default' : 'outline'}>{app.status}</Badge></div>
                         </div>
@@ -309,7 +309,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                     <div className="space-y-2">
                         {patientLabOrders.map(order => (
                         <div key={order.id} className="text-sm p-3 bg-muted rounded-md">
-                            <div className="font-semibold">{format(new Date(order.orderDate), "PPP")}</div>
+                            <div className="font-semibold">{format(new Date(order.orderDate), "MM-dd-yyyy")}</div>
                              <div className="text-muted-foreground">Tests: {order.tests.map(t=>t.name).join(', ')}</div>
                             <div className="text-muted-foreground">Status: <Badge variant={order.status === 'Completed' ? 'default' : 'outline'}>{order.status}</Badge></div>
                         </div>
@@ -337,7 +337,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
                             <TableBody>
                                 {allTransactions.map((trx, i) => (
                                     <TableRow key={i}>
-                                        <TableCell>{format(new Date(trx.date), "PPP")}</TableCell>
+                                        <TableCell>{format(new Date(trx.date), "MM-dd-yyyy")}</TableCell>
                                         <TableCell>{trx.description}</TableCell>
                                         <TableCell><Badge variant={trx.status === 'Paid' || trx.status === 'Completed' ? 'default' : 'outline'}>{trx.status}</Badge></TableCell>
                                         <TableCell className="text-right font-mono">ETB {trx.amount.toFixed(2)}</TableCell>
@@ -364,5 +364,7 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 
 
 export default withAuth(PatientListPage, ["Super Admin", "Receptionist + Cashier", "Doctor"]);
+
+    
 
     

@@ -18,7 +18,7 @@ import { LabTestItem, labTestCategories as initialLabTestCategories } from "@/li
 interface AuthContextType {
   currentUser: User | null;
   users: User[];
-  login: (userId: string) => void;
+  login: (email: string, password?: string) => boolean;
   logout: () => void;
   addUser: (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => User;
   updateUserStatus: (userId: string, status: User['status']) => void;
@@ -56,10 +56,7 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => initialUsers);
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const superAdmin = initialUsers.find(u => u.role === 'Super Admin');
-    return superAdmin || initialUsers[0] || null;
-  });
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const [patients, setPatients] = useState<Patient[]>(() => initialPatients);
   const [appointments, setAppointments] = useState<Appointment[]>(() => initialAppointments);
@@ -70,17 +67,28 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>(() => initialPrescriptions);
   const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
 
-  const login = (userId: string) => {
-    const user = users.find(u => u.id === userId);
+  useEffect(() => {
+    const storedUserId = localStorage.getItem('currentUser');
+    if (storedUserId) {
+      const user = users.find(u => u.id === storedUserId);
+      setCurrentUser(user || null);
+    }
+  }, [users]);
+  
+  const login = (email: string) => {
+    const user = users.find(u => u.email === email);
     if (user) {
       setCurrentUser(user);
-    } else {
-      console.error("User not found for login:", userId);
+      localStorage.setItem('currentUser', user.id);
+      return true;
     }
+    return false;
   };
 
   const logout = () => {
     setCurrentUser(null);
+    localStorage.removeItem('currentUser');
+    // The redirect will be handled by AuthGuard
   };
   
   const addUser = (user: Omit<User, 'id' | 'avatarUrl' | 'status'>) => {

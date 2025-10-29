@@ -6,6 +6,7 @@ import { Header } from '@/components/header';
 import { Toaster } from '@/components/ui/toaster';
 import { AppProviders } from '@/contexts/auth-context';
 import { AppSidebar } from '@/components/sidebar';
+import { AuthGuard } from '@/hocs/with-auth';
 
 export const metadata: Metadata = {
   title: 'EthioClinic',
@@ -26,13 +27,15 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen w-full bg-background text-foreground')}>
         <AppProviders>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>
-              <Header />
-              <main className="p-4 sm:p-6 lg:p-8">{children}</main>
-            </SidebarInset>
-          </SidebarProvider>
+          <AuthGuard>
+            <SidebarProvider>
+              <AppSidebar />
+              <SidebarInset>
+                <Header />
+                <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+              </SidebarInset>
+            </SidebarProvider>
+          </AuthGuard>
         </AppProviders>
         <Toaster />
       </body>

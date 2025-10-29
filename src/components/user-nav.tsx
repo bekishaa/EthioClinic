@@ -14,7 +14,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 
 export function UserNav() {
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
 
   if (!currentUser) {
     return null;
@@ -49,7 +49,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={logout}>
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

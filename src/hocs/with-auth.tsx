@@ -2,11 +2,41 @@
 
 import { useAuth } from '@/contexts/auth-context';
 import type { UserRole } from '@/lib/types';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+
+export function AuthGuard({ children }: { children: React.ReactNode }) {
+  const { currentUser } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!currentUser && pathname !== '/login') {
+      router.push('/login');
+    }
+  }, [currentUser, pathname, router]);
+
+  if (pathname === '/login') {
+    return <>{children}</>;
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+          <div className="flex flex-col items-center gap-4">
+            <Loader className="w-8 h-8 animate-spin text-primary" />
+            <p className="text-muted-foreground">Loading user data...</p>
+          </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 
 export function withAuth<P extends object>(
   WrappedComponent: React.ComponentType<P>,
@@ -17,12 +47,12 @@ export function withAuth<P extends object>(
     const router = useRouter();
 
     if (!currentUser) {
-      // Or a loading spinner
+      // AuthGuard should handle the redirect, but this is a fallback.
       return (
         <div className="flex items-center justify-center h-screen">
             <div className="flex flex-col items-center gap-4">
               <Loader className="w-8 h-8 animate-spin text-primary" />
-              <p className="text-muted-foreground">Loading user data...</p>
+              <p className="text-muted-foreground">Redirecting to login...</p>
             </div>
         </div>
       );

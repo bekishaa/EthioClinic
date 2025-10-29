@@ -12,7 +12,6 @@ import {
   Tooltip,
 } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
-import { UserSwitcher } from "@/components/user-switcher";
 import { useAuth, useData } from "@/contexts/auth-context";
 import { format, isSameDay, startOfDay, subDays, startOfWeek, startOfMonth } from "date-fns";
 
@@ -395,7 +394,6 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
-      <UserSwitcher />
       {renderDashboard()}
     </div>
   );

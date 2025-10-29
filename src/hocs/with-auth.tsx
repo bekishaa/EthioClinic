@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useAuth } from '@/contexts/auth-context';
 import type { UserRole } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, Loader } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,20 +13,27 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { currentUser } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    if (!currentUser && pathname !== '/login') {
-      router.push('/login');
-    }
-  }, [currentUser, pathname, router]);
+    // Let the app mount and check for user from local storage
+    const timer = setTimeout(() => {
+        if (!currentUser && !['/login', '/signup'].includes(pathname)) {
+            router.push('/login');
+        }
+        setIsChecking(false);
+    }, 200); // A small delay to allow auth context to initialize
 
-  if (pathname === '/login') {
+    return () => clearTimeout(timer);
+  }, [currentUser, pathname, router]);
+  
+  if (['/login', '/signup'].includes(pathname)) {
     return <>{children}</>;
   }
 
-  if (!currentUser) {
+  if (isChecking || !currentUser) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-screen bg-background">
           <div className="flex flex-col items-center gap-4">
             <Loader className="w-8 h-8 animate-spin text-primary" />
             <p className="text-muted-foreground">Loading user data...</p>
@@ -49,7 +57,7 @@ export function withAuth<P extends object>(
     if (!currentUser) {
       // AuthGuard should handle the redirect, but this is a fallback.
       return (
-        <div className="flex items-center justify-center h-screen">
+        <div className="flex items-center justify-center h-screen bg-background">
             <div className="flex flex-col items-center gap-4">
               <Loader className="w-8 h-8 animate-spin text-primary" />
               <p className="text-muted-foreground">Redirecting to login...</p>

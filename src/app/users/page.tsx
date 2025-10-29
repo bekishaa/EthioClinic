@@ -56,6 +56,14 @@ function UsersPage() {
   };
 
   const handleDelete = (userId: string) => {
+    if (currentUser?.id === userId) {
+        toast({
+            variant: "destructive",
+            title: "Action Forbidden",
+            description: "You cannot delete your own account.",
+        });
+        return;
+    }
     deleteUser(userId);
     toast({
       variant: "destructive",
@@ -63,22 +71,27 @@ function UsersPage() {
       description: "The user has been permanently removed.",
     });
   };
-
-  const displayedUsers = currentUser && currentUser.role === 'Super Admin'
-    ? users.filter(user => user.id === currentUser.id)
-    : users;
+  
+  const displayedUsers = currentUser?.role === 'Super Admin' 
+    ? users 
+    : users.filter(user => user.id === currentUser?.id);
 
 
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold font-headline">User Management</h1>
-        <NewUserDialog onUserAdded={addUser}/>
+        {currentUser?.role === 'Super Admin' && <NewUserDialog onUserAdded={addUser}/>}
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Manage Users</CardTitle>
-          <CardDescription>Manage all users in the system.</CardDescription>
+          <CardDescription>
+            {currentUser?.role === 'Super Admin' 
+              ? "Manage all user accounts in the system."
+              : "View your user account details."
+            }
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -118,28 +131,32 @@ function UsersPage() {
                   <TableCell>{user.role}</TableCell>
                   <TableCell>{user.department}</TableCell>
                   <TableCell>
-                    <Badge variant={user.status === 'Active' ? 'default' : 'destructive'} className={user.status === 'Active' ? 'bg-green-500' : 'bg-red-500'}>
+                    <Badge variant={user.status === 'Active' ? 'default' : 'destructive'}>
                         {user.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Toggle menu</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleStatusChange(user.id, user.status)}>
-                          {user.status === 'Active' ? 'Deactivate' : 'Activate'}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(user.id)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    {currentUser?.role === 'Super Admin' ? (
+                        <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost" disabled={user.id === currentUser.id}>
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleStatusChange(user.id, user.status)}>
+                            {user.status === 'Active' ? 'Deactivate' : 'Activate'}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(user.id)}>Delete</DropdownMenuItem>
+                        </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : (
+                       <Button variant="outline" size="sm" disabled>No Actions</Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -255,4 +272,4 @@ function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => User }) {
   )
 }
 
-export default withAuth(UsersPage, ["Super Admin"]);
+export default withAuth(UsersPage, ["Super Admin", "Doctor", "Receptionist + Cashier", "Lab Tech", "Stock Manager", "Stock Manager + Pharmacist"]);

@@ -15,7 +15,7 @@ import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('password');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
@@ -95,12 +95,12 @@ export default function LoginPage() {
                     <div className="grid gap-2 relative">
                         <div className="flex items-center">
                             <Label htmlFor="password">Password</Label>
-                            <a
+                            <Link
                                 href="#"
                                 className="ml-auto inline-block text-sm text-primary hover:underline"
                             >
                                 Forgot your password?
-                            </a>
+                            </Link>
                         </div>
                         <Input 
                             id="password" 
@@ -112,7 +112,7 @@ export default function LoginPage() {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-8 text-gray-400 hover:text-gray-600"
+                            className="absolute right-3 top-8 text-muted-foreground hover:text-foreground"
                         >
                             {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </button>
@@ -124,7 +124,7 @@ export default function LoginPage() {
                 </form>
 
                  <div className="mt-4 text-center text-sm">
-                    <p className="text-center text-xs text-gray-500 mb-2">Quick Logins (for demo)</p>
+                    <p className="text-center text-xs text-muted-foreground mb-2">Quick Logins (for demo)</p>
                     <div className="flex flex-wrap justify-center gap-2">
                         <Button variant="outline" size="sm" onClick={() => handleQuickLogin('admin')}>Admin</Button>
                         <Button variant="outline" size="sm" onClick={() => handleQuickLogin('doctor')}>Doctor</Button>

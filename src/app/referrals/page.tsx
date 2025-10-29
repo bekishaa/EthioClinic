@@ -238,7 +238,7 @@ function ReferralDialog() {
       <DialogTrigger asChild>
         <Button variant="outline"><Send className="mr-2" /> Refer to Specialist</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl print-hidden">
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col print-hidden">
         <DialogHeader>
           <DialogTitle>Health Referral Form</DialogTitle>
           <DialogDescription>
@@ -246,7 +246,7 @@ function ReferralDialog() {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="grid flex-1 grid-cols-1 md:grid-cols-3 gap-8 overflow-hidden">
             {/* Input Form Section */}
             <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
@@ -446,7 +446,7 @@ function SickLeaveDialog() {
       <DialogTrigger asChild>
         <Button variant="outline"><FileText className="mr-2" /> Medical Certificate</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl print-hidden">
+      <DialogContent className="max-w-4xl h-[80vh] flex flex-col print-hidden">
         <DialogHeader>
           <DialogTitle>Medical Certificate (Sick Leave)</DialogTitle>
           <DialogDescription>
@@ -454,7 +454,7 @@ function SickLeaveDialog() {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="mt-4 grid h-[70vh] grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="grid flex-1 grid-cols-1 md:grid-cols-2 gap-8 overflow-hidden">
             {/* Input Form Section */}
             <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
@@ -593,6 +593,8 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
+
+    
 
     
 

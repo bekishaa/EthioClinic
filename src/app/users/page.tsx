@@ -43,7 +43,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/contexts/auth-context"
 
 function UsersPage() {
-  const { users, addUser, updateUserStatus, deleteUser } = useAuth();
+  const { users, currentUser, addUser, updateUserStatus, deleteUser } = useAuth();
   const { toast } = useToast();
 
   const handleStatusChange = (userId: string, currentStatus: "Active" | "Suspended") => {
@@ -63,6 +63,10 @@ function UsersPage() {
       description: "The user has been permanently removed.",
     });
   };
+
+  const displayedUsers = currentUser && currentUser.role === 'Super Admin'
+    ? users.filter(user => user.id === currentUser.id)
+    : users;
 
 
   return (
@@ -90,7 +94,7 @@ function UsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
+              {displayedUsers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">

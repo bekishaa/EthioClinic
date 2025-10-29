@@ -214,7 +214,6 @@ function NewLabOrderDialog() {
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const [selectedPatientId, setSelectedPatientId] = React.useState<string>("");
   const [selectedTests, setSelectedTests] = React.useState<LabTestItem[]>([]);
-  const router = useRouter();
 
   const handleTestSelection = (test: LabTestItem, checked: boolean | string) => {
     if (checked) {
@@ -237,7 +236,7 @@ function NewLabOrderDialog() {
       return;
     }
     
-    const newOrder = addLabOrder({ patient, doctor, tests: selectedTests.map(t => ({name: t.name, price: t.price})) });
+    addLabOrder({ patient, doctor, tests: selectedTests.map(t => ({name: t.name, price: t.price})) });
 
     toast({
       title: "Lab Order Created",
@@ -248,9 +247,6 @@ function NewLabOrderDialog() {
     setSelectedPatientId("");
     setSelectedTests([]);
     closeRef.current?.click();
-
-    // Redirect to billing for the patient
-    router.push(`/billing?patientId=${patient.id}&orderId=${newOrder.id}`);
   };
 
   return (
@@ -530,6 +526,8 @@ function PatientDetailDialog({ patient, children }: { patient: Patient, children
 }
 
 export default withAuth(LabTestsPage, ["Super Admin", "Doctor", "Lab Tech"]);
+
+    
 
     
 

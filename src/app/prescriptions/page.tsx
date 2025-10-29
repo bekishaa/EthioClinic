@@ -25,7 +25,6 @@ function PrescriptionsPage() {
   const { patients, medicines, addPrescription } = useData();
   const { currentUser } = useAuth();
   const { toast } = useToast();
-  const router = useRouter();
 
   const handleAddMedicine = () => {
     if (!customMedicine || !customDosage) {
@@ -59,7 +58,7 @@ function PrescriptionsPage() {
         return;
     }
     
-    const newPrescription = addPrescription({
+    addPrescription({
         patient: selectedPatient,
         doctor: currentUser,
         medicines: prescribed,
@@ -67,13 +66,11 @@ function PrescriptionsPage() {
 
     toast({
       title: "Prescription Created",
-      description: `Prescription for ${selectedPatient.name} sent to billing.`,
+      description: `Prescription for ${selectedPatient.name} has been sent to billing.`,
     });
     
     setSelectedPatient(null);
     setPrescribed([]);
-
-    router.push(`/billing?prescriptionId=${newPrescription.id}`);
   };
 
   const handlePatientSelect = (patientId: string) => {
@@ -293,5 +290,7 @@ function MedicineCombobox({ medicines, value, onValueChange }: { medicines: Medi
 
 
 export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor", "Stock Manager + Pharmacist"]);
+
+    
 
     

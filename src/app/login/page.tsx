@@ -43,11 +43,23 @@ export default function LoginPage() {
       }
     }, 1000);
   };
+  
+  const handleQuickLogin = (role: 'admin' | 'doctor' | 'receptionist') => {
+      let credentials = { email: '', password: 'password' };
+      if (role === 'admin') credentials.email = 'admin@clinic.com';
+      if (role === 'doctor') credentials.email = 'almaz@clinic.com';
+      if (role === 'receptionist') credentials.email = 'abebe@clinic.com';
+      
+      setEmail(credentials.email);
+      setPassword(credentials.password);
+  };
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[hsl(225,100%,95%)] p-4">
       <main className="w-full max-w-4xl">
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-2">
+          
           <div className="p-8 md:p-12 flex flex-col justify-center bg-[hsl(250,100%,98%)] text-center">
             <div className="flex justify-center mb-6">
                 <Icons.logo className="w-10 h-10 text-primary" />
@@ -111,6 +123,16 @@ export default function LoginPage() {
                 </a>
               </div>
             </form>
+            
+            <div className="mt-6">
+                <p className="text-center text-xs text-gray-500 mb-2">Quick Logins (for demo)</p>
+                <div className="flex justify-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleQuickLogin('admin')}>Admin</Button>
+                    <Button variant="outline" size="sm" onClick={() => handleQuickLogin('doctor')}>Doctor</Button>
+                    <Button variant="outline" size="sm" onClick={() => handleQuickLogin('receptionist')}>Receptionist</Button>
+                </div>
+            </div>
+
           </div>
         </div>
       </main>

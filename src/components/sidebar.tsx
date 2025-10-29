@@ -40,6 +40,7 @@ import {
   FileHeart,
   Tag,
   List,
+  Pill,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
@@ -213,9 +214,9 @@ const navLinks: NavLink[] = [
   
   // Pharmacy (for Stock Manager + Pharmacist)
   {
-    href: '/prescriptions',
-    icon: <ScrollText />,
-    label: 'View Prescriptions',
+    href: '/pharmacy',
+    icon: <Pill />,
+    label: 'Dispense Medication',
     group: 'Pharmacy',
     roles: ['Stock Manager + Pharmacist', 'Super Admin'],
   },
@@ -370,3 +371,5 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+
+    

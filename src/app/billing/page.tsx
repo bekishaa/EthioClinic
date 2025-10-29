@@ -22,19 +22,19 @@ const REGISTRATION_FEE = 15;
 function BillingPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid } = useData();
+  const { patients, doctors, addAppointment, labOrders, markLabOrderAsPaid, prescriptions, markPrescriptionAsPaid } = useData();
   const { toast } = useToast();
   
   const patientIdFromUrl = searchParams.get('patientId');
   const orderIdFromUrl = searchParams.get('orderId');
+  const prescriptionIdFromUrl = searchParams.get('prescriptionId');
   const isNewlyRegistered = searchParams.get('newRegistration') === 'true';
 
   const [selectedPatientId, setSelectedPatientId] = useState<string>('');
   const [items, setItems] = useState<InvoiceItem[]>([]);
-  const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'general'>('general');
+  const [invoiceType, setInvoiceType] = useState<'registration' | 'lab' | 'prescription' | 'general'>('general');
 
   useEffect(() => {
-    // This effect now correctly prioritizes URL params to set the invoice state.
     if (isNewlyRegistered && patientIdFromUrl) {
       const patientExists = patients.some(p => p.id === patientIdFromUrl);
       if (patientExists) {
@@ -55,17 +55,29 @@ function BillingPage() {
             }]);
             setInvoiceType('lab');
         }
+    } else if (prescriptionIdFromUrl) {
+        const pendingPrescription = prescriptions.find(p => p.id === prescriptionIdFromUrl && p.status === 'Pending Payment');
+        if(pendingPrescription){
+            setSelectedPatientId(pendingPrescription.patient.id);
+            setItems([{
+                id: pendingPrescription.id,
+                description: `Prescription (${pendingPrescription.medicines.length} medicines)`,
+                quantity: 1,
+                price: pendingPrescription.totalPrice,
+                prescriptionId: pendingPrescription.id,
+            }]);
+            setInvoiceType('prescription');
+        }
     } else {
-        // If there are no specific URL params, or the user changes patient, reset to general
-        if(patientIdFromUrl && !orderIdFromUrl && !isNewlyRegistered){
+        if(patientIdFromUrl && !orderIdFromUrl && !isNewlyRegistered && !prescriptionIdFromUrl){
             setSelectedPatientId(patientIdFromUrl);
-        } else if (!patientIdFromUrl && !orderIdFromUrl) {
+        } else if (!patientIdFromUrl && !orderIdFromUrl && !prescriptionIdFromUrl) {
             setSelectedPatientId('');
             setItems([]);
             setInvoiceType('general');
         }
     }
-  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, patients]);
+  }, [patientIdFromUrl, orderIdFromUrl, isNewlyRegistered, labOrders, patients, prescriptionIdFromUrl, prescriptions]);
 
 
   const handleAddItem = () => {
@@ -78,7 +90,7 @@ function BillingPage() {
     setItems(items.filter(item => item.id !== id));
   };
   
-  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'orderId'>, value: string) => {
+  const handleItemChange = (id: string, field: keyof Omit<InvoiceItem, 'id' | 'orderId' | 'prescriptionId'>, value: string) => {
     if (invoiceType !== 'general') return;
 
     setItems(items.map(item => {
@@ -127,6 +139,16 @@ function BillingPage() {
         });
         router.push('/lab-tests');
       }
+    } else if(invoiceType === 'prescription') {
+        const prescriptionId = items[0]?.prescriptionId;
+        if (prescriptionId) {
+            markPrescriptionAsPaid(prescriptionId);
+            toast({
+                title: "Prescription Paid",
+                description: `Prescription for ${patient.name} is now ready for dispensing at the pharmacy.`,
+            });
+            router.push('/pharmacy');
+        }
     } else {
         toast({
         title: "Payment Successful",
@@ -138,14 +160,14 @@ function BillingPage() {
   };
 
   const handlePatientSelectChange = (id: string) => {
-    // When user manually changes patient, clear URL params by navigating
-    if (patientIdFromUrl || orderIdFromUrl) {
+    if (patientIdFromUrl || orderIdFromUrl || prescriptionIdFromUrl) {
       router.push('/billing', { scroll: false });
     }
     
     setSelectedPatientId(id);
 
     const pendingOrder = labOrders.find(order => order.patient.id === id && order.paymentStatus === 'Pending');
+    const pendingPrescription = prescriptions.find(p => p.patient.id === id && p.status === 'Pending Payment');
 
     if (pendingOrder) {
       setItems([{
@@ -156,6 +178,15 @@ function BillingPage() {
           orderId: pendingOrder.id,
       }]);
       setInvoiceType('lab');
+    } else if (pendingPrescription) {
+        setItems([{
+            id: pendingPrescription.id,
+            description: `Prescription (${pendingPrescription.medicines.length} medicines)`,
+            quantity: 1,
+            price: pendingPrescription.totalPrice,
+            prescriptionId: pendingPrescription.id,
+        }]);
+        setInvoiceType('prescription');
     } else {
       setItems([]);
       setInvoiceType('general');
@@ -176,7 +207,7 @@ function BillingPage() {
             <Select 
                 value={selectedPatientId} 
                 onValueChange={handlePatientSelectChange} 
-                disabled={invoiceType === 'registration' || (invoiceType === 'lab' && !!orderIdFromUrl)}
+                disabled={invoiceType === 'registration' || (invoiceType === 'lab' && !!orderIdFromUrl) || (invoiceType === 'prescription' && !!prescriptionIdFromUrl)}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select a patient" />
@@ -189,7 +220,7 @@ function BillingPage() {
 
           {invoiceType !== 'general' && items.length > 0 && (
              <Alert variant={invoiceType === 'lab' ? 'default' : 'default'} className="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
-                <AlertTitle className="font-bold">Pending {invoiceType === 'lab' ? 'Lab Order' : 'Registration'} Payment</AlertTitle>
+                <AlertTitle className="font-bold">Pending {invoiceType === 'lab' ? 'Lab Order' : invoiceType === 'prescription' ? 'Prescription' : 'Registration'} Payment</AlertTitle>
                 <AlertDescription>
                     Please process the payment for the items listed below. The invoice is locked until payment is complete.
                 </AlertDescription>
@@ -318,5 +349,4 @@ function BillingPage() {
 
 export default withAuth(BillingPage, ["Super Admin", "Receptionist + Cashier"]);
 
-    
     

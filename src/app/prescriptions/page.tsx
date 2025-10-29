@@ -5,23 +5,16 @@ import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { useAuth, useData } from "@/contexts/auth-context";
 import { Send, Plus, Trash2, Printer, Check, ChevronsUpDown } from "lucide-react";
-import type { Medicine, Patient } from '@/lib/types';
+import type { Medicine, Patient, PrescribedMedicine } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { withAuth } from '@/hocs/with-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { format } from 'date-fns';
-import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-
-
-type PrescribedMedicine = { 
-  id: string;
-  name: string;
-  dosage: string;
-};
+import { useRouter } from 'next/navigation';
 
 function PrescriptionsPage() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
@@ -29,19 +22,23 @@ function PrescriptionsPage() {
   const [customMedicine, setCustomMedicine] = useState('');
   const [customDosage, setCustomDosage] = useState('');
 
-  const { patients, medicines } = useData();
+  const { patients, medicines, addPrescription } = useData();
   const { currentUser } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleAddMedicine = () => {
     if (!customMedicine || !customDosage) {
         toast({ variant: 'destructive', title: 'Error', description: 'Please enter both medicine and dosage.' });
         return;
     }
+    const selectedMed = medicines.find(m => m.name.toLowerCase() === customMedicine.toLowerCase());
+
     const newMed: PrescribedMedicine = {
-        id: `custom-${Date.now()}`,
+        id: selectedMed ? selectedMed.id : `custom-${Date.now()}`,
         name: customMedicine,
         dosage: customDosage,
+        price: selectedMed ? selectedMed.price : 0,
     };
     setPrescribed([...prescribed, newMed]);
     setCustomMedicine('');
@@ -53,7 +50,7 @@ function PrescriptionsPage() {
   };
   
   const handleFinalize = () => {
-    if (!selectedPatient) {
+    if (!selectedPatient || !currentUser) {
         toast({ variant: 'destructive', title: 'Error', description: 'Please select a patient.' });
         return;
     }
@@ -61,15 +58,22 @@ function PrescriptionsPage() {
         toast({ variant: 'destructive', title: 'Error', description: 'Please add at least one medicine.' });
         return;
     }
+    
+    const newPrescription = addPrescription({
+        patient: selectedPatient,
+        doctor: currentUser,
+        medicines: prescribed,
+    });
 
     toast({
-      title: "Prescription Sent",
-      description: `Prescription for ${selectedPatient.name} has been sent to the pharmacy.`,
+      title: "Prescription Created",
+      description: `Prescription for ${selectedPatient.name} sent to billing.`,
     });
-    // Here you would typically handle printing or sending data
-    // For now, we just reset the state
+    
     setSelectedPatient(null);
     setPrescribed([]);
+
+    router.push(`/billing?prescriptionId=${newPrescription.id}`);
   };
 
   const handlePatientSelect = (patientId: string) => {
@@ -289,6 +293,5 @@ function MedicineCombobox({ medicines, value, onValueChange }: { medicines: Medi
 
 
 export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor", "Stock Manager + Pharmacist"]);
-
 
     

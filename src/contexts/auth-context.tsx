@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { User, UserRole, Patient, Appointment, Medicine, LabOrder, Doctor, PurchaseOrder, LabTestResult } from '@/lib/types';
+import type { User, UserRole, Patient, Appointment, Medicine, LabOrder, Doctor, PurchaseOrder, LabTestResult, Prescription, PrescribedMedicine } from '@/lib/types';
 import { 
   users as initialUsers, 
   patients as initialPatients, 
@@ -10,7 +10,8 @@ import {
   medicines as initialMedicines,
   labOrders as initialLabOrders,
   doctors as initialDoctors,
-  purchaseOrders as initialPurchaseOrders
+  purchaseOrders as initialPurchaseOrders,
+  prescriptions as initialPrescriptions
 } from '@/lib/data';
 import { LabTestItem, labTestCategories as initialLabTestCategories } from "@/lib/lab-test-data";
 
@@ -33,6 +34,7 @@ interface DataContextType {
   labOrders: LabOrder[];
   doctors: Doctor[];
   purchaseOrders: PurchaseOrder[];
+  prescriptions: Prescription[];
   labTestCategories: typeof initialLabTestCategories;
   addPatient: (patient: Omit<Patient, 'id' | 'patientId'>) => Patient;
   updatePatient: (patientId: string, updates: Partial<Omit<Patient, 'id' | 'patientId'>>) => void;
@@ -45,6 +47,9 @@ interface DataContextType {
   updateLabOrderResult: (orderId: string, results: LabTestResult[], finalComment: string) => void;
   updateLabTestPrice: (testName: string, newPrice: number) => void;
   addLabTestItem: (categoryTitle: string, test: LabTestItem) => void;
+  addPrescription: (prescription: Omit<Prescription, 'id' | 'status' | 'totalPrice' | 'date'>) => Prescription;
+  markPrescriptionAsPaid: (prescriptionId: string) => void;
+  dispensePrescription: (prescriptionId: string) => void;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -62,6 +67,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [labOrders, setLabOrders] = useState<LabOrder[]>(() => initialLabOrders);
   const [doctors, setDoctors] = useState<Doctor[]>(() => initialDoctors);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(() => initialPurchaseOrders);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>(() => initialPrescriptions);
   const [labTestCategories, setLabTestCategories] = useState(initialLabTestCategories);
 
   const login = (userId: string) => {
@@ -126,7 +132,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
         status: initialStatus,
     };
     
-    // Update patient's last visit date
     setPatients(prev => prev.map(p => 
       p.id === appointment.patient.id 
       ? { ...p, lastVisit: newAppointment.time.toISOString() } 
@@ -206,6 +211,47 @@ export function AppProviders({ children }: { children: ReactNode }) {
     );
   };
 
+  const addPrescription = (prescription: Omit<Prescription, 'id' | 'status' | 'totalPrice' | 'date'>) => {
+    const newId = `presc-${Date.now()}`;
+    const totalPrice = prescription.medicines.reduce((acc, med) => acc + med.price, 0);
+    const newPrescription: Prescription = {
+        ...prescription,
+        id: newId,
+        status: 'Pending Payment',
+        totalPrice: totalPrice,
+        date: new Date(),
+    };
+    setPrescriptions(prev => [newPrescription, ...prev]);
+    return newPrescription;
+  };
+
+  const markPrescriptionAsPaid = (prescriptionId: string) => {
+    setPrescriptions(prev => prev.map(p => p.id === prescriptionId ? { ...p, status: 'Paid' } : p));
+  };
+
+  const dispensePrescription = (prescriptionId: string) => {
+    let prescribedMeds: PrescribedMedicine[] = [];
+
+    setPrescriptions(prev => prev.map(p => {
+        if (p.id === prescriptionId) {
+            prescribedMeds = p.medicines;
+            return { ...p, status: 'Dispensed' };
+        }
+        return p;
+    }));
+
+    setMedicines(currentMeds => {
+        const updatedMeds = [...currentMeds];
+        prescribedMeds.forEach(prescribedMed => {
+            const medIndex = updatedMeds.findIndex(m => m.id === prescribedMed.id);
+            if (medIndex !== -1) {
+                updatedMeds[medIndex].stock -= 1; // Assuming quantity of 1 for each prescribed med
+            }
+        });
+        return updatedMeds;
+    });
+  };
+
 
   const authValue = { currentUser, users, login, logout, addUser, updateUserStatus, deleteUser };
   const dataValue = { 
@@ -215,6 +261,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     labOrders,
     doctors,
     purchaseOrders,
+    prescriptions,
     labTestCategories,
     addPatient, 
     updatePatient,
@@ -227,6 +274,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     updateLabOrderResult,
     updateLabTestPrice,
     addLabTestItem,
+    addPrescription,
+    markPrescriptionAsPaid,
+    dispensePrescription,
   };
 
   return (
@@ -254,3 +304,5 @@ export function useData() {
     }
     return context;
 }
+
+    

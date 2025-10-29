@@ -1,6 +1,7 @@
 
 
 
+
 export type UserRole = "Super Admin" | "Doctor" | "Receptionist + Cashier" | "Lab Tech" | "Stock Manager" | "Stock Manager + Pharmacist";
 
 export type User = {
@@ -47,6 +48,7 @@ export type Medicine = {
   category: string;
   supplier: string;
   expiryDate: Date;
+  price: number;
 };
 
 export type InvoiceItem = {
@@ -55,6 +57,7 @@ export type InvoiceItem = {
   quantity: number;
   price: number;
   orderId?: string; // Link to lab order
+  prescriptionId?: string;
 };
 
 export type LabTestResult = {
@@ -75,6 +78,23 @@ export type LabOrder = {
   finalComment?: string;
   orderDate: Date;
 };
+
+export type PrescribedMedicine = { 
+  id: string;
+  name: string;
+  dosage: string;
+  price: number;
+};
+
+export type Prescription = {
+  id: string;
+  patient: Patient;
+  doctor: User;
+  medicines: PrescribedMedicine[];
+  date: Date;
+  status: 'Pending Payment' | 'Paid' | 'Dispensed' | 'Printed';
+  totalPrice: number;
+}
 
 
 export type PurchaseOrder = {

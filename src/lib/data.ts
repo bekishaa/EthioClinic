@@ -1,7 +1,8 @@
 
 
 
-import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabOrder, PurchaseOrder } from "@/lib/types";
+
+import type { User, Patient, Doctor, Appointment, Medicine, UserRole, LabOrder, PurchaseOrder, Prescription } from "@/lib/types";
 
 const today = new Date();
 const createAppointmentTime = (hour: number, minute: number) => {
@@ -39,11 +40,11 @@ export let appointments: Appointment[] = [
 ];
 
 export const medicines: Medicine[] = [
-    { id: "1", name: "Amoxicillin 500mg", stock: 120, category: "Antibiotics", supplier: "PharmaPlus", expiryDate: new Date("2025-12-31") },
-    { id: "2", name: "Paracetamol 500mg", stock: 300, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2026-08-15") },
-    { id: "3", name: "Ibuprofen 200mg", stock: 80, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2024-11-30") },
-    { id: "4", name: "Metformin 850mg", stock: 50, category: "Diabetes", supplier: "Global Pharma", expiryDate: new Date("2025-06-01") },
-    { id: "5", name: "Lisinopril 10mg", stock: 95, category: "Cardiovascular", supplier: "PharmaPlus", expiryDate: new Date("2026-02-28") },
+    { id: "1", name: "Amoxicillin 500mg", stock: 120, category: "Antibiotics", supplier: "PharmaPlus", expiryDate: new Date("2025-12-31"), price: 150 },
+    { id: "2", name: "Paracetamol 500mg", stock: 300, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2026-08-15"), price: 50 },
+    { id: "3", name: "Ibuprofen 200mg", stock: 80, category: "Painkillers", supplier: "MediSupply", expiryDate: new Date("2024-11-30"), price: 65 },
+    { id: "4", name: "Metformin 850mg", stock: 50, category: "Diabetes", supplier: "Global Pharma", expiryDate: new Date("2025-06-01"), price: 120 },
+    { id: "5", name: "Lisinopril 10mg", stock: 95, category: "Cardiovascular", supplier: "PharmaPlus", expiryDate: new Date("2026-02-28"), price: 80 },
 ];
 
 export const labOrders: LabOrder[] = [
@@ -98,9 +99,32 @@ export const labOrders: LabOrder[] = [
     },
 ];
 
+export const prescriptions: Prescription[] = [
+    {
+        id: 'presc-001',
+        patient: patients[0],
+        doctor: doctors[0],
+        medicines: [{ id: '1', name: 'Amoxicillin 500mg', dosage: '1 tab 3 times a day', price: 150 }],
+        date: new Date('2024-05-22T10:05:00Z'),
+        status: 'Dispensed',
+        totalPrice: 150,
+    },
+    {
+        id: 'presc-002',
+        patient: patients[3],
+        doctor: doctors[2],
+        medicines: [{ id: '2', name: 'Paracetamol 500mg', dosage: '2 tabs as needed for pain', price: 50 }],
+        date: new Date('2024-05-23T14:10:00Z'),
+        status: 'Paid',
+        totalPrice: 50,
+    }
+];
+
 
 export const purchaseOrders: PurchaseOrder[] = [
     { id: "PO-001", supplier: "PharmaPlus", orderDate: new Date("2024-05-10"), expectedDelivery: new Date("2024-05-20"), status: "Completed", total: 1500 },
     { id: "PO-002", supplier: "MediSupply", orderDate: new Date("2024-05-15"), expectedDelivery: new Date("2024-05-25"), status: "Shipped", total: 2800 },
     { id: "PO-003", supplier: "Global Pharma", orderDate: new Date("2024-05-20"), expectedDelivery: new Date("2024-06-05"), status: "Pending", total: 850 },
 ];
+
+    

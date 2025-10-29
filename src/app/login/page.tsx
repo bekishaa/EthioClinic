@@ -60,9 +60,9 @@ export default function LoginPage() {
       <main className="w-full max-w-4xl">
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-2">
           
-          <div className="p-8 md:p-12 flex flex-col justify-center bg-[hsl(250,100%,98%)] text-center">
-            <div className="flex justify-center mb-6">
-                <Icons.logo className="w-10 h-10 text-primary" />
+          <div className="p-8 md:p-12 flex flex-col justify-center bg-[hsl(250,80%,96%)] text-center">
+             <div className="bg-white/60 p-3 rounded-full w-12 h-12 flex items-center justify-center mb-6 self-center">
+                <Icons.logo className="w-6 h-6 text-primary" />
             </div>
             <h2 className="text-xl font-bold text-gray-700 mb-4">We at EthioClinic are always fully focused on helping you.</h2>
             <div className="relative aspect-square max-w-xs mx-auto">
@@ -77,28 +77,29 @@ export default function LoginPage() {
           </div>
 
           <div className="p-8 md:p-12 flex flex-col justify-center">
-            <h1 className="text-2xl font-bold text-gray-800 mb-6">Sign In</h1>
+            <h1 className="text-2xl font-bold text-gray-800 mb-2">Sign In</h1>
+            <p className="text-gray-600 mb-6 text-sm">Welcome back! Please enter your details.</p>
             
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-600">Email:</Label>
+                <Label htmlFor="email" className="text-gray-600">Email</Label>
                 <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
-                    className="h-12 rounded-lg bg-gray-50 border-gray-300 focus:border-primary"
+                    className="h-12 rounded-lg bg-gray-100 border-transparent focus:bg-white focus:border-primary focus:ring-primary/50"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                 />
               </div>
               <div className="space-y-2 relative">
-                <Label htmlFor="password">Password:</Label>
+                <Label htmlFor="password">Password</Label>
                 <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your password"
-                    className="h-12 rounded-lg bg-gray-50 border-gray-300 focus:border-primary"
+                    className="h-12 rounded-lg bg-gray-100 border-transparent focus:bg-white focus:border-primary focus:ring-primary/50"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -112,15 +113,24 @@ export default function LoginPage() {
                 </button>
               </div>
 
+              <div className="flex items-center justify-between">
+                 <div className="flex items-center">
+                    {/* Checkbox can go here if needed */}
+                </div>
+                <a href="#" className="text-sm text-primary hover:underline">
+                  Forgot Password?
+                </a>
+              </div>
+
               <Button type="submit" className="w-full h-12 rounded-lg bg-primary hover:bg-primary/90 text-base" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign In
               </Button>
               
               <div className="text-center">
-                <a href="#" className="text-sm text-primary hover:underline">
-                  Don't have an Account? Sign up
-                </a>
+                 <p className="text-sm text-gray-600">
+                  Don't have an Account? <a href="#" className="text-primary hover:underline font-medium">Sign up</a>
+                </p>
               </div>
             </form>
             

@@ -246,9 +246,9 @@ function ReferralDialog() {
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid flex-1 grid-cols-1 md:grid-cols-3 gap-8 overflow-hidden">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 overflow-hidden">
             {/* Input Form Section */}
-            <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
+            <div className="space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
                     <Label htmlFor="patient">Patient</Label>
                     <Select onValueChange={(id) => setSelectedPatient(patients.find(p => p.id === id) || null)}>
@@ -291,7 +291,7 @@ function ReferralDialog() {
             </div>
 
             {/* Preview Section */}
-            <div className="md:col-span-2 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+            <div className="hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md overflow-hidden">
                  <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
                     <ReferralFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
@@ -317,10 +317,10 @@ function ReferralDialog() {
             body * {
                 visibility: hidden;
             }
-            #referral-letter, #referral-letter * {
+            #referral-letter, #referral-letter *, #sick-leave-cert, #sick-leave-cert * {
                 visibility: visible;
             }
-            #referral-letter {
+            #referral-letter, #sick-leave-cert {
                 position: absolute;
                 left: 0;
                 top: 0;
@@ -446,7 +446,7 @@ function SickLeaveDialog() {
       <DialogTrigger asChild>
         <Button variant="outline"><FileText className="mr-2" /> Medical Certificate</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl h-[80vh] flex flex-col print-hidden">
+      <DialogContent className="max-w-4xl h-[90vh] flex flex-col print-hidden">
         <DialogHeader>
           <DialogTitle>Medical Certificate (Sick Leave)</DialogTitle>
           <DialogDescription>
@@ -456,7 +456,7 @@ function SickLeaveDialog() {
         
         <div className="grid flex-1 grid-cols-1 md:grid-cols-2 gap-8 overflow-hidden">
             {/* Input Form Section */}
-            <div className="md:col-span-1 space-y-4 overflow-y-auto pr-4">
+            <div className="space-y-4 overflow-y-auto pr-4">
                 <div className="space-y-2">
                     <Label htmlFor="patient">Patient</Label>
                     <Select onValueChange={(id) => setSelectedPatient(patients.find(p => p.id === id) || null)}>
@@ -487,7 +487,7 @@ function SickLeaveDialog() {
             </div>
 
             {/* Preview Section */}
-            <div className="md:col-span-1 hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md">
+            <div className="hidden md:flex flex-col bg-gray-100 dark:bg-gray-900 p-4 rounded-md overflow-hidden">
                  <div className="bg-white text-black shadow-lg w-full flex-1 overflow-auto">
                     <SickLeaveFormPreview patient={selectedPatient} doctor={currentUser} formData={formData}/>
                 </div>
@@ -521,7 +521,7 @@ function SickLeaveDialog() {
                 left: 0;
                 top: 0;
                 width: 100%;
-                height: 100%;
+                height: auto;
                 margin: 0;
                 padding: 20px;
                 background: white;
@@ -531,8 +531,15 @@ function SickLeaveDialog() {
             }
         }
         @page {
+            size: A4;
+            margin: 20mm;
+        }
+        @page sick-leave {
             size: A5 landscape;
             margin: 10mm;
+        }
+        #sick-leave-cert {
+            page: sick-leave;
         }
     `}</style>
     </Dialog>
@@ -593,6 +600,8 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
 
 
 export default withAuth(ReferralsPage, ["Super Admin", "Doctor"]);
+
+    
 
     
 

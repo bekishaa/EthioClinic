@@ -54,52 +54,64 @@ export default function LoginPage() {
       setPassword(credentials.password);
   };
 
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[hsl(225,100%,95%)] p-4">
-      <main className="w-full max-w-4xl">
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-2">
-          
-          <div className="p-8 md:p-12 flex flex-col justify-center bg-[hsl(250,80%,96%)] text-center">
-             <div className="bg-white/60 p-3 rounded-full w-12 h-12 flex items-center justify-center mb-6 self-center">
-                <Icons.logo className="w-6 h-6 text-primary" />
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="relative w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl h-[700px] bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+        
+        {/* Left Side */}
+        <div className="relative hidden md:block">
+            <Image
+                src="https://picsum.photos/seed/clinic-hallway/1200/1400"
+                alt="A modern clinic hallway"
+                fill
+                className="object-cover"
+                data-ai-hint="modern clinic hallway"
+            />
+            <div className="absolute inset-0 bg-slate-900/70 p-12 text-white flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <Icons.logo className="w-8 h-8" />
+                    <h1 className="text-2xl font-bold font-headline">EthioClinic</h1>
+                  </div>
+                   <p className="mt-4 text-lg max-w-md">The future of clinic management. Streamlined, efficient, and intelligent.</p>
+                </div>
+                <div className="text-sm">
+                    © {new Date().getFullYear()} EthioClinic Inc. All rights reserved.
+                </div>
             </div>
-            <h2 className="text-xl font-bold text-gray-700 mb-4">We at EthioClinic are always fully focused on helping you.</h2>
-            <div className="relative aspect-square max-w-xs mx-auto">
-              <Image
-                  src="https://picsum.photos/seed/stethoscope3d/500/500"
-                  alt="Stethoscope illustration"
-                  fill
-                  className="object-contain"
-                  data-ai-hint="3d stethoscope illustration"
-              />
-            </div>
-          </div>
+        </div>
 
-          <div className="p-8 md:p-12 flex flex-col justify-center">
-            <h1 className="text-2xl font-bold text-gray-800 mb-2">Sign In</h1>
-            <p className="text-gray-600 mb-6 text-sm">Welcome back! Please enter your details.</p>
+        {/* Right Side */}
+        <div className="p-8 md:p-12 flex flex-col justify-center">
+          <div className="w-full max-w-md mx-auto">
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back!</h1>
+            <p className="text-gray-600 mb-8">Please enter your credentials to sign in.</p>
             
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-600">Email</Label>
+                <Label htmlFor="email">Email Address</Label>
                 <Input
                     id="email"
                     type="email"
-                    placeholder="Enter your email"
-                    className="h-12 rounded-lg bg-gray-100 border-transparent focus:bg-white focus:border-primary focus:ring-primary/50"
+                    placeholder="you@example.com"
+                    className="h-12 text-base"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                 />
               </div>
               <div className="space-y-2 relative">
-                <Label htmlFor="password">Password</Label>
+                <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                     <a href="#" className="text-sm text-primary hover:underline">
+                        Forgot Password?
+                    </a>
+                </div>
                 <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your password"
-                    className="h-12 rounded-lg bg-gray-100 border-transparent focus:bg-white focus:border-primary focus:ring-primary/50"
+                    className="h-12 text-base"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -113,16 +125,7 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between">
-                 <div className="flex items-center">
-                    {/* Checkbox can go here if needed */}
-                </div>
-                <a href="#" className="text-sm text-primary hover:underline">
-                  Forgot Password?
-                </a>
-              </div>
-
-              <Button type="submit" className="w-full h-12 rounded-lg bg-primary hover:bg-primary/90 text-base" disabled={isLoading}>
+              <Button type="submit" className="w-full h-12 rounded-lg text-base" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign In
               </Button>
@@ -134,7 +137,7 @@ export default function LoginPage() {
               </div>
             </form>
             
-            <div className="mt-6">
+            <div className="mt-8">
                 <p className="text-center text-xs text-gray-500 mb-2">Quick Logins (for demo)</p>
                 <div className="flex justify-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => handleQuickLogin('admin')}>Admin</Button>
@@ -142,10 +145,9 @@ export default function LoginPage() {
                     <Button variant="outline" size="sm" onClick={() => handleQuickLogin('receptionist')}>Receptionist</Button>
                 </div>
             </div>
-
+           </div>
           </div>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }

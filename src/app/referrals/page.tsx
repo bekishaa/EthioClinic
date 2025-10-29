@@ -38,6 +38,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, CalendarPlus, Calendar as CalendarIcon, Printer, FileText } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
 
 
 function ReferralsPage() {
@@ -565,8 +566,8 @@ const SickLeaveFormPreview = ({ patient, doctor, formData }: { patient: Patient 
                 <h3 className="text-base font-bold underline mt-4">MEDICAL CERTIFICATE (Sick Leave)</h3>
             </div>
             
-            <div className="mt-2 flex justify-end">
-                <div className="flex items-baseline flex-wrap">
+            <div className="mt-2 flex flex-wrap justify-end">
+                <div className="flex items-baseline">
                    <span className="font-medium shrink-0 pr-2 text-sm">Date of examination</span>
                    <div className="border-b border-dotted border-gray-400 min-h-[1.25rem] min-w-[100px] break-words">{formData.examinationDate ? format(new Date(formData.examinationDate), "MM-dd-yyyy") : ""}</div>
                 </div>

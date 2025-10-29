@@ -1,3 +1,4 @@
+
 import type { SVGProps } from "react";
 
 export const Icons = {
@@ -14,15 +15,10 @@ export const Icons = {
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M4 15h2" />
-      <path d="M4 9h2" />
-      <path d="M10 3h4" />
-      <path d="M10 21h4" />
-      <path d="M18 9h2" />
-      <path d="M18 15h2" />
-      <rect width="16" height="18" x="4" y="3" rx="2" />
-      <path d="M8 9h8" />
-      <path d="M8 15h8" />
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M12 11v1" />
+      <path d="M12 7v1" />
+      <path d="M12 15v1" />
     </svg>
   ),
 };

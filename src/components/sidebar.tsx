@@ -50,7 +50,7 @@ type NavLink = {
   href: string;
   icon: React.ReactNode;
   label: string;
-  group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk / Cashier' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access';
+  group: 'Dashboard' | "Doctor's Workbench" | 'Front Desk / Cashier' | 'Laboratory' | 'Management' | 'Core Responsibilities' | 'Advanced Access' | 'Pharmacy';
   roles: UserRole[];
 };
 
@@ -61,7 +61,7 @@ const navLinks: NavLink[] = [
     icon: <LayoutDashboard />,
     label: 'Dashboard',
     group: 'Dashboard',
-    roles: ['Super Admin', 'Doctor', 'Receptionist + Cashier', 'Lab Tech', 'Stock Manager'],
+    roles: ['Super Admin', 'Doctor', 'Receptionist + Cashier', 'Lab Tech', 'Stock Manager', 'Stock Manager + Pharmacist'],
   },
   // Doctor's Workbench
   {
@@ -181,34 +181,43 @@ const navLinks: NavLink[] = [
     roles: ['Lab Tech', 'Super Admin'],
   },
 
-  // Management
+  // Management (for Stock Manager)
   {
     href: '/stock',
     icon: <Boxes />,
     label: 'Stock Control',
     group: 'Management',
-    roles: ['Stock Manager', 'Super Admin'],
+    roles: ['Stock Manager', 'Super Admin', 'Stock Manager + Pharmacist'],
   },
   {
     href: '/stock/purchases',
     icon: <ShoppingCart />,
     label: 'Purchase Orders',
     group: 'Management',
-    roles: ['Stock Manager', 'Super Admin'],
+    roles: ['Stock Manager', 'Super Admin', 'Stock Manager + Pharmacist'],
   },
   {
     href: '/stock-prediction',
     icon: <BrainCircuit />,
     label: 'Stock Prediction',
     group: 'Management',
-    roles: ['Stock Manager', 'Super Admin'],
+    roles: ['Stock Manager', 'Super Admin', 'Stock Manager + Pharmacist'],
   },
    {
     href: '/stock/reports',
     icon: <FileBarChart />,
     label: 'Stock Reports',
     group: 'Management',
-    roles: ['Stock Manager', 'Super Admin'],
+    roles: ['Stock Manager', 'Super Admin', 'Stock Manager + Pharmacist'],
+  },
+  
+  // Pharmacy (for Stock Manager + Pharmacist)
+  {
+    href: '/prescriptions',
+    icon: <ScrollText />,
+    label: 'View Prescriptions',
+    group: 'Pharmacy',
+    roles: ['Stock Manager + Pharmacist', 'Super Admin'],
   },
   
   // Super Admin: Core Responsibilities
@@ -310,7 +319,8 @@ export function AppSidebar() {
     'Receptionist + Cashier': ["Dashboard", 'Front Desk / Cashier'],
     'Lab Tech': ["Dashboard", 'Laboratory'],
     'Stock Manager': ["Dashboard", 'Management'],
-    'Super Admin': ["Dashboard", "Doctor's Workbench", 'Front Desk / Cashier', 'Laboratory', 'Management', 'Core Responsibilities', 'Advanced Access'],
+    'Stock Manager + Pharmacist': ["Dashboard", 'Management', 'Pharmacy'],
+    'Super Admin': ["Dashboard", "Doctor's Workbench", 'Front Desk / Cashier', 'Laboratory', 'Management', 'Pharmacy', 'Core Responsibilities', 'Advanced Access'],
   };
   
   const accessibleGroups = roleSpecificGroups[currentUser.role] || [];

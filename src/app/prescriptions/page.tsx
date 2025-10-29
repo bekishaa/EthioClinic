@@ -288,7 +288,7 @@ function MedicineCombobox({ medicines, value, onValueChange }: { medicines: Medi
 
 
 
-export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor"]);
+export default withAuth(PrescriptionsPage, ["Super Admin", "Doctor", "Stock Manager + Pharmacist"]);
 
 
     

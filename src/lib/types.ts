@@ -1,6 +1,7 @@
 
 
-export type UserRole = "Super Admin" | "Doctor" | "Receptionist + Cashier" | "Lab Tech" | "Stock Manager";
+
+export type UserRole = "Super Admin" | "Doctor" | "Receptionist + Cashier" | "Lab Tech" | "Stock Manager" | "Stock Manager + Pharmacist";
 
 export type User = {
   id: string;

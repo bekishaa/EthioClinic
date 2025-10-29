@@ -75,8 +75,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     }
   }, [users]);
   
-  const login = (email: string) => {
+  const login = (email: string, password?: string) => {
     const user = users.find(u => u.email === email);
+    // In a real app, you'd also validate the password.
+    // For this mock app, we'll allow login if the user exists.
     if (user) {
       setCurrentUser(user);
       localStorage.setItem('currentUser', user.id);

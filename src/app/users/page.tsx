@@ -72,9 +72,7 @@ function UsersPage() {
     });
   };
   
-  const displayedUsers = currentUser?.role === 'Super Admin' 
-    ? users 
-    : users.filter(user => user.id === currentUser?.id);
+  const displayedUsers = currentUser ? users.filter(user => user.id === currentUser.id) : [];
 
 
   return (
@@ -87,10 +85,7 @@ function UsersPage() {
         <CardHeader>
           <CardTitle>Manage Users</CardTitle>
           <CardDescription>
-            {currentUser?.role === 'Super Admin' 
-              ? "Manage all user accounts in the system."
-              : "View your user account details."
-            }
+            View your user account details.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -139,19 +134,19 @@ function UsersPage() {
                     {currentUser?.role === 'Super Admin' ? (
                         <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button aria-haspopup="true" size="icon" variant="ghost" disabled={user.id === currentUser.id}>
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
+                            <Button aria-haspopup="true" size="icon" variant="ghost" disabled={user.id !== currentUser.id}>
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Toggle menu</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem>Edit</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleStatusChange(user.id, user.status)}>
-                            {user.status === 'Active' ? 'Deactivate' : 'Activate'}
+                             <DropdownMenuItem onClick={() => handleStatusChange(user.id, user.status)} disabled={user.id === currentUser.id}>
+                              {user.status === 'Active' ? 'Deactivate' : 'Activate'}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(user.id)}>Delete</DropdownMenuItem>
+                             <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(user.id)} disabled={user.id === currentUser.id}>Delete</DropdownMenuItem>
                         </DropdownMenuContent>
                         </DropdownMenu>
                     ) : (
@@ -169,7 +164,7 @@ function UsersPage() {
 }
 
 function NewUserDialog({ onUserAdded }: { onUserAdded: (user: any) => User }) {
-  const roles: UserRole[] = ["Doctor", "Receptionist + Cashier", "Lab Tech", "Stock Manager", "Stock Manager + Pharmacist"];
+  const roles: UserRole[] = ["Doctor", "Receptionist + Cashier", "Lab Tech", "Stock Manager", "Stock Manager + Pharmacist", "Super Admin"];
   const { toast } = useToast();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
